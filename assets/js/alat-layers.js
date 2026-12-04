@@ -423,6 +423,7 @@
         const name = file.name.replace(/\.(geojson|json)$/i, '');
         addAlatLayer(name, typeLabel, geojson);
         if (note) setAlatStatus(`✅ ${name} dimuat: ${geojson.features.length} fitur ditampilkan${note}.`);
+        closeImportSheetsAfterMapLoad();
       } catch (err) {
         setAlatStatus(`❌ Gagal memuat GeoJSON: ${err.message}`, true);
       }
@@ -460,6 +461,7 @@
         const fmt = root === 'gpx' ? 'GPX' : 'KML';
         const sourceItem = addAlatLayer(file.name.replace(/\.(gpx|kml)$/i, ''), fmt, geojson);
         gpxCollectTracks(geojson, sourceItem);
+        closeImportSheetsAfterMapLoad();
       } catch (err) {
         setAlatStatus(`❌ Gagal memuat GPX/KML: ${err.message}`, true);
       }
@@ -494,9 +496,19 @@
       }
       const sourceItem = addAlatLayer(file.name.replace(/\.kmz$/i, ''), 'KMZ', geojson);
       gpxCollectTracks(geojson, sourceItem);
+      closeImportSheetsAfterMapLoad();
     } catch (err) {
       setAlatStatus(`❌ Gagal memuat KMZ: ${err.message}`, true);
     }
+  }
+
+  function closeImportSheetsAfterMapLoad() {
+    if (!window.SheetDrag) return;
+    ['geodata', 'geotools'].forEach(function (id) {
+      if (window.SheetDrag.isOpen(id) || window.SheetDrag.isMinimized(id)) {
+        window.SheetDrag.close(id);
+      }
+    });
   }
 
   async function loadSHPFile() {
@@ -517,6 +529,7 @@
           throw new Error('SHP tidak menghasilkan FeatureCollection.');
         }
         addAlatLayer(zipFile.name.replace(/\.zip$/i, ''), 'SHP (ZIP)', collection);
+        closeImportSheetsAfterMapLoad();
         return;
       }
 
@@ -542,6 +555,7 @@
         throw new Error('SHP tidak menghasilkan FeatureCollection.');
       }
       addAlatLayer(baseName, 'SHP', geojson);
+      closeImportSheetsAfterMapLoad();
     } catch (err) {
       console.error('Gagal memuat SHP:', err);
       setAlatStatus(`❌ Gagal memuat SHP: ${err.message}`, true);

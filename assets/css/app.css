@@ -18050,18 +18050,21 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 /* Tombol kembali pada header sheet tabel disembunyikan. */
 #attr-table-sheet #atSheetBackBtn { display: none !important; }
 
-/* Pada ponsel, player GPX/KML menutupi dock di tepi bawah peta. */
+/* Pada ponsel, player GPX/KML diberi ruang dari tepi agar tampak melayang. */
 @media (max-width: 768px) {
   .gpx-anim-map-overlay {
     top: auto !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
+    right: 12px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
     width: auto !important;
     max-width: none !important;
     z-index: 1002 !important;
   }
-  .gpx-anim-map-overlay .alat-card { margin-top: 0 !important; }
+  .gpx-anim-map-overlay .alat-card {
+    margin-top: 0 !important;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.24);
+  }
 }
 
 .gpx-anim-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
@@ -18081,7 +18084,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   .gpx-anim-map-overlay.gpx-anim-minimized {
     top: auto !important;
     right: auto !important;
-    bottom: 0 !important;
+    bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
     left: 50% !important;
     width: min(260px, calc(100% - 20px)) !important;
     transform: translateX(-50%) !important;
