@@ -458,8 +458,8 @@
           throw new Error('Tidak ada fitur ditemukan dalam file.');
         }
         const fmt = root === 'gpx' ? 'GPX' : 'KML';
-        addAlatLayer(file.name.replace(/\.(gpx|kml)$/i, ''), fmt, geojson);
-        gpxCollectTracks(geojson);
+        const sourceItem = addAlatLayer(file.name.replace(/\.(gpx|kml)$/i, ''), fmt, geojson);
+        gpxCollectTracks(geojson, sourceItem);
       } catch (err) {
         setAlatStatus(`❌ Gagal memuat GPX/KML: ${err.message}`, true);
       }
@@ -492,8 +492,8 @@
       if (!geojson || geojson.type !== 'FeatureCollection' || !geojson.features.length) {
         throw new Error('Tidak ada fitur ditemukan dalam KMZ.');
       }
-      addAlatLayer(file.name.replace(/\.kmz$/i, ''), 'KMZ', geojson);
-      gpxCollectTracks(geojson);
+      const sourceItem = addAlatLayer(file.name.replace(/\.kmz$/i, ''), 'KMZ', geojson);
+      gpxCollectTracks(geojson, sourceItem);
     } catch (err) {
       setAlatStatus(`❌ Gagal memuat KMZ: ${err.message}`, true);
     }
@@ -659,6 +659,7 @@
   let gpxAnimComet = [];        // band trail memudar (comet)
   let gpxAnimRaf = null;
   let gpxAnimPlaying = false;
+  let gpxAnimSourceItems = [];
   let gpxAnimPos = 0;           // posisi float untuk interpolasi halus
   let gpxAnimSpeed = 1;
   let gpxAnimLastTs = 0;
@@ -682,7 +683,8 @@
     };
   }
 
-  function gpxCollectTracks(geojson) {
+  function gpxCollectTracks(geojson, sourceItem) {
+    if (sourceItem && gpxAnimSourceItems.indexOf(sourceItem) === -1) gpxAnimSourceItems.push(sourceItem);
     gpxTracks = [];
     geojson.features.forEach(f => {
       if (f.geometry && f.geometry.type === 'LineString' && f.geometry.coordinates.length > 1) {
@@ -707,7 +709,20 @@
     const ctrl = document.getElementById('gpxAnimControls');
     const mapOverlay = document.getElementById('gpxAnimMapOverlay');
     sel.innerHTML = '';
-    if (!gpxTracks.length) { ctrl.style.display = 'none'; return; }
+    if (mapOverlay) {
+      mapOverlay.style.display = '';
+      mapOverlay.classList.remove('gpx-anim-minimized');
+    }
+    if (!gpxTracks.length) {
+      // KML polygon/point tetap mendapat kontrol tutup agar layer sumbernya
+      // dapat dibersihkan meskipun tidak ada jalur yang bisa dianimasikan.
+      ctrl.style.display = '';
+      const body = ctrl.querySelector('.alat-card-body');
+      if (body) body.style.display = 'none';
+      return;
+    }
+    const body = ctrl.querySelector('.alat-card-body');
+    if (body) body.style.display = '';
     // Tutup sidebar terlebih dahulu, kemudian tampilkan panel animasi di atas peta.
     ctrl.style.display = 'none';
     const sidebar = document.getElementById('sidebar-left');
@@ -816,6 +831,36 @@
     if (gpxTracks.length) ctrl.style.display = '';
   }
 
+  function gpxAnimPanelMinimize() {
+    const overlay = document.getElementById('gpxAnimMapOverlay');
+    const button = overlay && overlay.querySelector('.gpx-anim-panel-btn[aria-label]');
+    if (!overlay) return;
+    const minimized = overlay.classList.toggle('gpx-anim-minimized');
+    if (button) {
+      button.title = minimized ? 'Perluas' : 'Minimalkan';
+      button.setAttribute('aria-label', minimized ? 'Perluas player GPX' : 'Minimalkan player GPX');
+      button.innerHTML = minimized
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+    }
+  }
+
+  function gpxAnimPanelClose() {
+    const overlay = document.getElementById('gpxAnimMapOverlay');
+    const ctrl = document.getElementById('gpxAnimControls');
+    gpxAnimReset();
+    gpxAnimSourceItems.slice().forEach(function (item) {
+      if (typeof window.removeAlatGeoJSONLayer === 'function') window.removeAlatGeoJSONLayer(item);
+    });
+    gpxAnimSourceItems = [];
+    gpxTracks = [];
+    if (ctrl) ctrl.style.display = 'none';
+    if (overlay) {
+      overlay.classList.remove('gpx-anim-minimized');
+      overlay.style.display = 'none';
+    }
+  }
+
   function gpxAnimSeek(pct) {
     const sel = document.getElementById('gpxTrackSelect');
     const tIdx = parseInt(sel.value, 10);
@@ -853,7 +898,7 @@
     }
   }
 
-  function gpxAnimSetSpeed(v) { gpxAnimSpeed = parseInt(v, 10) || 1; }
+  function gpxAnimSetSpeed(v) { gpxAnimSpeed = parseFloat(v) || 1; }
 
   function gpxAnimStep(ts) {
     if (!gpxAnimPlaying) return;
@@ -866,7 +911,7 @@
     const delta = (ts - gpxAnimLastTs) / 1000;
     gpxAnimLastTs = ts;
     // Maju berbasis waktu agar pergerakan halus & konsisten antar kecepatan
-    const step = Math.max(0.5, delta * GPX_PTS_PER_SEC * gpxAnimSpeed);
+    const step = Math.max(0.05, delta * GPX_PTS_PER_SEC * gpxAnimSpeed);
     gpxAnimPos = Math.min(gpxAnimPos + step, track.coords.length - 1);
 
     gpxAnimUpdateView(track);

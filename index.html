@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261204-gpx-mobile-position">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261204-gpx-bottom-dock-slow-speed">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -4141,6 +4141,14 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             <b>Animasi Track</b>
             <small>Putar, geser, dan ekspor rekaman GPX.</small>
           </span>
+          <div class="gpx-anim-head-actions">
+            <button type="button" class="gpx-anim-panel-btn" onclick="gpxAnimPanelMinimize()" title="Minimalkan" aria-label="Minimalkan player GPX">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" class="gpx-anim-panel-btn" onclick="gpxAnimPanelClose()" title="Tutup" aria-label="Tutup player GPX">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
         </div>
         <div class="alat-card-body">
           <select id="gpxTrackSelect" class="alat-anim-select"></select>
@@ -4150,6 +4158,10 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
               <span>Play</span>
             </button>
             <select id="gpxAnimSpeed" class="alat-anim-speed" onchange="gpxAnimSetSpeed(this.value)">
+              <option value="0.1">0.1x</option>
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
               <option value="1" selected>1x</option>
               <option value="2">2x</option>
               <option value="3">3x</option>
@@ -4297,7 +4309,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/cctv.js"></script>
     <script src="assets/js/geotrans-mitradarat.js?v=20261010-geonusa-no-auto-layer"></script>
     <script src="assets/js/detail-subtab.js"></script>
-     <script src="assets/js/alat-layers.js?v=20261101-layer-dimuat-merge"></script>
+     <script src="assets/js/alat-layers.js?v=20261204-gpx-bottom-dock-slow-speed"></script>
      <script src="assets/js/xy-table-import.js?v=20261102-v1"></script>
      <script src="assets/js/geoprocessing-core.js?v=20261107-gp-phase2-v1"></script>
      <script src="assets/js/geoprocessing.js?v=20261107-gp-pane-v3"></script>
