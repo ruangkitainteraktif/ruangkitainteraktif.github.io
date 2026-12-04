@@ -18049,3 +18049,19 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 
 /* Tombol kembali pada header sheet tabel disembunyikan. */
 #attr-table-sheet #atSheetBackBtn { display: none !important; }
+
+/* Pada ponsel, player GPX/KML berada tepat di bawah quick layer bar.
+   Baris quick layer tidak membungkus, jadi posisi ini menjaga jarak tetap
+   konsisten sambil memberi ruang untuk search dan toolbar. */
+@media (max-width: 768px) {
+  .gpx-anim-map-overlay {
+    top: 114px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    left: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 1001 !important;
+  }
+  .gpx-anim-map-overlay .alat-card { margin-top: 0 !important; }
+}

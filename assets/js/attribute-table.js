@@ -665,6 +665,13 @@
       outFields: ['*'],
       props: []
     },
+    'bpp-indonesia': {
+      name: 'Balai Penyuluhan Pertanian (BPP) Indonesia',
+      type: 'arcgis',
+      url: 'https://geoportal.pertanian.go.id/arcgis/rest/services/Hosted/BPP_Ind/FeatureServer/0/query',
+      outFields: ['*'],
+      props: ['pulau', 'provinsi', 'kabupaten', 'kecamatan', 'alamat', 'nama_pimpi', 'no_hp', 'bangunan__', 'kondisi_ba', 'penyuluh_p', 'thl_tbpp', 'penyuluh_s', 'penyuluh_1', 'poktan', 'gapoktan', 'kep', 'alokasi']
+    },
     toggleProtectedLayer: {
       name: 'Kawasan Konservasi (WDPA)',
       type: 'pmtiles',

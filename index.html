@@ -151,6 +151,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.5/dist/hls.min.js"></script>
   <!-- Esri Leaflet Plugin untuk ArcGIS FeatureServer -->
   <script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+  <script src="https://unpkg.com/esri-leaflet-cluster@3.0.1/dist/esri-leaflet-cluster.js"></script>
   <!-- Esri Leaflet Vector untuk ArcGIS VectorTileServer -->
   <script src="https://unpkg.com/esri-leaflet-vector@4.3.2/dist/esri-leaflet-vector.js"></script>
   <!-- Protomaps Leaflet untuk PMTiles vector tiles -->
@@ -172,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261119-hotspot-detail-template">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261204-gpx-mobile-position">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -232,7 +233,7 @@
           <span>RUANG<span>KITA</span><small>Satu Peta untuk Nusantara</small></span>
         </a>
         <nav class="rk-landing-nav" aria-label="Navigasi utama">
-          <a href="#rkLandingHow">Cara kerja</a><a href="#rkLandingCapabilities">Fitur</a><a href="#rkAnimationFeature">Studio</a><span class="rk-weather-widget-wrap"><button class="rk-weather-widget" id="rkWeatherWidget" type="button" aria-label="Gunakan GPS untuk melihat cuaca hari ini"><svg class="rk-weather-widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h9.2a4.3 4.3 0 0 0 .2-8.6A6.1 6.1 0 0 0 5.2 12a3.3 3.3 0 0 0 2.3 6.5Z"/><path d="M7.2 5.2 6 4M3.8 9H2M18 5.2 19.2 4M21 9h1"/></svg><span class="rk-weather-widget-label">Cuaca</span><strong id="rkWeatherWidgetValue">GPS</strong><span class="rk-weather-widget-status" id="rkWeatherWidgetStatus" role="status" aria-live="polite" hidden></span></button></span>
+          <a href="#rkLandingHow">Cara kerja</a><a href="#rkLandingCapabilities">Fitur</a><span class="rk-weather-widget-wrap"><button class="rk-weather-widget" id="rkWeatherWidget" type="button" aria-label="Gunakan GPS untuk melihat cuaca hari ini"><svg class="rk-weather-widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h9.2a4.3 4.3 0 0 0 .2-8.6A6.1 6.1 0 0 0 5.2 12a3.3 3.3 0 0 0 2.3 6.5Z"/><path d="M7.2 5.2 6 4M3.8 9H2M18 5.2 19.2 4M21 9h1"/></svg><span class="rk-weather-widget-label">Cuaca</span><strong id="rkWeatherWidgetValue">GPS</strong><span class="rk-weather-widget-status" id="rkWeatherWidgetStatus" role="status" aria-live="polite" hidden></span></button></span>
         </nav>
       </header>
       <div class="rk-landing-content" id="rkLandingTop">
@@ -273,25 +274,7 @@
               <img src="assets/img/basemap-preview/viirs-snpp.jpg" alt="">
               <img src="assets/img/basemap-preview/oci-pace.jpg" alt="">
             </div>
-            <span class="rk-landing-visual-label">PETA DASAR ? CITRA ? TEMATIK</span>
-          </div>
-        </section>
-
-        <section class="rk-animation-feature" id="rkAnimationFeature" aria-labelledby="rkAnimationFeatureTitle">
-          <div class="rk-animation-feature-copy">
-            <span class="rk-animation-feature-kicker">Studio Animasi RUANG KITA</span>
-            <h2 id="rkAnimationFeatureTitle">Dari peta menjadi cerita yang bergerak.</h2>
-            <p>Jelajahi proses alam dan wilayah Indonesia lewat animasi 3D.</p>
-            <a class="rk-animation-feature-link" href="animasi/index.html">Buka Studio Animasi <span aria-hidden="true">&#8599;</span></a>
-          </div>
-          <div class="rk-animation-feature-preview" aria-hidden="true">
-            <div class="rk-feature-preview-head"><span>Pratinjau 3D</span><b>9:16</b></div>
-            <div class="rk-feature-map">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-              <span class="rk-feature-pin">01 <b>Evaporasi</b></span>
-            </div>
-            <div class="rk-feature-timeline"><span></span><span></span><span></span><span></span></div>
-            <div class="rk-feature-preview-foot"><span>Label tahap aktif</span><span>Putar &middot; Atur &middot; Ekspor</span></div>
+            <span class="rk-landing-visual-label">PETA DASAR | CITRA | TEMATIK</span>
           </div>
         </section>
 
@@ -4255,7 +4238,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261119-restore-sheet-dock"></script>
-    <script src="assets/js/map-core.js?v=20261119-remove-bmkg-radar-quick-layer"></script>
+    <script src="assets/js/map-core.js?v=20261204-bpp-table-sheet-layout"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4298,7 +4281,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/geoportal-search.js"></script>
     <script src="assets/js/sidebar.js?v=20261102-xy-table-import"></script>
     <script src="assets/js/earthquake.js"></script>
-  <script src="assets/js/attribute-table.js?v=20261107-sppg-table-single-v1"></script>
+  <script src="assets/js/attribute-table.js?v=20261204-bpp-table-button"></script>
     <script src="assets/js/katalog-gempa.js?v=20261006-attr-table"></script>
     <script src="assets/js/sensor-seismic.js"></script>
     <script src="assets/js/sensor-global.js"></script>
@@ -4434,6 +4417,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/provitas-kementan.js?v=20261022-provitas-leg"></script>
   <script src="assets/js/ip-kementan.js?v=20261022-ip-leg"></script>
   <script src="assets/js/siscrop-sc.js?v=20261022-sc"></script>
+  <script src="assets/js/bpp-indonesia.js?v=20261204-bpp-cluster-detail"></script>
   <script src="assets/js/pippib-layer.js"></script>
   <script src="assets/js/dss-layers.js"></script>
   <script src="assets/js/cuaca-maritim-layer.js"></script>

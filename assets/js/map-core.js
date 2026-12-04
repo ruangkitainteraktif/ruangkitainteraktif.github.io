@@ -5421,6 +5421,9 @@ const SAWAH_COLOR = '#87cf15';
           { id: 'toggleSppgSebaranLayer', label: 'Sebaran SPPG Indonesia' },
           { id: 'toggleSppgDistrictLayer', label: 'SPPG per Kabupaten/Kota' },
           { id: 'toggleSppgLayer', label: 'SPPG Indonesia (SISMONBGN)' }
+         ]},
+        { subcat: 'Layanan penyuluhan', layers: [
+          { id: 'bpp-indonesia', label: 'Balai Penyuluhan Pertanian (BPP) Indonesia' }
          ]}
        ]
      },
@@ -6803,7 +6806,12 @@ function syncLayerCatalogState() {
     if (entry && entry.kind === 'geoportal-hub') return !!(typeof window.isGeoportalHubLayerVisible === 'function' && window.isGeoportalHubLayerVisible(entry.ref.key));
     if (entry && entry.kind === 'catalog') {
       var checkbox = getCatalogCheckbox(entry.catalogLayerId);
-      return !!(checkbox && checkbox.checked);
+      if (checkbox) return !!checkbox.checked;
+      if (entry.catalogLayerId === 'bpp-indonesia' && typeof window.getBppIndonesiaLayer === 'function') {
+        var bppLayer = window.getBppIndonesiaLayer();
+        return !!(bppLayer && typeof map !== 'undefined' && map && map.hasLayer(bppLayer));
+      }
+      return !!_layerCatalogState[entry.catalogLayerId];
     }
     return !!(entry && entry.leafletLayer && typeof map !== 'undefined' && map && map.hasLayer(entry.leafletLayer));
   }
@@ -6814,7 +6822,18 @@ function syncLayerCatalogState() {
       if (typeof window.toggleGeoportalHubLayer === 'function') window.toggleGeoportalHubLayer(entry.ref.key, !!show);
       return;
     }
-    if (entry && entry.kind === 'catalog') { setLayerActiveFromPanel(entry.catalogLayerId, !!show); return; }
+    if (entry && entry.kind === 'catalog') {
+      setLayerActiveFromPanel(entry.catalogLayerId, !!show);
+      if (entry.catalogLayerId === 'bpp-indonesia') {
+        var bppLayer = typeof window.getBppIndonesiaLayer === 'function' ? window.getBppIndonesiaLayer() : null;
+        var checkbox = getCatalogCheckbox(entry.catalogLayerId);
+        if (!checkbox && typeof window.toggleBppIndonesiaLayer === 'function' &&
+            (!!(bppLayer && map.hasLayer(bppLayer)) !== !!show)) {
+          window.toggleBppIndonesiaLayer(!!show);
+        }
+      }
+      return;
+    }
     if (!entry || !entry.leafletLayer || typeof map === 'undefined' || !map) return;
     if (show) { if (!map.hasLayer(entry.leafletLayer)) entry.leafletLayer.addTo(map); }
     else if (map.hasLayer(entry.leafletLayer)) map.removeLayer(entry.leafletLayer);
@@ -7215,12 +7234,17 @@ function syncLayerCatalogState() {
         var arcgisDynamic = l.kind === 'arcgis' && l.ref && l.ref.descriptor && l.ref.descriptor.renderMode === 'dynamic';
         var geoportalWfs = l.kind === 'geoportal-hub' && l.ref && l.ref.meta && l.ref.meta.type !== 'arcgis';
         var vectorUpload = l.kind === 'alat' && l.leafletLayer && typeof l.leafletLayer.toGeoJSON === 'function';
-        if ((fcUnggahan && fcUnggahan.features.length) || arcgisDynamic || geoportalWfs || vectorUpload) {
+        var catalogTableId = l.kind === 'catalog' ? l.catalogLayerId : null;
+        var catalogTableSupported = catalogTableId && (catalogTableId === 'bpp-indonesia' ||
+          (typeof hasAttrSupport === 'function' && hasAttrSupport(catalogTableId)));
+        if ((fcUnggahan && fcUnggahan.features.length) || arcgisDynamic || geoportalWfs || vectorUpload || catalogTableSupported) {
           var tabelBtn = document.createElement('button');
           tabelBtn.type = 'button';
           tabelBtn.className = 'lc-attr-btn lc-attr-btn-show al-table-btn';
           tabelBtn.dataset.layerId = l.id;
-          tabelBtn.title = geoportalWfs
+          tabelBtn.title = catalogTableSupported
+            ? 'Buka Tabel Atribut'
+            : geoportalWfs
             ? 'Buka Tabel Atribut (memuat fitur dari WFS)'
             : fcUnggahan && fcUnggahan.features.length
             ? 'Lihat daftar fitur (' + fcUnggahan.features.length.toLocaleString('id-ID') + ' fitur)'
@@ -7228,7 +7252,18 @@ function syncLayerCatalogState() {
           tabelBtn.innerHTML = ATTR_ICON;
           tabelBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            bukaTabelFiturUnggahan(l);
+            if (catalogTableSupported) {
+              if (typeof openAttrTableForLayer === 'function') openAttrTableForLayer(catalogTableId);
+              if (window.SheetDrag) {
+                ['al', 'catalog-popup'].forEach(function (sheetId) {
+                  if (window.SheetDrag.isOpen(sheetId) && !window.SheetDrag.isMinimized(sheetId)) {
+                    window.SheetDrag.minimize(sheetId);
+                  }
+                });
+              }
+            } else {
+              bukaTabelFiturUnggahan(l);
+            }
           });
           actions.appendChild(tabelBtn);
         }
@@ -7237,7 +7272,11 @@ function syncLayerCatalogState() {
       /* Baris unggahan sudah memiliki tombol tabel khusus di atas. Setelah
          tabel dinamis didaftarkan, hasAttrSupport juga menjadi true untuk id
          unggahan; cegah tombol umum kedua muncul saat panel dirender ulang. */
-      if (!isUploaded && typeof hasAttrSupport === 'function' && hasAttrSupport(l.id)) {
+      /* BPP selalu punya tabel atribut bawaan. Daftarkan tombolnya secara
+         eksplisit agar render awal sheet tidak bergantung pada urutan muat
+         registry attribute-table.js. */
+      if (!isUploaded && (l.id === 'bpp-indonesia' ||
+          (typeof hasAttrSupport === 'function' && hasAttrSupport(l.id)))) {
         var attrBtn = document.createElement('button');
         attrBtn.type = 'button';
         attrBtn.className = 'lc-attr-btn lc-attr-btn-show';
@@ -7503,6 +7542,23 @@ function syncLayerCatalogState() {
     'noaa-goes-ir': 'noaa-goes-ir.jpg',
     'sentinel2': 'sentinel2.jpg',
     'sentinel2-l1c': 'sentinel2.jpg',
+    /* Snapshot lokal untuk layer citra yang memakai ImageServer/WMS atau
+       endpoint BMKG non-XYZ, sehingga kartu tidak kosong sambil menunggu tile. */
+    'landsat-agriculture': 'sentinel2.jpg',
+    'landsat-agriculture-v2': 'sentinel2.jpg',
+    'bmkg-himawari': 'noaa-goes-ir.jpg',
+    'bmkg-himawari-nc': 'noaa-true-color.jpg',
+    'bmkg-himawari-wv': 'noaa-goes-ir.jpg',
+    'bmkg-himawari-rp': 'viirs-noaa21.jpg',
+    'bmkg-himawari-sw': 'noaa-goes-ir.jpg',
+    'bmkg-himawari-sm': 'viirs-noaa20.jpg',
+    'bmkg-himawari-va': 'noaa-goes-ir.jpg',
+    'bmkg-himawari-vs': 'noaa-true-color.jpg',
+    'bmkg-himawari-fd': 'noaa-true-color.jpg',
+    'bmkg-himawari-hires': 'noaa-true-color.jpg',
+    'bmkg-gk2a': 'noaa-goes-ir.jpg',
+    'bmkg-gk2a-wv': 'noaa-goes-ir.jpg',
+    'bmkg-gk2a-rp': 'viirs-noaa21.jpg',
     'eox-s2cloudless-2024': 'eox-s2cloudless-2024.jpg',
     'eox-blackmarble': 'eox-blackmarble.png',
     'eox-terrain-light': 'eox-terrain-light.jpg'
@@ -7695,7 +7751,7 @@ function syncLayerCatalogState() {
             html += '<span class="lc-bm-thumb' + (pv ? '' : ' lc-bm-thumb-ph') + '">';
             /* & pada URL query (mis. Google lyrs=m&x=...) di-escape agar
                valid sebagai atribut HTML. */
-            if (pv) html += '<img src="' + pv.replace(/&/g, '&amp;') + '" alt="" loading="lazy" />';
+            if (pv) html += '<img src="' + pv.replace(/&/g, '&amp;') + '" alt="" loading="eager" decoding="async" />';
             html += '</span>';
             html += '<span class="lc-bm-name">' + l.label + '</span>';
             html += '</label>';
@@ -7876,6 +7932,7 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
           (id === 'toggleSppgSebaranLayer' && typeof window.toggleSppgSebaranLayer === 'function') ||
           (id === 'toggleSppgLayer' && typeof window.toggleSppg === 'function') ||
           (id === 'toggleSppgDistrictLayer' && typeof window.toggleSppgDistrictLayer === 'function') ||
+          (id === 'bpp-indonesia' && typeof window.toggleBppIndonesiaLayer === 'function') ||
           (id === 'toggleTransjakarta' && typeof window.toggleTransjakarta === 'function') ||
           (id === 'toggleTransjogja' && typeof window.toggleTransjogja === 'function') ||
           (id === 'toggleTollRoad' && typeof window.toggleTollRoadLayer === 'function') ||
@@ -7971,6 +8028,9 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
          if (id === 'toggleSppgDistrictLayer' && typeof window.toggleSppgDistrictLayer === 'function') {
            window.toggleSppgDistrictLayer(cb.checked);
          }
+        if (id === 'bpp-indonesia' && typeof window.toggleBppIndonesiaLayer === 'function') {
+          window.toggleBppIndonesiaLayer(cb.checked);
+        }
         if (id.indexOf('opt-') === 0 && typeof window.toggleOPTPest === 'function') {
           window.toggleOPTPest(id, cb.checked);
         }
