@@ -1,21 +1,8 @@
-/* Alat Cek Lokasi: dari koordinat ke nama wilayah.
-   Hanya baca. Satu endpoint GISTARU untuk seluruh tingkat wilayah, lihat
-   .opencode/plans/geolokasi-cek-lokasi.md untuk risetnya. */
+/* Alat Cek Lokasi: dari koordinat ke nama wilayah administrasi BIG. */
 (function () {
   'use strict';
 
-  var PROXY = 'https://gistaru.atrbpn.go.id/tres/proxy.ashx?';
-  var DASAR = 'https://gistaru.atrbpn.go.id/arcgis/rest/services/';
-  var LAYER = DASAR + 'BATAS_ADMINISTRASI/Admin_Kecamatan/MapServer/0/query';
-
-  /* Desa/kelurahan TIDAK bisa dibaca dari GISTARU: field wadmkd di sana
-     bernilai satu spasi, bukan kosong. Untuk desa dipakai BIG RBI
-     BATAS_DESAKEL_AR, endpoint yang sama dengan yang dipakai
-     geoid-wilayah.js untuk drill-down desa (84.503 desa, field WADMKD).
-
-     Sengaja TIDAK lewat tres/proxy.ashx: proxy itu milik GISTARU dan
-     hanya berlaku untuk host GISTARU. Host BIG ini mengirim CORS dan
-     repo ini mengambilnya langsung di belasan tempat lain. */
+  /* BIG RBI menyimpan empat tingkat administrasi dalam fitur batas desa. */
   var BIG_DESA = 'https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH'
     + '/BATAS_DESAKEL_AR/MapServer/0/query';
   /* Batas waktu wajib. Diuji September 2026: host ini menyelesaikan TLS
@@ -23,13 +10,7 @@
      Tanpa batas waktu, satu klik "Cek Lokasi" menggantung lama. */
   var BIG_TIMEOUT_MS = 8000;
 
-  /* Tiga tingkat pertama dari GISTARU. Desa TIDAK termasuk di sini: field
-     wadmkd di layer itu bernilai satu spasi, bukan kosong, jadi nilainya
-     harus dibuang -- kalau tidak, UI menampilkan "Desa:  " dan terlihat
-     seperti bug. Desa diambil terpisah dari BIG, lihat cariDesa().
-
-     Field desa sengaja TIDAK didefinisikan di sini, supaya tidak ada jalan
-     yang membacanya lagi tanpa sengaja. */
+  /* Nama field BIG untuk tiap tingkat administrasi. */
   var PETA_WILAYAH = {
     kecamatan: { f: 'wadmkc', l: 'Kecamatan' },
     kabupaten: { f: 'wadmkk', l: 'Kabupaten / kota' },
@@ -252,9 +233,7 @@
     return Number(lat).toFixed(4) + '|' + Number(lng).toFixed(4);
   }
   var cache = new Map();
-  /* Cache terpisah dari cache GISTARU. Kalau keduanya berbagi satu Map,
-     satu kunci bisa tertimpa hasil dari sumber yang salah, dan baris Desa
-     bisa menampilkan nama kecamatan. */
+  /* Cache terpisah untuk hasil wilayah dan fitur batas desa. */
   var cacheDesa = new Map();
 
   /* NAMOBJ hanya dipakai sebagai cadangan kalau WADMKD kosong. Karena
@@ -297,7 +276,7 @@
     var q = 'geometry=' + encodeURIComponent(geo)
       + '&geometryType=esriGeometryPoint&inSR=4326'
       + '&spatialRel=esriSpatialRelIntersects'
-      + '&outFields=NAMOBJ%2CWADMKD'
+      + '&outFields=NAMOBJ%2CWADMKD%2CWADMKC%2CWADMKK%2CWADMPR%2CLUASWH%2CKDEPUM'
       + '&returnGeometry=false'
       /* resultRecordCount=2: cukup untuk melihat kasus titik yang jatuh
          tepat di batas dua desa, tanpa menarik semua fitur yang cocok. */
@@ -359,81 +338,43 @@
       /* Fitur yang ada tapi tanpa nama yang masuk akal diperlakukan sama
          dengan tidak ada: menampilkan baris kosong lebih membingungkan. */
       if (!nama) return { status: 'tidak', nama: null, jumlah: fitur.length };
-      return { status: 'ada', nama: nama, jumlah: fitur.length, multi: fitur.length > 1 };
+      return {
+        status: 'ada', nama: nama, jumlah: fitur.length, multi: fitur.length > 1,
+        wilayah: normalisasiWilayah(a), luasHa: Number(a.LUASWH) || null,
+        kodeDesa: bersih(a.KDEPUM)
+      };
     }).catch(function (e) {
       berhentiTimer();
-      if (typeof window.fetchVillageBoundaryFallback === 'function') {
-        return window.fetchVillageBoundaryFallback({
-          where: '1=1', geometry: geo, geometryType: 'esriGeometryPoint', inSR: '4326',
-          spatialRel: 'esriSpatialRelIntersects', outFields: '*', returnGeometry: 'false',
-          resultRecordCount: '2', timeoutMs: BIG_TIMEOUT_MS
-        }).then(function (fallback) {
-          var features = fallback && fallback.features || [];
-          if (!features.length) return { status: 'tidak', nama: null, jumlah: 0 };
-          var attributes = features[0].attributes || {};
-          var name = bersih(attributes.WADMKD) || namaDesa(bersih(attributes.NAMA_KEL)) || namaDesa(bersih(attributes.NAMOBJ));
-          return name ? { status: 'ada', nama: name, jumlah: features.length, multi: features.length > 1 }
-            : { status: 'tidak', nama: null, jumlah: features.length };
-        }).catch(function () {
-          var pesan = e && e.name === 'AbortError' ? 'Layanan BIG tidak merespons' : ((e && e.message) || 'Tidak dapat menghubungi layanan BIG');
-          return { status: 'gagal', nama: null, pesan: pesan, jumlah: 0 };
-        });
-      }
       var pesan = e && e.name === 'AbortError'
         ? 'Server BIG tidak merespons'
         : ((e && e.message) || 'Tidak dapat menghubungi server BIG');
       return { status: 'gagal', nama: null, pesan: pesan, jumlah: 0 };
     }).then(function (hasil) {
-      cacheDesa.set(key, hasil);
+      if (hasil.status !== 'gagal') cacheDesa.set(key, hasil);
       return hasil;
     });
   }
 
-  /* Satu request per titik. Errornya dibedakan dari "tidak ada wilayah",
-     karena keduanya tampil berbeda dan artinya berbeda: satu soal jaringan,
-     satu soal lokasi. */
+  /* Sumber admin tunggal: BIG RBI, lewat atribut fitur batas desa. */
   function cariWilayah(lat, lng) {
     var key = cacheKey(lat, lng);
     if (cache.has(key)) return Promise.resolve(cache.get(key));
-
-    var geo = JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } });
-    var q = 'geometry=' + encodeURIComponent(geo)
-      + '&geometryType=esriGeometryPoint&inSR=4326'
-      + '&spatialRel=esriSpatialRelIntersects'
-      + '&outFields=namobj%2Cwadmkd%2Cwadmkc%2Cwadmkk%2Cwadmpr'
-      + '&returnGeometry=false&f=json';
-
-    return fetch(PROXY + LAYER + '?' + q).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      if (j && j.error) throw new Error(j.error.message || 'ATRBPN menolak permintaan');
-      var fitur = (j && j.features) || [];
-      /*.features kosong berarti titik ini di luar wilayah Indonesia. Status
-         tetap 200, jadi ini BUKAN error jaringan. */
-      if (!fitur.length) {
-        return { kosong: true, wilayah: null, jumlah: 0 };
+    return cariDesa(lat, lng).then(function (desa) {
+      var hasil;
+      if (desa.status === 'ada') {
+        hasil = {
+          kosong: false, jaringan: false, wilayah: desa.wilayah,
+          desa: desa, jumlah: desa.jumlah, multi: desa.multi
+        };
+      } else if (desa.status === 'tidak') {
+        hasil = { kosong: true, jaringan: false, wilayah: null, desa: desa, jumlah: 0 };
+      } else {
+        hasil = {
+          kosong: false, jaringan: true, wilayah: null, desa: desa,
+          pesan: desa.pesan || 'Layanan BIG tidak merespons', jumlah: 0
+        };
       }
-      var w = normalisasiWilayah(fitur[0].attributes);
-      return {
-        kosong: false,
-        wilayah: w,
-        jumlah: fitur.length,
-        /* Layer ini supportsAdvancedQueries: false, jadi tidak bisa DISTINCT.
-           Kalau titik jatuh tepat di batas dua kecamatan, server mengembalikan
-           keduanya, dan yang pertama dipakai. Ini harus disebut. */
-        multi: fitur.length > 1
-      };
-    }).catch(function (e) {
-      /* Jaringan gagal atau server menolak. Dicatat sebagai `jaringan` supaya
-         UI bisa membedakan dari "tidak ada wilayah". */
-      return {
-        kosong: false, jaringan: true,
-        pesan: (e && e.message) || 'Tidak dapat menghubungi server',
-        wilayah: null, jumlah: 0
-      };
-    }).then(function (hasil) {
-      cache.set(key, hasil);
+      if (!hasil.jaringan) cache.set(key, hasil);
       return hasil;
     });
   }
@@ -505,8 +446,7 @@
      kalimat yang sama. "Tidak ada batas desa" saat server-nya mati
      menyuruh pengguna menyimpulkan sesuatu yang belum diketahui.
 
-     Sumbernya disebut karena tiga baris di atasnya dari ATR/BPN GISTARU
-     dan baris ini dari BIG. Tanpa catatan, pengguna mengira satu sumber.
+     Semua tingkat administrasi diambil dari atribut fitur batas desa BIG.
 
      Untuk status 'gagal' TIDAK ada baris penjelasan tambahan. Versi
      pertama menuliskannya, dan yang tampil di layar adalah kalimat teknik
@@ -584,6 +524,10 @@
         + esc(masuk.catatan) + '</div>');
     }
     tampilkanMarker(masuk.lat, masuk.lng);
+    /* Buka ringkasan tematik untuk pin atau koordinat yang sedang dicek. */
+    if (window.GeoIntel && typeof window.GeoIntel.open === 'function') {
+      window.GeoIntel.open(masuk.lat, masuk.lng);
+    }
     if (el.status) el.status.textContent = 'Mencari alamat dengan ArcGIS...';
     if (el.btn) el.btn.disabled = true;
     if (el.salin) el.salin.style.display = 'none';
@@ -639,21 +583,24 @@
     var pos = [lat, lng];
     if (!lokasiLayer) lokasiLayer = window.L.layerGroup().addTo(window.map);
     else lokasiLayer.clearLayers();
-    window.L.marker(pos, { title: 'Titik cek lokasi', alt: 'Lokasi yang dicek' })
-      .bindPopup('<b>' + esc(teksKoordinat(lat, lng)) + '</b>')
+    var marker = window.L.marker(pos, { title: 'Titik cek lokasi', alt: 'Lokasi yang dicek' })
       .addTo(lokasiLayer);
-    var terlihat = false;
-    try { terlihat = window.map.getBounds().contains(pos); } catch (e) { terlihat = false; }
-    if (terlihat) return;
-    if (typeof window.map.flyTo === 'function') {
-      window.map.flyTo(pos, Math.max(window.map.getZoom(), 13), { duration: 0.8 });
-    } else {
-      window.map.setView(pos, Math.max(window.map.getZoom(), 13));
-    }
+    /* Klik ulang pin membuka ringkasan titik yang sama. Popup koordinat
+       biasa masuk ke jembatan popup global dan keliru membuka Detail Layer. */
+    marker.on('click', function () {
+      if (window.GeoIntel && typeof window.GeoIntel.open === 'function') {
+        window.GeoIntel.open(lat, lng);
+      }
+    });
+  }
+
+  function hapusPinMarker() {
+    if (lokasiLayer) lokasiLayer.clearLayers();
   }
 
   function hapusMarker() {
-    if (lokasiLayer) lokasiLayer.clearLayers();
+    hapusPinMarker();
+    if (typeof window.closeGeoIntelSheet === 'function') window.closeGeoIntelSheet();
   }
 
   /* Reset: pin di peta, isi input, dan panel hasil dibersihkan sekaligus.
@@ -707,6 +654,7 @@
     if (typeof window.startDraw === 'function') {
       pasangPendengar();
       window.startDraw('marker');
+      if (window.SheetDrag && window.SheetDrag.isOpen && window.SheetDrag.isOpen('dm')) window.SheetDrag.close('dm');
       if (el.status) el.status.textContent = 'Klik di peta untuk memasang pin lokasi.';
       return;
     }
@@ -773,6 +721,7 @@
     bersihkanNilai: bersih,
     kosongkan: kosongkan,
     hapusMarker: hapusMarker,
+    hapusPinMarker: hapusPinMarker,
     pasangPin: pasangPin,
     salin: salin
   };

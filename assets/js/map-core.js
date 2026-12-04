@@ -2527,6 +2527,7 @@ L.control.scale({
      * dua tombol ini sebaiknya bersebelahan di barisan FAB. */
     createGeoDataFAB();
     moveToFAB('.draw-fab-wrap', 'Alat');
+    createGeoIntelFAB();
     /* Layer Aktif sengaja ditempel tepat di kiri "Semua Tabel" (permintaan
      * 2026-11-01): keduanya mengelola isi layer -- satu daftar layer aktif,
      * satu tabel atributnya -- jadi bersebelahan. */
@@ -5259,6 +5260,27 @@ const SAWAH_COLOR = '#87cf15';
        * openTab() juga tidak dipakai: isi tab sudah dipindahkan ke sheet,
        * jadi membuka sidebar kiri hanya menampilkan tab kosong. */
       openGeoDataSheet();
+    });
+  }
+
+  /* ── Pin Pintar FAB Button ── */
+  function createGeoIntelFAB() {
+    if (!__fabItems) __fabItems = document.querySelector('.map-fab-items');
+    if (!__fabItems || __fabItems.querySelector('.geointel-fab')) return;
+    var item = L.DomUtil.create('button', 'map-fab-item geointel-fab');
+    item.type = 'button';
+    item.title = 'Pin Pintar';
+    item.setAttribute('aria-label', 'Pasang Pin Pintar');
+    item.innerHTML = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/><path d="M19 2v4M17 4h4"/></svg>';
+    __fabItems.appendChild(item);
+    item.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeFAB();
+      if (window.GeoLokasi && typeof window.GeoLokasi.pasangPin === 'function') {
+        item.classList.add('is-placing');
+        item.title = 'Klik peta untuk memasang pin';
+        window.GeoLokasi.pasangPin();
+      }
     });
   }
 

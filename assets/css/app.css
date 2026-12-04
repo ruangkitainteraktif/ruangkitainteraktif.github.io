@@ -16964,7 +16964,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   #attr-table-sheet.attr-table-sheet-minimized > .sheet-resize-handle,
   #legendSidebar.lg-sidebar-minimized > .sheet-resize-handle { display: none; }
 
-  :is(#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#geotools-sheet,#geodata-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel).desktop-sheet-resizing {
+  :is(#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel).desktop-sheet-resizing {
     transition: none !important;
     user-select: none;
   }
@@ -18027,11 +18027,72 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   }
 }
 
-/* Sembunyikan item FAB pembuka pemilih tabel atribut. */
-#map .map-fab-items .attr-table-fab { display: none !important; }
-
 /* Tombol kembali pada header sheet tabel disembunyikan. */
 #attr-table-sheet #atSheetBackBtn { display: none !important; }
+
+/* Ringkasan geolocation mengikuti titik pin dan sumber tematik. */
+#geointel-sheet {
+  position: fixed; z-index: 1200; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; width: 100%; height: var(--sheet-h, min(54vh, 520px));
+  color: var(--text-primary); background: var(--bg-primary);
+  border: 1px solid var(--border-color); border-bottom: 0; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -12px 36px rgba(20, 39, 56, .18); overflow: hidden;
+  transform: translateY(calc(100% + 12px)); visibility: hidden;
+  transition: transform .28s ease, visibility .28s;
+}
+#geointel-sheet.geointel-open { transform: translateY(0); visibility: visible; }
+#geointel-sheet.geointel-minimized {
+  left: 50%; right: auto; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  width: min(240px, calc(100vw - 40px)); height: 42px; border: 1px solid var(--border-color);
+  border-radius: 22px; transform: translateX(-50%); visibility: visible; z-index: 1101;
+}
+#geointel-sheet.geointel-minimized .geointel-handle,
+#geointel-sheet.geointel-minimized .geointel-sheet-body { display: none; }
+.geointel-handle { flex: 0 0 auto; width: 38px; height: 4px; margin: 9px auto 7px; border-radius: 4px; background: #9aa9b5; cursor: grab; }
+.geointel-resize-handle { display: none; }
+.geointel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 11px; border-bottom: 1px solid var(--border-color); }
+.geointel-heading { display: grid; gap: 2px; min-width: 0; }
+.geointel-heading b { font-size: 14px; cursor: pointer; }
+.geointel-kicker { color: #087e86; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.geointel-heading code { color: var(--text-tertiary); font-size: 10px; }
+.geointel-actions { display: flex; gap: 6px; }
+.geointel-actions button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-secondary); cursor: pointer; font-size: 18px; }
+.geointel-sheet-body { min-height: 0; flex: 1; overflow: auto; padding: 0 16px 16px; overscroll-behavior: contain; }
+.geointel-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; background: var(--bg-primary); scrollbar-width: thin; }
+.geointel-tabs button { flex: 0 0 auto; min-height: 32px; padding: 0 12px; border: 1px solid var(--border-color); border-radius: 18px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 11px; cursor: pointer; }
+.geointel-tabs button.is-active { border-color: #137f89; background: #e5f4f2; color: #155e63; font-weight: 700; }
+[data-theme="dark"] .geointel-tabs button.is-active { background: #163c40; color: #a6e0d9; }
+.gi-result { margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary, var(--bg-primary)); }
+.gi-result h3 { margin: 0 0 9px; font-size: 12px; }
+.gi-feature + .gi-feature { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-color); }
+.gi-feature > b { display: block; margin-bottom: 7px; color: var(--text-tertiary); font-size: 10px; }
+.gi-row { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(0, 1.3fr); gap: 12px; padding: 4px 0; font-size: 11px; line-height: 1.4; }
+.gi-row span { color: var(--text-tertiary); text-transform: capitalize; }
+.gi-row b { overflow-wrap: anywhere; font-weight: 600; }
+.gi-muted, .gi-loading, .geointel-note { color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+.gi-loading { margin: 0; }
+.gi-source { display: inline-block; margin-top: 8px; color: #087e86; font-size: 10px; text-decoration: none; }
+.gi-source:hover { text-decoration: underline; }
+.gi-boundary-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border-color); }
+.gi-boundary-tools label { grid-column: 1 / -1; color: var(--text-secondary); font-size: 11px; font-weight: 650; }
+.gi-boundary-tools select { grid-column: 1 / -1; width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
+.gi-boundary-tools button { min-height: 38px; padding: 0 10px; border: 1px solid #137f89; border-radius: 8px; background: transparent; color: #126b73; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; }
+.gi-boundary-tools button:first-of-type { background: #137f89; color: #fff; }
+.gi-boundary-tools button:disabled { opacity: .6; cursor: wait; }
+.gi-boundary-tools button:focus-visible, .gi-boundary-tools select:focus-visible { outline: 2px solid #137f89; outline-offset: 2px; }
+.gi-boundary-tools p { grid-column: 1 / -1; min-height: 14px; margin: 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.4; }
+[data-theme="dark"] .gi-boundary-tools button { color: #a6e0d9; }
+[data-theme="dark"] .gi-boundary-tools button:first-of-type { color: #fff; }
+.geointel-note { margin: 10px 2px 2px; }
+#geointel-sheet.geointel-minimized .geointel-head { height: 42px; padding: 0 12px; border: 0; }
+#geointel-sheet.geointel-minimized .geointel-kicker,
+#geointel-sheet.geointel-minimized #gi-coordinates { display: none; }
+@media (max-width: 767px) {
+  #geointel-sheet { height: var(--sheet-h, min(58dvh, 540px)); }
+  .geointel-head { padding: 0 14px 9px; }
+  .geointel-sheet-body { padding: 0 12px 16px; }
+  .geointel-tabs { margin: 0 -2px; }
+}
 
 /* Pada ponsel, player GPX/KML diberi ruang dari tepi agar tampak melayang. */
 @media (max-width: 768px) {
@@ -18071,5 +18132,70 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     left: 50% !important;
     width: min(260px, calc(100% - 20px)) !important;
     transform: translateX(-50%) !important;
+  }
+}
+
+/* Desktop memakai gaya dan ukuran ikon dock yang sama. */
+#map .map-fab-items .geointel-fab {
+  position: relative;
+  display: grid !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 !important;
+  place-items: center;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 50% !important;
+  background: var(--bg-card) !important;
+  color: var(--accent) !important;
+  box-shadow: 0 4px 12px rgba(8, 63, 102, .2) !important;
+  transform: none !important;
+}
+#map .map-fab-items .geointel-fab:hover { background: var(--bg-card-hover) !important; box-shadow: inset 0 0 0 1px var(--accent) !important; }
+#map .map-fab-items .geointel-fab.is-placing { color: var(--accent) !important; }
+
+/* Pada ponsel saja, pin diberi ukuran dan kontras lebih besar. */
+@media (max-width: 768px) {
+  #map .map-fab-items .geointel-fab {
+    display: grid !important;
+    flex: 0 0 52px !important;
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 3px !important;
+    border: 2px solid #fff !important;
+    background: #087e86 !important;
+    color: #fff !important;
+    box-shadow: 0 5px 16px rgba(8, 126, 134, .34), 0 0 0 1px rgba(8, 126, 134, .16) !important;
+    transform: translateY(-7px) !important;
+  }
+  #map .map-fab-items .geointel-fab:hover { background: #066b72 !important; transform: translateY(-9px) !important; }
+  #map .map-fab-items .geointel-fab.is-placing { background: #a64b25 !important; color: #fff !important; box-shadow: 0 5px 16px rgba(166, 75, 37, .35), 0 0 0 4px rgba(166, 75, 37, .16) !important; }
+}
+
+/* Turunkan dock sedikit, tetap di atas label koordinat tepi peta. */
+@media (min-width: 769px) {
+  #map .map-fab-wrap { bottom: 24px !important; }
+}
+
+/* Sheet detail pin mengikuti panel kanan pada layout desktop. */
+@media (min-width: 769px) {
+  #geointel-sheet.geointel-open:not(.geointel-minimized) > .geointel-resize-handle {
+    position: absolute; z-index: 1201; top: 0; left: 0; bottom: 0; display: block;
+    width: 12px; cursor: ew-resize; touch-action: none;
+    background: linear-gradient(90deg, transparent 0 5px, color-mix(in srgb, var(--border-color) 65%, transparent) 5px 7px, transparent 7px);
+  }
+  #geointel-sheet.geointel-minimized > .geointel-resize-handle { display: none; }
+  #geointel-sheet:not(.geointel-open):not(.geointel-minimized) {
+    top: 0; right: 0; bottom: 0; left: auto;
+    transform: translateX(calc(100% + 12px));
+  }
+  #geointel-sheet.geointel-open:not(.geointel-minimized) {
+    top: 0; right: 0; bottom: 0; left: auto;
+    width: var(--desktop-sheet-width, 30vw); max-width: 50vw;
+    height: 100dvh; max-height: 100dvh;
+    border-radius: 0; transform: translateX(0);
+  }
+  body.geointel-open:not(.geointel-minimized) {
+    --right-sheet-width: var(--desktop-sheet-width, 30vw);
   }
 }

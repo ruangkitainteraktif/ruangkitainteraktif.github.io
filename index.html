@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261204-auth-atlas-editorial">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261204-geointel-resize">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -849,6 +849,46 @@
     </div>
   </div>
   <div class="geodata-sheet-body" id="geodataSheetBody"></div>
+</div>
+
+<!-- Ringkasan lokasi tematik dibuka setelah pengguna memasang pin. -->
+<div id="geointel-sheet" aria-label="Informasi titik lokasi">
+  <div class="geointel-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel detail titik"></div>
+  <div class="geointel-handle" aria-hidden="true"></div>
+  <div class="geointel-head">
+    <div class="geointel-heading">
+      <span class="geointel-kicker">RINGKASAN TITIK</span>
+      <b onclick="if(document.getElementById('geointel-sheet').classList.contains('geointel-minimized')) restoreGeoIntelSheet()">Informasi lokasi</b>
+      <code id="gi-coordinates">—</code>
+    </div>
+    <div class="geointel-actions">
+      <button class="geointel-minimize" type="button" aria-label="Minimalkan ringkasan lokasi" onclick="minimizeGeoIntelSheet()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+      <button class="geointel-close" type="button" aria-label="Tutup ringkasan lokasi" onclick="closeGeoIntelSheet()">×</button>
+    </div>
+  </div>
+  <div class="geointel-sheet-body" id="gi-sheet-body">
+    <div class="geointel-tabs" id="gi-tabs" role="tablist" aria-label="Kategori informasi lokasi">
+      <button type="button" role="tab" data-gi-tab="wilayah" aria-selected="true">Wilayah</button>
+      <button type="button" role="tab" data-gi-tab="penduduk" aria-selected="false">Penduduk</button>
+      <button type="button" role="tab" data-gi-tab="iklim" aria-selected="false">Iklim</button>
+      <button type="button" role="tab" data-gi-tab="bencana" aria-selected="false">Bencana</button>
+      <button type="button" role="tab" data-gi-tab="pertanian" aria-selected="false">Pertanian</button>
+      <button type="button" role="tab" data-gi-tab="geologi" aria-selected="false">Geologi</button>
+      <button type="button" role="tab" data-gi-tab="lingkungan" aria-selected="false">Lingkungan</button>
+      <button type="button" role="tab" data-gi-tab="kehutanan" aria-selected="false">Kehutanan</button>
+    </div>
+    <div id="gi-panels">
+      <section data-gi-panel="wilayah" id="gi-panel-wilayah" role="tabpanel"></section>
+      <section data-gi-panel="penduduk" id="gi-panel-penduduk" role="tabpanel" hidden></section>
+      <section data-gi-panel="iklim" id="gi-panel-iklim" role="tabpanel" hidden></section>
+      <section data-gi-panel="bencana" id="gi-panel-bencana" role="tabpanel" hidden></section>
+      <section data-gi-panel="pertanian" id="gi-panel-pertanian" role="tabpanel" hidden></section>
+      <section data-gi-panel="geologi" id="gi-panel-geologi" role="tabpanel" hidden></section>
+      <section data-gi-panel="lingkungan" id="gi-panel-lingkungan" role="tabpanel" hidden></section>
+      <section data-gi-panel="kehutanan" id="gi-panel-kehutanan" role="tabpanel" hidden></section>
+    </div>
+    <p class="geointel-note">Data mengikuti cakupan dan pembaruan masing-masing sumber. Hasil kosong berarti tidak ada fitur yang mencakup titik.</p>
+  </div>
 </div>
 
     <!-- ATTRIBUTE TABLE BOTTOM SHEET -->
@@ -4246,7 +4286,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261119-restore-sheet-dock"></script>
-    <script src="assets/js/map-core.js?v=20261204-bpp-table-sheet-layout"></script>
+  <script src="assets/js/map-core.js?v=20261204-geointel-dock-rounded"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4315,7 +4355,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <!-- Cek Lokasi: butuh window.startDraw dari alat-draw-measure.js untuk
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
-  <script src="assets/js/alat-cek-lokasi.js?v=20261010-village-boundary-fallbacks"></script>
+  <script src="assets/js/alat-cek-lokasi.js?v=20261204-close-clears-pin"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261204-pin-visible-center"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
 <script src="assets/js/geofarm-draw.js?v=20261119-keep-edit-toolbar"></script>
 <script src="assets/js/geofarm-upload.js?v=20261009-geofarm-analysis-entrypoint"></script>
