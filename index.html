@@ -857,28 +857,29 @@
   <div class="geointel-handle" aria-hidden="true"></div>
   <div class="geointel-head">
     <div class="geointel-heading">
-      <span class="geointel-kicker">RINGKASAN TITIK</span>
-      <b onclick="if(document.getElementById('geointel-sheet').classList.contains('geointel-minimized')) restoreGeoIntelSheet()">Informasi lokasi</b>
-      <code id="gi-coordinates">—</code>
+      <b onclick="if(document.getElementById('geointel-sheet').classList.contains('geointel-minimized')) restoreGeoIntelSheet()">GeoLocation</b>
+      <div class="geointel-coordinate-tools"><code id="gi-coordinates">—</code><button type="button" class="geointel-copy-coordinates" data-gi-copy-coordinates aria-label="Salin koordinat" title="Salin koordinat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span data-gi-copy-status aria-live="polite"></span></button></div>
     </div>
     <div class="geointel-actions">
+      <select class="geointel-category-select" id="gi-tabs" aria-label="Kategori informasi lokasi">
+        <option value="insight">Insight</option>
+        <option value="wilayah">Wilayah</option>
+        <option value="penduduk">Penduduk</option>
+        <option value="iklim">Iklim</option>
+        <option value="bencana">Bencana</option>
+        <option value="pertanian">Pertanian</option>
+        <option value="geologi">Geologi</option>
+        <option value="lingkungan">Lingkungan</option>
+        <option value="kehutanan">Kehutanan</option>
+      </select>
       <button class="geointel-minimize" type="button" aria-label="Minimalkan ringkasan lokasi" onclick="minimizeGeoIntelSheet()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
       <button class="geointel-close" type="button" aria-label="Tutup ringkasan lokasi" onclick="closeGeoIntelSheet()">×</button>
     </div>
   </div>
   <div class="geointel-sheet-body" id="gi-sheet-body">
-    <div class="geointel-tabs" id="gi-tabs" role="tablist" aria-label="Kategori informasi lokasi">
-      <button type="button" role="tab" data-gi-tab="wilayah" aria-selected="true">Wilayah</button>
-      <button type="button" role="tab" data-gi-tab="penduduk" aria-selected="false">Penduduk</button>
-      <button type="button" role="tab" data-gi-tab="iklim" aria-selected="false">Iklim</button>
-      <button type="button" role="tab" data-gi-tab="bencana" aria-selected="false">Bencana</button>
-      <button type="button" role="tab" data-gi-tab="pertanian" aria-selected="false">Pertanian</button>
-      <button type="button" role="tab" data-gi-tab="geologi" aria-selected="false">Geologi</button>
-      <button type="button" role="tab" data-gi-tab="lingkungan" aria-selected="false">Lingkungan</button>
-      <button type="button" role="tab" data-gi-tab="kehutanan" aria-selected="false">Kehutanan</button>
-    </div>
     <div id="gi-panels">
-      <section data-gi-panel="wilayah" id="gi-panel-wilayah" role="tabpanel"></section>
+      <section data-gi-panel="insight" id="gi-panel-insight" role="tabpanel"></section>
+      <section data-gi-panel="wilayah" id="gi-panel-wilayah" role="tabpanel" hidden></section>
       <section data-gi-panel="penduduk" id="gi-panel-penduduk" role="tabpanel" hidden></section>
       <section data-gi-panel="iklim" id="gi-panel-iklim" role="tabpanel" hidden></section>
       <section data-gi-panel="bencana" id="gi-panel-bencana" role="tabpanel" hidden></section>
@@ -887,7 +888,16 @@
       <section data-gi-panel="lingkungan" id="gi-panel-lingkungan" role="tabpanel" hidden></section>
       <section data-gi-panel="kehutanan" id="gi-panel-kehutanan" role="tabpanel" hidden></section>
     </div>
-    <p class="geointel-note">Data mengikuti cakupan dan pembaruan masing-masing sumber. Hasil kosong berarti tidak ada fitur yang mencakup titik.</p>
+    <details class="geointel-metadata">
+      <summary>Metadata pemeriksaan</summary>
+      <dl class="geointel-metadata-grid">
+        <div><dt>Titik analisis</dt><dd id="gi-meta-coordinates">—</dd></div>
+        <div><dt>Waktu permintaan</dt><dd id="gi-meta-checked">—</dd></div>
+        <div class="geointel-metadata-wide"><dt>Pencocokan</dt><dd>Per titik, wilayah administrasi, atau radius sesuai metode pada tiap kartu.</dd></div>
+        <div class="geointel-metadata-wide"><dt>Sumber</dt><dd>Nama sumber dan waktu data dicantumkan pada tiap kartu bila tersedia.</dd></div>
+      </dl>
+      <p class="geointel-note">Dataset memiliki cakupan, resolusi, dan jadwal pembaruan yang berbeda. Hasil kosong berarti kueri ini tidak mengembalikan fitur; hal itu tidak memastikan kondisi tersebut tidak ada. Cakupan data dan ketersediaan layanan dapat memengaruhi hasil.</p>
+    </details>
   </div>
 </div>
 
@@ -4356,7 +4366,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261204-close-clears-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261204-pin-visible-center"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261205-sipongi-insight-disaster"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
 <script src="assets/js/geofarm-draw.js?v=20261119-keep-edit-toolbar"></script>
 <script src="assets/js/geofarm-upload.js?v=20261009-geofarm-analysis-entrypoint"></script>
@@ -4500,7 +4510,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/sppg-district.js"></script>
   <script src="assets/js/water-need.js?v=2"></script>
   <script src="assets/js/ai-analysis.js?v=20261012-persil-gistaru"></script>
-    <script src="assets/js/sheet-donation-ads.js?v=20261107-attribute-table-ad-v1"></script>
+    <script src="assets/js/sheet-donation-ads.js?v=20261205-geolocation-donation"></script>
 
 
   <script src="assets/js/population-chart.js"></script>

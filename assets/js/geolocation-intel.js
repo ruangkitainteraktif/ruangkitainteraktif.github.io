@@ -7,6 +7,7 @@
     { id: 'penduduk', label: 'Penduduk', sources: [] },
     { id: 'iklim', label: 'Iklim', sources: [] },
     { id: 'bencana', label: 'Bencana', sources: [
+      { label: 'Hotspot karhutla · SIPONGI', kind: 'sipongi', radius: 25 },
       { label: 'Gempa terbaru · BMKG', kind: 'bmkg', radius: 200, url: 'https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json' },
       { label: 'Gempa M5+ · BMKG', kind: 'bmkg', radius: 200, url: 'https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json' },
       { label: 'Gempa dirasakan · BMKG', kind: 'bmkg', radius: 200, url: 'https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json' },
@@ -55,6 +56,8 @@
   var sheet, tabs, content, requestId = 0, disasterLoadToken = 0;
   var current = null, addressRequest = Promise.resolve(null);
   var boundaryCache = Object.create(null), boundaryLayer = null, activeBoundaryKey = '';
+  var bmkgLocationsPromise = null;
+  var insightState = {};
   var fieldNames = {
     NAMOBJ: 'Nama', UMUROBJ: 'Umur geologi', SIMOBJ: 'Simbol', FCODE: 'Kode',
     WADMKD: 'Desa', WADMKK: 'Kabupaten/kota', WADMPR: 'Provinsi',
@@ -71,6 +74,137 @@
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderInsightCards() {
+    var host = document.getElementById('gi-panel-insight');
+    if (!host) return;
+    var place = insightState.wilayah || {};
+    var weather = insightState.iklim || {};
+    var population = insightState.penduduk || {};
+    var coord = current ? Math.abs(current.lat).toFixed(5) + '°' + (current.lat < 0 ? 'S' : 'N') + ', ' + Math.abs(current.lng).toFixed(5) + '°' + (current.lng < 0 ? 'W' : 'E') : '—';
+    var row = function (icon, title, value, note, tone) {
+      return '<div class="gi-summary-row"><span class="gi-summary-row-icon gi-tone-' + tone + '" aria-hidden="true">' + icon + '</span><span class="gi-summary-row-label"><b>' + title + '</b><small>' + esc(note) + '</small></span><strong>' + esc(value) + '</strong></div>';
+    };
+    host.innerHTML = '<div class="gi-summary-card">' +
+      '<div class="gi-summary-place"><div class="gi-summary-place-copy"><h2>' + esc(place.value || 'Mencari lokasi…') + '</h2><p>' + esc(place.detail || 'Mengidentifikasi wilayah dari titik pin') + '</p><div class="gi-summary-coordinates"><span aria-hidden="true">◎</span>' + esc(coord) + '</div><small class="gi-gps-status" data-gi-gps-status aria-live="polite"></small></div><button type="button" class="gi-gps-button" data-gi-gps aria-label="Gunakan lokasi GPS saya" title="Gunakan lokasi GPS saya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></button></div>' +
+      '<div class="gi-summary-weather" aria-label="Cuaca saat ini">' +
+        '<div><span class="gi-weather-metric-icon gi-weather-temperature" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/><path d="M12 11v7"/></svg></span><strong>' + esc(weather.temperature || '—') + '</strong><span class="gi-weather-metric-label">Suhu</span></div>' +
+        '<div><span class="gi-weather-metric-icon gi-weather-humidity" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s-6 6.4-6 11a6 6 0 0 0 12 0c0-4.6-6-11-6-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span><strong>' + esc(weather.humidity || '—') + '</strong><span class="gi-weather-metric-label">Kelembapan</span></div>' +
+        '<div><span class="gi-weather-metric-icon gi-weather-wind" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 8h12a3 3 0 1 0-3-3"/><path d="M2 12h17a3 3 0 1 1-3 3"/><path d="M4 16h7a2 2 0 1 1-2 2"/></svg></span><strong>' + esc(weather.wind || '—') + '</strong><span class="gi-weather-metric-label">Angin</span></div>' +
+      '</div>' +
+      '<div class="gi-summary-population"><span>Penduduk sekitar</span><strong>' + esc(population.value || 'Memuat data…') + '</strong><small>' + esc(population.detail || 'Dataset Dukcapil tingkat desa/kecamatan') + '</small></div>' +
+      '<div class="gi-summary-list">' +
+        row('☂', 'Hujan', weather.rain || 'Memuat…', weather.rainNote || 'Prakiraan titik lokasi', 'blue') +
+        row('☀', 'UV maksimum hari ini', insightState.uv && insightState.uv.value || 'Memuat…', insightState.uv && insightState.uv.detail || 'Indeks UV harian · model prakiraan', 'orange') +
+        row('≋', 'AQI (PM2.5)', insightState.aqi && insightState.aqi.value || 'Memuat…', insightState.aqi && insightState.aqi.detail || 'Indeks kualitas udara', 'gold') +
+        row('⌁', 'Elevasi', insightState.elevation && insightState.elevation.value || 'Memuat…', 'Model elevasi global · estimasi', 'slate') +
+        row('◈', 'Tutupan lahan', insightState.landcover && insightState.landcover.value || 'Memuat…', 'Sentinel‑2 · resolusi 10 m', 'green') +
+      '</div>' +
+      '<div class="gi-summary-risk"><h3>Risiko wilayah</h3>' +
+        row('&#128293;', 'Hotspot SIPONGI', insightState.hotspot && insightState.hotspot.value || 'Memuat…', insightState.hotspot && insightState.hotspot.detail || 'Titik panas 24 jam · radius 25 km', 'orange') +
+        row('⌁', 'Gempa bumi', insightState.gempa && insightState.gempa.value || 'Memuat…', insightState.gempa && insightState.gempa.detail || 'Katalog gempa dirasakan BMKG · radius 200 km', 'orange') +
+        row('⌂', 'Banjir', insightState.banjir && insightState.banjir.value || 'Memuat…', insightState.banjir && insightState.banjir.detail || 'Indeks bahaya BNPB', 'blue') +
+      '</div>' +
+      '<button type="button" class="gi-summary-cta" data-gi-open="iklim">Lihat analisis lengkap <span aria-hidden="true">↗</span></button>' +
+      '<button type="button" class="gi-summary-all" data-gi-scroll-tabs>Lihat semua insight <span aria-hidden="true">→</span></button>' +
+      '<p class="gi-insight-footnote">Cuaca dan kualitas udara merupakan estimasi model. Risiko mengikuti cakupan peta sumber.</p>' +
+    '</div>';
+  }
+
+  function setInsight(id, value, detail, extra) {
+    insightState[id] = Object.assign({ value: value, detail: detail }, extra || {});
+    renderInsightCards();
+  }
+
+  function loadPointElevation(point, token) {
+    var url = 'https://api.open-meteo.com/v1/elevation?latitude=' + encodeURIComponent(point.lat) + '&longitude=' + encodeURIComponent(point.lng);
+    withTimeout(url, 9000).then(function (data) {
+      if (token !== requestId) return;
+      var rawElevation = data && data.elevation && data.elevation[0];
+      var elevation = rawElevation == null ? NaN : Number(rawElevation);
+      setInsight('elevation', Number.isFinite(elevation) ? Math.round(elevation).toLocaleString('id-ID') + ' mdpl' : 'Tidak tersedia', 'Copernicus DEM · resolusi sekitar 90 m');
+    }).catch(function () {
+      if (token === requestId) setInsight('elevation', 'Tidak tersedia', 'Data elevasi belum dapat dimuat');
+    });
+  }
+
+  function loadPointAirQuality(point, token) {
+    var url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + encodeURIComponent(point.lat)
+      + '&longitude=' + encodeURIComponent(point.lng) + '&current=us_aqi,pm2_5&timezone=auto';
+    withTimeout(url, 10000).then(function (data) {
+      if (token !== requestId) return;
+      var currentAir = data.current || {};
+      var aqi = currentAir.us_aqi, pm25 = currentAir.pm2_5;
+      var category = aqi == null ? null : aqi <= 50 ? 'Baik' : aqi <= 100 ? 'Sedang' : aqi <= 150 ? 'Tidak sehat bagi kelompok sensitif' : aqi <= 200 ? 'Tidak sehat' : aqi <= 300 ? 'Sangat tidak sehat' : 'Berbahaya';
+      var detail = [category, pm25 == null ? null : 'PM2.5 ' + pm25 + ' µg/m³'].filter(Boolean).join(' · ');
+      setInsight('aqi', aqi == null ? (pm25 == null ? 'Tidak tersedia' : pm25 + ' µg/m³') : String(aqi), detail || 'Data kualitas udara belum tersedia');
+    }).catch(function () {
+      if (token === requestId) setInsight('aqi', 'Tidak tersedia', 'Data kualitas udara belum dapat dimuat');
+    });
+  }
+
+  function loadPointLandcover(point, token) {
+    var params = new URLSearchParams({
+      f: 'json', geometryType: 'esriGeometryPoint',
+      geometry: JSON.stringify({ x: point.lng, y: point.lat, spatialReference: { wkid: 4326 } }),
+      sampleCount: '1', returnFirstValueOnly: 'true'
+    });
+    var url = 'https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/getSamples?' + params.toString();
+    withTimeout(url, 10000).then(function (data) {
+      if (token !== requestId) return;
+      var sample = data && data.samples && data.samples[0];
+      var code = sample ? Number(String(sample.value || '').trim().split(/\s+/)[0]) : NaN;
+      var classes = { 1: 'Air', 2: 'Vegetasi tinggi', 4: 'Vegetasi tergenang', 5: 'Tanaman pangan', 7: 'Area terbangun', 8: 'Tanah terbuka', 9: 'Salju / es', 10: 'Awan', 11: 'Padang rumput' };
+      setInsight('landcover', classes[code] || 'Tidak tersedia', 'Klasifikasi Sentinel‑2 · piksel 10 m');
+    }).catch(function () {
+      if (token === requestId) setInsight('landcover', 'Tidak tersedia', 'Data tutupan lahan belum dapat dimuat');
+    });
+  }
+
+  function loadPointHazards(point, token) {
+    loadSipongiInsight(point, token);
+    var quakeCategory = categories.find(function (category) { return category.id === 'bencana'; });
+    var quakeSource = quakeCategory && quakeCategory.sources.find(function (source) { return source.label.indexOf('Gempa dirasakan') === 0; });
+    if (quakeSource) {
+      withTimeout(quakeSource.url, 12000).then(function (data) {
+        if (token !== requestId) return;
+        var nearby = nearbyItems(quakeSource, data, point);
+        var nearest = nearby.items[0];
+        if (!nearest) {
+          setInsight('gempa', 'Tidak ada data dekat', 'Tidak ada gempa dirasakan BMKG dalam radius 200 km');
+          return;
+        }
+        var props = nearest.props;
+        var magnitude = props.Magnitude || props.Magnitudo || props.mag;
+        var date = props.Tanggal || props.date || '';
+        var label = magnitude ? 'M' + magnitude + ' · ' + nearest.distance.toFixed(1) + ' km' : nearest.distance.toFixed(1) + ' km';
+        setInsight('gempa', nearby.total + ' kejadian', label + (date ? ' · ' + date : '') + ' · BMKG');
+      }).catch(function () {
+        if (token === requestId) setInsight('gempa', 'Tidak tersedia', 'Katalog gempa BMKG belum dapat dimuat');
+      });
+    } else {
+      setInsight('gempa', 'Tidak tersedia', 'Sumber katalog gempa BMKG tidak ditemukan');
+    }
+
+    var floodService = { id: 'banjir', name: 'Indeks bahaya banjir', url: 'https://gis.bnpb.go.id/server/rest/services/inarisk/INDEKS_BAHAYA_BANJIR/ImageServer/identify' };
+    [floodService].forEach(function (service) {
+      var params = new URLSearchParams({
+        f: 'json', geometryType: 'esriGeometryPoint',
+        geometry: JSON.stringify({ x: point.lng, y: point.lat, spatialReference: { wkid: 4326 } }),
+        sr: '4326', returnGeometry: 'false', returnCatalogItems: 'false'
+      });
+      withTimeout(service.url + '?' + params.toString(), 12000).then(function (data) {
+        if (token !== requestId) return;
+        var raw = data && data.value;
+        var numeric = Number(raw);
+        var value = raw == null || raw === 'NoData' || !Number.isFinite(numeric) || numeric < 0 || numeric > 1
+          ? 'Tidak tersedia' : numeric.toFixed(2) + ' / 1';
+        setInsight(service.id, value, service.name + ' · BNPB');
+      }).catch(function () {
+        if (token === requestId) setInsight(service.id, 'Tidak tersedia', service.name + ' · BNPB');
+      });
     });
   }
 
@@ -102,7 +236,7 @@
     var found = list.map(function (item) {
       var props = item.properties || item, coords = item.geometry && item.geometry.coordinates;
       var lat = coords ? Number(coords[1]) : Number(props.Latitude || props.latitude || props.lat);
-      var lon = coords ? Number(coords[0]) : Number(props.Longitude || props.longitude || props.lon);
+      var lon = coords ? Number(coords[0]) : Number(props.Longitude || props.longitude || props.long || props.lon);
       if ((!Number.isFinite(lat) || !Number.isFinite(lon)) && props.Coordinates) {
         var pair = String(props.Coordinates).split(',');
         lat = parseFloat(pair[0]); lon = parseFloat(pair[1]);
@@ -186,8 +320,65 @@
     });
   }
 
+  function loadSipongiNearby(point, radius, token) {
+    if (typeof window.ensureHotspotData !== 'function' || typeof window.getHotspotFeatures !== 'function') {
+      return Promise.reject(new Error('Pemuat SIPONGI tidak tersedia'));
+    }
+    var timeout;
+    var timeoutPromise = new Promise(function (_, reject) {
+      timeout = window.setTimeout(function () { reject(new Error('Waktu tunggu data SIPONGI habis')); }, 12000);
+    });
+    return Promise.race([window.ensureHotspotData(), timeoutPromise]).then(function (ok) {
+      if (!ok) throw new Error('Data SIPONGI tidak tersedia');
+      if (token !== requestId) return { total: 0, items: [] };
+      return nearbyItems({ kind: 'sipongi', radius: radius }, { features: window.getHotspotFeatures() || [] }, point);
+    }).finally(function () { window.clearTimeout(timeout); });
+  }
+
+  function renderSipongiNearby(source, result) {
+    var html = '<article class="gi-result"><h3>' + esc(source.label) + '</h3>';
+    if (!result.total) {
+      return html + '<p class="gi-muted">Tidak ada hotspot dalam radius ' + source.radius + ' km pada 24 jam terakhir.</p>'
+        + '<span class="gi-source">Sumber: <a href="https://sipongi.menlhk.go.id/" target="_blank" rel="noopener noreferrer">SIPONGI · Kementerian Kehutanan</a></span></article>';
+    }
+    html += '<p class="gi-muted">' + result.total.toLocaleString('id-ID') + ' hotspot dalam radius ' + source.radius + ' km · menampilkan titik terdekat.</p>';
+    result.items.forEach(function (item) {
+      var p = item.props;
+      var area = [p.desa, p.kecamatan, p.kabkota, p.nama_provinsi].filter(Boolean).join(', ') || 'Lokasi tidak tersedia';
+      var confidence = String(p.confidence_level || 'Tidak tersedia') + (p.confidence == null ? '' : ' (' + p.confidence + '%)');
+      var rows = [
+        ['Lokasi', area], ['Satelit', p.sumber || 'Tidak tersedia'], ['Confidence', confidence],
+        ['Waktu deteksi', p.date_hotspot || 'Tidak tersedia'], ['Jarak dari pin', item.distance.toFixed(1) + ' km']
+      ];
+      html += '<div class="gi-feature">' + rows.map(function (row) {
+        return '<div class="gi-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
+      }).join('') + '</div>';
+    });
+    return html + '<span class="gi-source">Sumber: <a href="https://sipongi.menlhk.go.id/" target="_blank" rel="noopener noreferrer">SIPONGI · Kementerian Kehutanan</a></span></article>';
+  }
+
+  function loadSipongiInsight(point, token) {
+    loadSipongiNearby(point, 25, token).then(function (nearby) {
+      if (token !== requestId) return;
+      var nearest = nearby.items[0];
+      var detail = nearest
+        ? nearest.distance.toFixed(1) + ' km · confidence ' + (nearest.props.confidence_level || 'tidak tersedia') + ' · 24 jam'
+        : 'Titik panas 24 jam · radius 25 km';
+      setInsight('hotspot', nearby.total ? nearby.total.toLocaleString('id-ID') + ' titik' : 'Tidak ada', detail);
+    }).catch(function () {
+      if (token === requestId) setInsight('hotspot', 'Tidak tersedia', 'Data SIPONGI belum dapat dimuat');
+    });
+  }
+
   function loadDisasterCategory(category, point, token) {
     Promise.all(category.sources.map(function (source) {
+      if (source.kind === 'sipongi') {
+        return loadSipongiNearby(point, source.radius, token).then(function (nearby) {
+          return renderSipongiNearby(source, nearby);
+        }).catch(function () {
+          return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-muted">Data hotspot SIPONGI belum dapat dimuat.</p><span class="gi-source">Sumber: <a href="https://sipongi.menlhk.go.id/" target="_blank" rel="noopener noreferrer">SIPONGI · Kementerian Kehutanan</a></span></article>';
+        });
+      }
       var url = source.kind ? source.url : queryUrl(source, point.lat, point.lng);
       return withTimeout(url, 12000).then(function (data) {
         if (source.kind) return renderNearbySource(source, nearbyItems(source, data, point));
@@ -213,9 +404,13 @@
       var a = data && data.address;
       if (a) current.address = a;
       if (!a) {
+        setInsight('wilayah', 'Wilayah tidak ditemukan', 'Coba pasang pin pada titik yang lebih dekat ke daratan');
         host.innerHTML = '<article class="gi-result"><h3>Geocode wilayah</h3><p class="gi-muted">Tidak ada alamat wilayah untuk titik ini.</p><span class="gi-source">Sumber: ArcGIS World Geocoding Service</span></article>';
         return null;
       }
+      var placeName = a.Neighborhood || a.District || a.City || a.Subregion || a.Region || 'Lokasi terpilih';
+      var placeDetail = [a.City, a.Subregion, a.Region].filter(Boolean).filter(function (value, index, list) { return list.indexOf(value) === index; }).join(' · ');
+      setInsight('wilayah', placeName, placeDetail || a.Match_addr || 'Detail administrasi tersedia');
       var rows = [
         ['Alamat', a.Match_addr || a.LongLabel],
         ['Desa / kelurahan', a.Neighborhood || a.District],
@@ -231,14 +426,17 @@
         + '<span class="gi-source">Sumber polygon: BIG RBI</span><p data-gi-boundary-status aria-live="polite"></p></div></article>';
       return a;
     }).catch(function () {
-      if (token === requestId) host.innerHTML = '<article class="gi-result"><h3>Geocode wilayah</h3><p class="gi-muted">Layanan geocode belum merespons.</p><span class="gi-source">Sumber: ArcGIS World Geocoding Service</span></article>';
+      if (token === requestId) {
+        setInsight('wilayah', 'Wilayah belum tersedia', 'Layanan geocode belum merespons');
+        host.innerHTML = '<article class="gi-result"><h3>Geocode wilayah</h3><p class="gi-muted">Layanan geocode belum merespons.</p><span class="gi-source">Sumber: ArcGIS World Geocoding Service</span></article>';
+      }
       return null;
     });
   }
 
   function normalizePlace(value) {
     var normalized = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase().replace(/^(kabupaten|kab\.?|kota administrasi|kota)\s+/i, '')
+      .toLowerCase().replace(/^(kabupaten|kab\.?|kota administrasi|kota|provinsi|daerah khusus ibukota|daerah khusus ibu kota|daerah istimewa|dki|di)\s+/i, '')
       .replace(/[^a-z0-9]/g, '');
     return normalized === 'diyogyakarta' ? 'daerahistimewayogyakarta' : normalized;
   }
@@ -429,18 +627,21 @@
         var exactVillage = districtRows.find(function (row) { return village && normalizePlace(row.d) === village; });
         var selected = exactVillage ? [exactVillage] : districtRows;
         if (!selected.length) {
+          setInsight('penduduk', 'Data tidak ditemukan', 'Wilayah belum cocok dengan dataset Dukcapil');
           host.innerHTML = '<article class="gi-result"><h3>Data kependudukan</h3><p class="gi-muted">Data lokal tidak cocok pada tingkat desa/kelurahan maupun kecamatan untuk titik ini.</p></article>';
           return;
         }
         var sum = function (key) { return selected.reduce(function (total, row) { return total + (Number(row[key]) || 0); }, 0); };
         var total = sum('pp');
         var area = sum('lw');
+        var density = area ? Math.round(total / area) : null;
         var unit = exactVillage || selected[0];
+        setInsight('penduduk', total.toLocaleString('id-ID') + ' jiwa', (density == null ? 'Data kepadatan tidak tersedia' : density.toLocaleString('id-ID') + ' jiwa/km²') + ' · ' + (exactVillage ? unit.d : unit.c));
         var fields = [
           ['Desa / kelurahan', exactVillage ? exactVillage.d : 'Agregat ' + selected.length + ' desa/kelurahan'],
           ['Kecamatan', unit.c], ['Kabupaten / kota', unit.b], ['Provinsi', unit.p],
           ['Jumlah penduduk', total], ['Laki-laki', sum('pd')], ['Perempuan', sum('wn')],
-          ['Kepala keluarga', sum('kk')], ['Kepadatan (jiwa/km\u00b2)', area ? Math.round(total / area) : null]
+          ['Kepala keluarga', sum('kk')], ['Kepadatan (jiwa/km\u00b2)', density]
         ];
         var html = '<article class="gi-result"><h3>' + esc(exactVillage ? exactVillage.d : unit.c) + '</h3>';
         fields.forEach(function (row) {
@@ -452,18 +653,135 @@
         host.innerHTML = html;
       });
     }).catch(function () {
-      if (token === requestId) host.innerHTML = '<article class="gi-result"><h3>Data kependudukan</h3><p class="gi-muted">Dataset Dukcapil lokal belum dapat dicocokkan dengan hasil geocode titik ini.</p></article>';
+      if (token === requestId) {
+        setInsight('penduduk', 'Data belum tersedia', 'Dataset Dukcapil belum cocok dengan wilayah ini');
+        host.innerHTML = '<article class="gi-result"><h3>Data kependudukan</h3><p class="gi-muted">Dataset Dukcapil lokal belum dapat dicocokkan dengan hasil geocode titik ini.</p></article>';
+      }
     });
   }
 
-  function loadClimate(point, token) {
+  function bmkgLocations() {
+    if (!bmkgLocationsPromise) {
+      bmkgLocationsPromise = Promise.resolve().then(function () {
+        if (window.KODE_WILAYAH_DATA) return window.KODE_WILAYAH_DATA;
+        return fetch('assets/data/kode_wilayah.json').then(function (response) {
+          if (!response.ok) throw new Error('Daftar kode wilayah tidak tersedia');
+          return response.json();
+        });
+      }).then(function (payload) {
+        var rows = Array.isArray(payload) ? payload : payload && payload.value;
+        if (!Array.isArray(rows)) throw new Error('Format kode wilayah tidak valid');
+        var byCode = Object.create(null);
+        rows.forEach(function (row) { byCode[String(row.kode)] = row.nama || ''; });
+        return rows.filter(function (row) { return /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(String(row.kode || '')); })
+          .map(function (row) {
+            var parts = String(row.kode).split('.');
+            return { kode: String(row.kode), desa: row.nama || '', kecamatan: byCode[parts.slice(0, 3).join('.')], kabkota: byCode[parts.slice(0, 2).join('.')], provinsi: byCode[parts[0]] };
+          });
+      }).catch(function (error) {
+        bmkgLocationsPromise = null;
+        throw error;
+      });
+    }
+    return bmkgLocationsPromise;
+  }
+
+  function matchBmkgLocation(address, locations) {
+    if (!address) return null;
+    var levels = [
+      { key: 'provinsi', value: address.Region },
+      { key: 'kabkota', value: address.Subregion || address.MetroArea },
+      { key: 'kecamatan', value: address.City || address.District },
+      { key: 'desa', value: address.Neighborhood || address.PlaceName }
+    ];
+    function norm(value) { return normalizePlace(value); }
+    var pool = locations;
+    levels.forEach(function (level) {
+      var needle = norm(level.value);
+      if (!needle) return;
+      var matches = pool.filter(function (item) {
+        var candidate = norm(item[level.key]);
+        return candidate && (candidate === needle || candidate.indexOf(needle) !== -1 || needle.indexOf(candidate) !== -1);
+      });
+      if (matches.length) pool = matches;
+      else if (level.key === 'provinsi') pool = [];
+    });
+    return pool[0] || null;
+  }
+
+  function bmkgWeatherIcon(period) {
+    var imageUrl = '';
+    try {
+      var image = new URL(period.image || '');
+      if (image.protocol === 'https:' && /(^|\.)bmkg\.go\.id$/i.test(image.hostname)) imageUrl = image.href;
+    } catch (error) {}
+    if (imageUrl) return '<span class="gi-bmkg-icon"><img src="' + esc(imageUrl) + '" alt="" loading="lazy"></span>';
+
+    var description = String(period.weather_desc || '').toLowerCase();
+    if (/hujan|rain|petir|thunder|badai/.test(description)) {
+      return '<span class="gi-bmkg-icon gi-bmkg-icon-rain" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M9 20h14a6 6 0 0 0 .2-12A8 8 0 0 0 8 11a4.5 4.5 0 0 0 1 9Z"/><path d="m11 23-2 4m9-4-2 4m9-4-2 4"/></svg></span>';
+    }
+    if (/cerah|sunny/.test(description)) {
+      return '<span class="gi-bmkg-icon gi-bmkg-icon-sun" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="5"/><path d="M16 3v4m0 18v4M3 16h4m18 0h4M6.8 6.8l2.9 2.9m12.6 12.6 2.9 2.9m0-18.4-2.9 2.9M9.7 22.3l-2.9 2.9"/></svg></span>';
+    }
+    return '<span class="gi-bmkg-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M9 22h14a6 6 0 0 0 .2-12A8 8 0 0 0 8 13a4.5 4.5 0 0 0 1 9Z"/></svg></span>';
+  }
+
+  function loadBmkgClimate(address, token) {
+    var host = document.getElementById('gi-climate-bmkg');
+    if (!host) return;
+    bmkgLocations().then(function (locations) {
+      if (token !== requestId) return;
+      var location = matchBmkgLocation(address, locations);
+      if (!location) throw new Error('Kode desa BMKG untuk lokasi ini tidak ditemukan');
+      return withTimeout('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + encodeURIComponent(location.kode), 12000)
+        .then(function (data) {
+          if (token !== requestId) return;
+          var periods = [];
+          (data.data || []).forEach(function (day) {
+            (day.cuaca || []).forEach(function (group) {
+              (Array.isArray(group) ? group : []).forEach(function (period) { if (period) periods.push(period); });
+            });
+          });
+          if (!periods.length) throw new Error('Prakiraan BMKG belum tersedia untuk wilayah ini');
+          var html = '<article class="gi-result gi-bmkg-result"><h3>Prakiraan BMKG · ' + esc(location.desa) + '</h3>'
+            + '<p class="gi-muted">' + esc(location.desa) + ', ' + esc(location.kecamatan) + ', ' + esc(location.kabkota) + ' · 3 hari, per 3 jam</p>'
+            + '<div class="gi-bmkg-forecast">';
+          periods.slice(0, 24).forEach(function (period) {
+            var date = String(period.local_datetime || '');
+            var time = date.match(/\d{2}:\d{2}/);
+            var dayLabel = date.match(/\d{4}-\d{2}-\d{2}/);
+            var dayDate = dayLabel ? new Date(dayLabel[0] + 'T12:00:00') : null;
+            var dayText = dayDate && !Number.isNaN(dayDate.getTime())
+              ? dayDate.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })
+              : '';
+            var details = [
+              period.hu == null ? null : 'RH ' + period.hu + '%',
+              period.ws == null ? null : 'Angin ' + period.ws + ' km/j' + (period.wd ? ' ' + period.wd : ''),
+              period.tcc == null ? null : 'Awan ' + period.tcc + '%',
+              period.vs_text || null
+            ].filter(Boolean).join(' · ');
+            html += '<div class="gi-bmkg-period"><div class="gi-bmkg-time"><b>' + esc(time ? time[0] : 'Waktu tidak tersedia') + '</b>'
+              + '<span>' + esc(dayText) + '</span></div>' + bmkgWeatherIcon(period) + '<strong>' + esc(period.weather_desc || 'Cuaca tidak tersedia') + '</strong>'
+              + '<span class="gi-bmkg-temp">' + esc(period.t == null ? '—' : period.t + '°C') + '</span>'
+              + (details ? '<small>' + esc(details) + '</small>' : '') + '</div>';
+          });
+          html += '</div><span class="gi-source">Sumber: <a href="https://data.bmkg.go.id/prakiraan-cuaca/" target="_blank" rel="noopener noreferrer">BMKG · prakiraan cuaca terbuka</a></span></article>';
+          host.innerHTML = html;
+        });
+    }).catch(function () {
+      if (token === requestId) host.innerHTML = '<article class="gi-result gi-bmkg-result"><h3>Prakiraan BMKG</h3><p class="gi-muted">Prakiraan untuk desa/kelurahan titik ini belum dapat dimuat.</p><span class="gi-source">Sumber: BMKG · Data Terbuka</span></article>';
+    });
+  }
+
+  function loadClimate(point, token, regionPromise) {
     var host = document.getElementById('gi-panel-iklim');
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(point.lat)
       + '&longitude=' + encodeURIComponent(point.lng)
-      + '&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m'
-      + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+      + '&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code'
+      + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max'
       + '&timezone=auto&forecast_days=1';
-    host.innerHTML = '<p class="gi-loading">Memuat cuaca saat ini…</p>';
+    host.innerHTML = '<div id="gi-climate-openmeteo"><p class="gi-loading">Memuat cuaca saat ini…</p></div><div id="gi-climate-bmkg"><p class="gi-loading">Mencari prakiraan BMKG untuk wilayah…</p></div>';
     withTimeout(url, 10000).then(function (data) {
       if (token !== requestId) return;
       var c = data.current || {}, d = data.daily || {};
@@ -472,22 +790,39 @@
         ['Kelembapan', c.relative_humidity_2m == null ? null : c.relative_humidity_2m + '%'],
         ['Curah hujan', c.precipitation == null ? null : c.precipitation + ' mm'],
         ['Kecepatan angin', c.wind_speed_10m == null ? null : c.wind_speed_10m + ' km/jam'],
-        ['Peluang hujan hari ini', d.precipitation_probability_max && d.precipitation_probability_max[0] != null ? d.precipitation_probability_max[0] + '%' : null]
+        ['Peluang hujan hari ini', d.precipitation_probability_max && d.precipitation_probability_max[0] != null ? d.precipitation_probability_max[0] + '%' : null],
+        ['Indeks UV maksimum hari ini', d.uv_index_max && d.uv_index_max[0] != null ? d.uv_index_max[0] : null]
       ];
-      host.innerHTML = '<article class="gi-result"><h3>Kondisi cuaca</h3>' + rows.map(function (row) {
+      var temperature = c.temperature_2m == null ? null : Math.round(c.temperature_2m) + '°';
+      var rainProbability = d.precipitation_probability_max && d.precipitation_probability_max[0];
+      var uvIndex = d.uv_index_max && d.uv_index_max[0];
+      var climateDetail = [c.relative_humidity_2m == null ? null : 'Kelembapan ' + c.relative_humidity_2m + '%', rainProbability == null ? null : 'Peluang hujan ' + rainProbability + '% hari ini'].filter(Boolean).join(' · ');
+      setInsight('iklim', temperature || 'Data belum tersedia', climateDetail || 'Kondisi cuaca lokal saat ini', {
+        temperature: temperature || '—', humidity: c.relative_humidity_2m == null ? '—' : c.relative_humidity_2m + '%',
+        wind: c.wind_speed_10m == null ? '—' : Math.round(c.wind_speed_10m) + ' km/j',
+        rain: c.precipitation == null ? 'Tidak tersedia' : c.precipitation + ' mm',
+        uv: uvIndex == null ? 'Tidak tersedia' : String(uvIndex),
+        uvDetail: 'Maksimum hari ini · Open-Meteo',
+        rainNote: rainProbability == null ? 'Curah hujan model saat ini' : 'Peluang hujan ' + rainProbability + '% hari ini'
+      });
+      var currentHost = document.getElementById('gi-climate-openmeteo');
+      if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Kondisi cuaca berbasis model</h3>' + rows.map(function (row) {
         return '<div class="gi-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1] == null ? 'Tidak tersedia' : row[1]) + '</b></div>';
-      }).join('') + '<span class="gi-source">Sumber: Open-Meteo · prakiraan, bukan pengamatan stasiun</span></article>';
+      }).join('') + '<span class="gi-source">Sumber: Open-Meteo · model prakiraan</span></article>';
     }).catch(function () {
-      if (token === requestId) host.innerHTML = '<p class="gi-muted">Data iklim belum dapat dimuat.</p>';
+      if (token === requestId) {
+        setInsight('iklim', 'Data belum tersedia', 'Data cuaca lokal belum dapat dimuat', {
+          temperature: '—', humidity: '—', wind: '—', rain: 'Tidak tersedia', uv: 'Tidak tersedia', uvDetail: 'Indeks UV belum dapat dimuat', rainNote: 'Prakiraan cuaca belum tersedia'
+        });
+        var currentHost = document.getElementById('gi-climate-openmeteo');
+        if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Kondisi cuaca berbasis model</h3><p class="gi-muted">Data Open-Meteo belum dapat dimuat.</p></article>';
+      }
     });
+    Promise.resolve(regionPromise).then(function (address) { loadBmkgClimate(address, token); });
   }
 
   function selectCategory(id) {
-    tabs.querySelectorAll('[data-gi-tab]').forEach(function (button) {
-      var active = button.getAttribute('data-gi-tab') === id;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+    tabs.value = id;
     content.querySelectorAll('[data-gi-panel]').forEach(function (panel) {
       panel.hidden = panel.getAttribute('data-gi-panel') !== id;
     });
@@ -504,6 +839,9 @@
     boundaryLayer = null;
     activeBoundaryKey = '';
     current = { lat: Number(lat), lng: Number(lng) };
+    insightState = {};
+    renderInsightCards();
+    var point = current;
     var pinButton = document.querySelector('.map-fab-item.geointel-fab');
     if (pinButton) {
       pinButton.classList.remove('is-placing');
@@ -525,6 +863,10 @@
       map.flyTo([current.lat, current.lng], Math.max(map.getZoom(), 13), { duration: 0.8 });
     }, 380);
     document.getElementById('gi-coordinates').textContent = current.lat.toFixed(6) + ', ' + current.lng.toFixed(6);
+    var metaCoordinates = document.getElementById('gi-meta-coordinates');
+    if (metaCoordinates) metaCoordinates.textContent = current.lat.toFixed(6) + ', ' + current.lng.toFixed(6);
+    var metaChecked = document.getElementById('gi-meta-checked');
+    if (metaChecked) metaChecked.textContent = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }) + ' WIB';
     addressRequest = loadRegion(current, token);
     categories.forEach(function (category) {
       var panel = document.getElementById('gi-panel-' + category.id);
@@ -533,11 +875,15 @@
         : category.sources.map(function (source) { return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-loading">Memuat data…</p></article>'; }).join('');
       if (category.id === 'wilayah') return;
       else if (category.id === 'penduduk') addressRequest.then(function (address) { if (token === requestId) loadPopulation(address || {}, token); });
-      else if (category.id === 'iklim') loadClimate(current, token);
+      else if (category.id === 'iklim') loadClimate(current, token, addressRequest);
       else if (category.id === 'bencana') return;
       else loadArcGisCategory(category, current, token);
     });
-    selectCategory('wilayah');
+    loadPointAirQuality(point, token);
+    loadPointElevation(point, token);
+    loadPointLandcover(point, token);
+    loadPointHazards(point, token);
+    selectCategory('insight');
   }
 
   function init() {
@@ -545,14 +891,21 @@
     if (!sheet) return;
     tabs = document.getElementById('gi-tabs');
     content = document.getElementById('gi-panels');
-    tabs.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-gi-tab]');
-      if (button) selectCategory(button.getAttribute('data-gi-tab'));
+    tabs.addEventListener('change', function () {
+      selectCategory(tabs.value);
     });
     content.addEventListener('click', function (event) {
+      var gpsButton = event.target.closest('[data-gi-gps]');
+      var copyCoordinates = event.target.closest('[data-gi-copy-coordinates]');
+      var openCategory = event.target.closest('[data-gi-open]');
+      var scrollTabs = event.target.closest('[data-gi-scroll-tabs]');
       var show = event.target.closest('[data-gi-boundary-show]');
       var download = event.target.closest('[data-gi-boundary-download]');
-      if (show) showSelectedBoundary();
+      if (gpsButton) updateFromGps(gpsButton);
+      else if (copyCoordinates) copyCurrentCoordinates(copyCoordinates);
+      else if (openCategory) selectCategory(openCategory.getAttribute('data-gi-open'));
+      else if (scrollTabs) tabs.focus({ preventScroll: true });
+      else if (show) showSelectedBoundary();
       else if (download) exportSelectedBoundary(download);
     });
     window.SheetDrag && window.SheetDrag.register('geointel', {
@@ -571,6 +924,63 @@
     window.closeGeoIntelSheet = function () { if (window.SheetDrag) window.SheetDrag.close('geointel'); else sheet.classList.remove('geointel-open'); };
     window.minimizeGeoIntelSheet = function () { if (window.SheetDrag) window.SheetDrag.toggleMinimize('geointel'); };
     window.restoreGeoIntelSheet = function () { if (window.SheetDrag) window.SheetDrag.restore('geointel'); };
+  }
+
+  function copyCurrentCoordinates(button) {
+    if (!current) return;
+    var value = current.lat.toFixed(6) + ', ' + current.lng.toFixed(6);
+    var status = button.querySelector('[data-gi-copy-status]');
+    function copied() {
+      button.classList.add('is-copied');
+      button.setAttribute('aria-label', 'Koordinat tersalin');
+      button.title = 'Koordinat tersalin';
+      if (status) status.textContent = 'Tersalin';
+      window.setTimeout(function () {
+        button.classList.remove('is-copied');
+        button.setAttribute('aria-label', 'Salin koordinat');
+        button.title = 'Salin koordinat';
+        if (status) status.textContent = '';
+      }, 1800);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(value).then(copied).catch(function () { fallbackCopy(value, copied); });
+    } else fallbackCopy(value, copied);
+  }
+
+  function fallbackCopy(value, onSuccess) {
+    var field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    try { if (document.execCommand('copy')) onSuccess(); }
+    finally { document.body.removeChild(field); }
+  }
+
+  function updateFromGps(button) {
+    var status = content && content.querySelector('[data-gi-gps-status]');
+    function report(message) { if (status) status.textContent = message; }
+    if (!navigator.geolocation) {
+      report('GPS tidak tersedia di browser ini.');
+      return;
+    }
+    button.disabled = true;
+    button.classList.add('is-loading');
+    report('Mencari lokasi GPS…');
+    navigator.geolocation.getCurrentPosition(function (position) {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      open(position.coords.latitude, position.coords.longitude);
+    }, function (error) {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      var message = error.code === 1 ? 'Izin lokasi ditolak. Aktifkan izin lokasi di browser.'
+        : error.code === 2 ? 'Lokasi belum dapat ditentukan.'
+        : 'Permintaan lokasi melewati batas waktu. Coba lagi.';
+      report(message);
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
   window.GeoIntel = { open: open };

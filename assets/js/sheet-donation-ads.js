@@ -11,6 +11,7 @@
     '#transjogja-sheet .tj-sheet-body',
     '#geotoolsSheetBody',
     '#geodataSheetBody',
+    '#gi-sheet-body',
     '#activeLayersSidebarBody',
     '#attr-table-sheet .at-sheet-body',
     '#drawSidebar .dm-sidebar-body',
