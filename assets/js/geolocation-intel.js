@@ -97,7 +97,7 @@
       '<div class="gi-summary-population"><span>Penduduk sekitar</span><strong>' + esc(population.value || 'Memuat data…') + '</strong><small>' + esc(population.detail || 'Dataset Dukcapil tingkat desa/kecamatan') + '</small></div>' +
       '<div class="gi-summary-list">' +
         row('☂', 'Hujan', weather.rain || 'Memuat…', weather.rainNote || 'Prakiraan titik lokasi', weather.rainTone || 'blue') +
-        row('☀', 'UV', weather.uv || 'Memuat…', weather.uvDetail || 'Indeks UV harian · model prakiraan', weather.uvTone || 'orange') +
+        row('☀', 'UV', weather.uvIndex || weather.uv || 'Memuat…', weather.uvIndex ? weather.uv : 'Indeks UV harian · model prakiraan', weather.uvTone || 'orange') +
         row('≋', 'AQI (PM2.5)', insightState.aqi && insightState.aqi.value || 'Memuat…', insightState.aqi && insightState.aqi.detail || 'Indeks kualitas udara', insightState.aqi && insightState.aqi.tone || 'gold') +
         row('⌁', 'Elevasi', insightState.elevation && insightState.elevation.value || 'Memuat…', 'Model elevasi global · estimasi', 'slate') +
         row('◈', 'Tutupan lahan', insightState.landcover && insightState.landcover.value || 'Memuat…', 'Sentinel‑2 · resolusi 10 m', 'green') +
@@ -124,9 +124,9 @@
       if (token !== requestId) return;
       var rawElevation = data && data.elevation && data.elevation[0];
       var elevation = rawElevation == null ? NaN : Number(rawElevation);
-      setInsight('elevation', Number.isFinite(elevation) ? Math.round(elevation).toLocaleString('id-ID') + ' mdpl' : 'Tidak tersedia', 'Copernicus DEM · resolusi sekitar 90 m');
+      setInsight('elevation', Number.isFinite(elevation) ? Math.round(elevation).toLocaleString('id-ID') + ' mdpl' : 'Tidak ditemukan', 'Nilai elevasi tidak tersedia untuk titik ini · Copernicus DEM');
     }).catch(function () {
-      if (token === requestId) setInsight('elevation', 'Tidak tersedia', 'Data elevasi belum dapat dimuat');
+      if (token === requestId) setInsight('elevation', 'Gagal dimuat', 'Layanan elevasi tidak merespons');
     });
   }
 
@@ -140,9 +140,9 @@
       var category = aqi == null ? null : aqi <= 50 ? 'Baik' : aqi <= 100 ? 'Sedang' : aqi <= 150 ? 'Tidak sehat bagi kelompok sensitif' : aqi <= 200 ? 'Tidak sehat' : aqi <= 300 ? 'Sangat tidak sehat' : 'Berbahaya';
       var tone = aqi == null ? 'gold' : aqi <= 50 ? 'green' : aqi <= 100 ? 'gold' : aqi <= 150 ? 'orange' : aqi <= 300 ? 'red' : 'purple';
       var detail = [aqi == null ? null : 'AQI ' + aqi, pm25 == null ? null : 'PM2.5 ' + pm25 + ' µg/m³'].filter(Boolean).join(' · ');
-      setInsight('aqi', category || (pm25 == null ? 'Tidak tersedia' : pm25 + ' µg/m³'), detail || 'Data kualitas udara belum tersedia', { tone: tone });
+      setInsight('aqi', category || (pm25 == null ? 'Tidak ditemukan' : pm25 + ' µg/m³'), detail || 'Data kualitas udara tidak tersedia untuk titik ini', { tone: tone });
     }).catch(function () {
-      if (token === requestId) setInsight('aqi', 'Tidak tersedia', 'Data kualitas udara belum dapat dimuat');
+      if (token === requestId) setInsight('aqi', 'Gagal dimuat', 'Layanan kualitas udara tidak merespons');
     });
   }
 
@@ -158,9 +158,9 @@
       var sample = data && data.samples && data.samples[0];
       var code = sample ? Number(String(sample.value || '').trim().split(/\s+/)[0]) : NaN;
       var classes = { 1: 'Air', 2: 'Vegetasi tinggi', 4: 'Vegetasi tergenang', 5: 'Tanaman pangan', 7: 'Area terbangun', 8: 'Tanah terbuka', 9: 'Salju / es', 10: 'Awan', 11: 'Padang rumput' };
-      setInsight('landcover', classes[code] || 'Tidak tersedia', 'Klasifikasi Sentinel‑2 · piksel 10 m');
+      setInsight('landcover', classes[code] || 'Tidak ditemukan', 'Tidak ada kelas tutupan lahan untuk titik ini · Sentinel‑2');
     }).catch(function () {
-      if (token === requestId) setInsight('landcover', 'Tidak tersedia', 'Data tutupan lahan belum dapat dimuat');
+      if (token === requestId) setInsight('landcover', 'Gagal dimuat', 'Layanan tutupan lahan tidak merespons');
     });
   }
 
@@ -174,7 +174,7 @@
         var nearby = nearbyItems(quakeSource, data, point);
         var nearest = nearby.items[0];
         if (!nearest) {
-          setInsight('gempa', 'Tidak ada data dekat', 'Tidak ada gempa dirasakan BMKG dalam radius 200 km');
+          setInsight('gempa', 'Tidak ditemukan', 'BMKG · radius 200 km');
           return;
         }
         var props = nearest.props;
@@ -183,10 +183,10 @@
         var label = magnitude ? 'M' + magnitude + ' · ' + nearest.distance.toFixed(1) + ' km' : nearest.distance.toFixed(1) + ' km';
         setInsight('gempa', nearby.total + ' kejadian', label + (date ? ' · ' + date : '') + ' · BMKG');
       }).catch(function () {
-        if (token === requestId) setInsight('gempa', 'Tidak tersedia', 'Katalog gempa BMKG belum dapat dimuat');
+        if (token === requestId) setInsight('gempa', 'Gagal dimuat', 'Katalog gempa BMKG tidak merespons');
       });
     } else {
-      setInsight('gempa', 'Tidak tersedia', 'Sumber katalog gempa BMKG tidak ditemukan');
+      setInsight('gempa', 'Gagal dimuat', 'Sumber katalog gempa BMKG tidak ditemukan');
     }
 
     var floodService = { id: 'banjir', name: 'Indeks bahaya banjir', url: 'https://gis.bnpb.go.id/server/rest/services/inarisk/INDEKS_BAHAYA_BANJIR/ImageServer/identify' };
@@ -201,10 +201,10 @@
         var raw = data && data.value;
         var numeric = Number(raw);
         var value = raw == null || raw === 'NoData' || !Number.isFinite(numeric) || numeric < 0 || numeric > 1
-          ? 'Tidak tersedia' : numeric.toFixed(2) + ' / 1';
-        setInsight(service.id, value, service.name + ' · BNPB');
+          ? 'Tidak ditemukan' : numeric.toFixed(2) + ' / 1';
+        setInsight(service.id, value, value === 'Tidak ditemukan' ? 'Tidak ada hasil untuk titik ini · BNPB' : service.name + ' · BNPB');
       }).catch(function () {
-        if (token === requestId) setInsight(service.id, 'Tidak tersedia', service.name + ' · BNPB');
+        if (token === requestId) setInsight(service.id, 'Gagal dimuat', service.name + ' tidak merespons');
       });
     });
   }
@@ -365,9 +365,9 @@
       var detail = nearest
         ? nearest.distance.toFixed(1) + ' km · confidence ' + (nearest.props.confidence_level || 'tidak tersedia') + ' · 24 jam'
         : 'Titik panas 24 jam · radius 25 km';
-      setInsight('hotspot', nearby.total ? nearby.total.toLocaleString('id-ID') + ' titik' : 'Tidak ada', detail);
+      setInsight('hotspot', nearby.total ? nearby.total.toLocaleString('id-ID') + ' titik' : 'Tidak ditemukan', detail);
     }).catch(function () {
-      if (token === requestId) setInsight('hotspot', 'Tidak tersedia', 'Data SIPONGI belum dapat dimuat');
+      if (token === requestId) setInsight('hotspot', 'Gagal dimuat', 'Layanan SIPONGI tidak merespons');
     });
   }
 
@@ -797,17 +797,18 @@
       var temperature = c.temperature_2m == null ? null : Math.round(c.temperature_2m) + '°';
       var rainProbability = d.precipitation_probability_max && d.precipitation_probability_max[0];
       var uvIndex = d.uv_index_max && d.uv_index_max[0];
-      var rainLevel = rainProbability == null ? 'Tidak tersedia' : rainProbability <= 30 ? 'Rendah' : rainProbability <= 60 ? 'Sedang' : 'Tinggi';
-      var uvLevel = uvIndex == null ? 'Tidak tersedia' : uvIndex <= 2 ? 'Rendah' : uvIndex <= 5 ? 'Sedang' : uvIndex <= 7 ? 'Tinggi' : uvIndex <= 10 ? 'Sangat tinggi' : 'Ekstrem';
-      var rainTone = rainProbability == null ? 'blue' : rainProbability <= 30 ? 'green' : rainProbability <= 60 ? 'gold' : 'blue';
-      var uvTone = uvIndex == null ? 'gold' : uvIndex <= 2 ? 'green' : uvIndex <= 5 ? 'gold' : uvIndex <= 7 ? 'orange' : 'red';
+      var rainLevel = rainProbability == null ? 'Tidak ditemukan' : rainProbability <= 30 ? 'Rendah' : rainProbability <= 60 ? 'Sedang' : 'Tinggi';
+      var uvLevel = uvIndex == null ? 'Tidak ditemukan' : uvIndex <= 2 ? 'Rendah' : uvIndex <= 5 ? 'Sedang' : uvIndex <= 7 ? 'Tinggi' : uvIndex <= 10 ? 'Sangat tinggi' : 'Ekstrem';
+      var rainTone = rainProbability == null ? 'slate' : rainProbability <= 30 ? 'green' : rainProbability <= 60 ? 'gold' : 'blue';
+      var uvTone = uvIndex == null ? 'slate' : uvIndex <= 2 ? 'green' : uvIndex <= 5 ? 'gold' : uvIndex <= 7 ? 'orange' : 'red';
       var climateDetail = [c.relative_humidity_2m == null ? null : 'Kelembapan ' + c.relative_humidity_2m + '%', rainProbability == null ? null : 'Peluang hujan ' + rainProbability + '% hari ini'].filter(Boolean).join(' · ');
       setInsight('iklim', temperature || 'Data belum tersedia', climateDetail || 'Kondisi cuaca lokal saat ini', {
         temperature: temperature || '—', humidity: c.relative_humidity_2m == null ? '—' : c.relative_humidity_2m + '%',
         wind: c.wind_speed_10m == null ? '—' : Math.round(c.wind_speed_10m) + ' km/j',
         rain: rainLevel,
-        uv: uvIndex == null ? 'Tidak tersedia' : uvLevel + ' · ' + uvIndex,
-        uvDetail: 'UV maksimum hari ini · Open-Meteo', uvTone: uvTone,
+        uv: uvLevel,
+        uvIndex: uvIndex == null ? '' : String(uvIndex),
+        uvTone: uvTone,
         rainTone: rainTone,
         rainNote: rainProbability == null ? 'Curah hujan model saat ini' : 'Peluang hujan ' + rainProbability + '% hari ini'
       });
@@ -817,8 +818,8 @@
       }).join('') + '<span class="gi-source">Sumber: Open-Meteo · model prakiraan</span></article>';
     }).catch(function () {
       if (token === requestId) {
-        setInsight('iklim', 'Data belum tersedia', 'Data cuaca lokal belum dapat dimuat', {
-          temperature: '—', humidity: '—', wind: '—', rain: 'Tidak tersedia', uv: 'Tidak tersedia', uvDetail: 'Indeks UV belum dapat dimuat', rainNote: 'Prakiraan cuaca belum tersedia'
+        setInsight('iklim', 'Gagal dimuat', 'Layanan cuaca tidak merespons', {
+          temperature: '—', humidity: '—', wind: '—', rain: 'Gagal dimuat', uv: 'Gagal dimuat', uvDetail: 'Layanan cuaca tidak merespons', rainNote: 'Layanan cuaca tidak merespons'
         });
         var currentHost = document.getElementById('gi-climate-openmeteo');
         if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Kondisi cuaca berbasis model</h3><p class="gi-muted">Data Open-Meteo belum dapat dimuat.</p></article>';
