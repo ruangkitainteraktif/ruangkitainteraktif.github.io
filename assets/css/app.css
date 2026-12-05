@@ -18076,6 +18076,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-result { margin: 12px 0 10px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary, var(--bg-primary)); }
 .gi-result h3 { margin: 0 0 9px; font-size: 12px; }
 .gi-bmkg-result > .gi-muted { margin: -3px 0 8px; font-size: 10px; }
+.gi-population-source-note { margin: 11px 0 0; }
 .gi-bmkg-period { display: grid; grid-template-columns: 60px 30px minmax(0, 1fr) 42px; grid-template-rows: auto auto; align-items: center; gap: 4px 8px; min-height: 62px; padding: 9px 0; border-top: 1px solid var(--border-color); }
 .gi-bmkg-period .gi-bmkg-time { display: grid; grid-column: 1; grid-row: 1 / span 2; gap: 2px; }
 .gi-bmkg-period .gi-bmkg-time b { font-size: 11px; }

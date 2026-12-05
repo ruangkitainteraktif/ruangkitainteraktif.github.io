@@ -35,21 +35,15 @@
       { label: 'Hotspot MODIS · 48 jam', distance: 10000, url: 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/MODIS_Thermal_v1/FeatureServer/0/query', where: 'HOURS_OLD <= 48' },
       { label: 'Hotspot MODIS · 7 hari', distance: 10000, url: 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/MODIS_Thermal_v1/FeatureServer/1/query', where: 'DAY_OF_ACQ <= 7' }
     ] },
-    { id: 'pertanian', label: 'Pertanian', sources: [
-      { label: 'Balai Penyuluhan Pertanian', url: 'https://geoportal.pertanian.go.id/arcgis/rest/services/Hosted/BPP_Ind/FeatureServer/0/query' },
-      { label: 'Lahan baku sawah 2023', url: 'https://sig02.pertanian.go.id/server/rest/services/Sawah/Sawah2023/MapServer/0/query' }
-    ] },
     { id: 'geologi', label: 'Geologi', sources: [
-      { label: 'Peta geologi BNPB', url: 'https://gis.bnpb.go.id/server/rest/services/thematic/PETA_GEOLOGI/MapServer/1/query' },
-      { label: 'Kerentanan likuifaksi BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/43/query' }
+      { label: 'Peta Geologi - BNPB', url: 'https://gis.bnpb.go.id/server/rest/services/thematic/PETA_GEOLOGI/MapServer/1/query' },
+      { label: 'Kerentanan Likuifaksi - BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/43/query' }
     ] },
     { id: 'lingkungan', label: 'Lingkungan', sources: [
-      { label: 'Penggunaan tanah BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/3/query' },
-      { label: 'Lahan sawah dilindungi BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/59/query' }
+      { label: 'Penggunaan Tanah - BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/3/query' },
     ] },
     { id: 'kehutanan', label: 'Kehutanan', sources: [
-      { label: 'Kawasan hutan Simontana', url: 'https://simontana.kehutanan.go.id/arcgis/rest/services/simontana/kh/MapServer/0/query' },
-      { label: 'Kawasan hutan ESDM', url: 'https://geoportal.esdm.go.id/gis1/rest/services/Kawasan_Hutan/MapServer/0/query' }
+      { label: 'Kawasan Hutan - Simontana', url: 'https://simontana.kehutanan.go.id/arcgis/rest/services/simontana/kh/MapServer/0/query' }
     ] }
   ];
 
@@ -650,7 +644,7 @@
           if (typeof value === 'number') value = value.toLocaleString('id-ID');
           html += '<div class="gi-row"><span>' + esc(row[0]) + '</span><b>' + esc(value == null || value === '' ? 'Tidak tersedia' : value) + '</b></div>';
         });
-        html += '<p class="gi-muted">' + (exactVillage ? 'Data tingkat desa/kelurahan.' : 'Desa tidak cocok; angka dijumlahkan sebagai agregat kecamatan.') + ' Dataset lokal Dukcapil, DKB 2024 Semester 1.</p><span class="gi-source">Sumber: dataset Dukcapil lokal</span></article>';
+        html += '<p class="gi-muted gi-population-source-note">' + (exactVillage ? 'Data tingkat desa/kelurahan.' : 'Desa tidak cocok; angka dijumlahkan sebagai agregat kecamatan.') + ' Dataset lokal Dukcapil, DKB 2024 Semester 1.</p><span class="gi-source">Sumber: dataset Dukcapil lokal</span></article>';
         host.innerHTML = html;
       });
     }).catch(function () {
@@ -813,7 +807,7 @@
         rainNote: rainProbability == null ? 'Curah hujan model saat ini' : 'Peluang hujan ' + rainProbability + '% hari ini'
       });
       var currentHost = document.getElementById('gi-climate-openmeteo');
-      if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Kondisi cuaca berbasis model</h3>' + rows.map(function (row) {
+      if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Info Cuaca</h3>' + rows.map(function (row) {
         return '<div class="gi-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1] == null ? 'Tidak tersedia' : row[1]) + '</b></div>';
       }).join('') + '<span class="gi-source">Sumber: Open-Meteo · model prakiraan</span></article>';
     }).catch(function () {
@@ -822,7 +816,7 @@
           temperature: '—', humidity: '—', wind: '—', rain: 'Gagal dimuat', uv: 'Gagal dimuat', uvDetail: 'Layanan cuaca tidak merespons', rainNote: 'Layanan cuaca tidak merespons'
         });
         var currentHost = document.getElementById('gi-climate-openmeteo');
-        if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Kondisi cuaca berbasis model</h3><p class="gi-muted">Data Open-Meteo belum dapat dimuat.</p></article>';
+        if (currentHost) currentHost.innerHTML = '<article class="gi-result"><h3>Info Cuaca</h3><p class="gi-muted">Data Open-Meteo belum dapat dimuat.</p></article>';
       }
     });
     Promise.resolve(regionPromise).then(function (address) { loadBmkgClimate(address, token); });
