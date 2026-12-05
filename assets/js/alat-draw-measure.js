@@ -12,6 +12,7 @@ let measureTempLayer = null;
 let adminModalOpenedAt = 0;
 let drawSessionActive = false;
 let drawHideExportActions = false;
+let drawResultCounter = 0;
 
 function setDrawHideExportActions(hidden) {
   drawHideExportActions = hidden === true;
@@ -65,19 +66,15 @@ function addDrawActionsControl() {
   container.insertBefore(buildDrawActionsWrap(), container.firstChild);
 }
 
-function isDrawSidebarOpen() {
-  const sidebar = document.getElementById('drawSidebar');
-  /* Sheet yang diminimalkan tetap menyisakan dm-sidebar-open, jadi kedua
-     kelas dicek supaya sidebar yang cuma jadi chip tidak ikut dihitung
-     sedang terbuka. */
-  return !!sidebar && sidebar.classList.contains('dm-sidebar-open') &&
-    !sidebar.classList.contains('dm-sidebar-minimized');
-}
-
 function syncDrawChrome() {
-  const sessionActive = !!measureMode || drawSessionActive ||
-    drawLayerGroup.getLayers().length > 0 || measureLayerGroup.getLayers().length > 0;
-  document.body.classList.toggle('draw-chrome-hidden', !isDrawSidebarOpen() && !sessionActive);
+  const toolActive = !!measureMode || drawSessionActive;
+  const hasEditableFeatures = drawLayerGroup.getLayers().length > 0;
+  const hasDrawings = hasEditableFeatures || measureLayerGroup.getLayers().length > 0;
+  document.body.classList.toggle('draw-has-features', hasEditableFeatures);
+  // Keep the edit/delete toolbar available after drawing, even while the
+  // Gambar & Ukur sheet stays open. Opening the sheet alone still shows none.
+  const showChrome = toolActive || hasDrawings;
+  document.body.classList.toggle('draw-chrome-hidden', !showChrome);
 }
 
 /* Dipanggil dari luar (GeoFarm) untuk mengakhiri sesi gambar. Normalnya
@@ -128,6 +125,40 @@ window.removeDrawLayer = function (layer) {
 window.getDrawnLayers = function () {
   return drawLayerGroup.getLayers();
 };
+window.getDrawResultEntries = function () {
+  return drawLayerGroup.getLayers().filter(layer => !!layer._drawResultId).map(layer => {
+    let geo = null;
+    try { geo = layer.toGeoJSON(); } catch (error) { /* lewati geometri yang gagal dikonversi */ }
+    const features = geo && geo.type === 'FeatureCollection' ? geo.features : geo && geo.type === 'Feature' ? [geo] : [];
+    const data = getLayerMeasureData(layer) || {};
+    features.forEach(feature => {
+      feature.properties = Object.assign({}, feature.properties || {}, data, {
+        nama: layer._drawResultLabel,
+        jenis: layer._drawResultType
+      });
+    });
+    const detail = data.measurement_type === 'area' && Number.isFinite(data.area_m2)
+      ? 'Luas ' + formatArea(data.area_m2)
+      : data.measurement_type === 'distance' && Number.isFinite(data.length_m)
+        ? 'Panjang ' + formatDistance(data.length_m)
+        : '';
+    return {
+      id: layer._drawResultId,
+      name: layer._drawResultLabel,
+      type: layer._drawResultType,
+      subtitle: detail ? layer._drawResultType + ' · ' + detail : layer._drawResultType,
+      layer: layer,
+      geojson: { type: 'FeatureCollection', features: features }
+    };
+  });
+};
+window.removeDrawResultLayer = function (layer) {
+  if (!layer || !layer._drawResultId || !drawLayerGroup.hasLayer(layer)) return false;
+  if (typeof window.removeGeoFarmItemsByLayers === 'function') {
+    window.removeGeoFarmItemsByLayers(L.featureGroup([layer]));
+  }
+  return window.removeDrawLayer(layer);
+};
 window.getMeasuredLayers = function () {
   return measureExportLayer ? [measureExportLayer] : [];
 };
@@ -171,6 +202,71 @@ function formatArea(sqMeters) {
   if (sqMeters >= 1000000) return `${(sqMeters / 1000000).toFixed(3)} km²`;
   if (sqMeters >= 10000) return `${(sqMeters / 10000).toFixed(2)} ha`;
   return `${sqMeters.toFixed(1)} m²`;
+}
+
+function escapeDrawPopupText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function buildDrawResultPopup(title, rows) {
+  const fields = rows.map(([label, value]) => (
+    `<div class="agol-popup-field"><span class="agol-popup-field-label">${escapeDrawPopupText(label)}</span>` +
+    `<span class="agol-popup-field-value">${escapeDrawPopupText(value)}</span></div>`
+  )).join('');
+  return `<article class="agol-popup draw-result-popup">` +
+    `<header class="agol-popup-header agol-modul"><div class="agol-popup-badge">Hasil gambar</div>` +
+    `<div class="agol-popup-title">${escapeDrawPopupText(title)}</div></header>` +
+    `<div class="agol-popup-body"><div class="agol-popup-fields">${fields}</div></div></article>`;
+}
+
+function refreshDrawResultDetails(layer) {
+  if (layer instanceof L.Circle) {
+    const radius = layer.getRadius();
+    const areaM2 = Math.PI * radius * radius;
+    const perimeter = 2 * Math.PI * radius;
+    setLayerMeasureData(layer, Object.assign(areaMeasureData(areaM2, 'draw'), {
+      radius_m: radius,
+      radius_display: formatDistance(radius),
+      perimeter_m: perimeter,
+      perimeter_display: formatDistance(perimeter)
+    }));
+    layer.bindPopup(buildDrawResultPopup('Lingkaran', [
+      ['Luas', formatArea(areaM2)],
+      ['Jari-jari', formatDistance(radius)],
+      ['Keliling', formatDistance(perimeter)]
+    ]));
+  } else if (layer instanceof L.Polygon) {
+    try {
+      const latlngs = layer.getLatLngs();
+      const areaM2 = geoArea.areaM2FromRings(latlngs);
+      const perimeter = getMeasureDistance(latlngs);
+      setLayerMeasureData(layer, Object.assign(areaMeasureData(areaM2, 'draw'), {
+        perimeter_m: perimeter,
+        perimeter_display: formatDistance(perimeter)
+      }));
+      layer.bindPopup(buildDrawResultPopup(layer instanceof L.Rectangle ? 'Persegi panjang' : 'Poligon', [
+        ['Luas', formatArea(areaM2)],
+        ['Keliling', formatDistance(perimeter)]
+      ]));
+    } catch (error) {
+      layer.bindPopup(buildDrawResultPopup('Poligon', [['Hasil', 'Luas tidak dapat dihitung.']]));
+    }
+  } else if (layer instanceof L.Polyline) {
+    const distance = getMeasureDistance(layer.getLatLngs());
+    setLayerMeasureData(layer, distanceMeasureData(distance, 'draw'));
+    layer.bindPopup(buildDrawResultPopup('Garis', [['Panjang', formatDistance(distance)]]));
+  } else if (layer instanceof L.Marker) {
+    const point = layer.getLatLng();
+    setLayerMeasureData(layer, {
+      measurement_type: 'point', source: 'draw', latitude: point.lat, longitude: point.lng
+    });
+    layer.bindPopup(buildDrawResultPopup('Titik', [
+      ['Lintang', point.lat.toFixed(6)],
+      ['Bujur', point.lng.toFixed(6)]
+    ]));
+  }
 }
 
 function setLayerMeasureData(layer, data) {
@@ -375,36 +471,22 @@ function startDraw(type, source) {
 
 map.on(L.Draw.Event.CREATED, event => {
   const layer = event.layer;
+  const drawType = layer instanceof L.Circle ? 'Lingkaran'
+    : layer instanceof L.Rectangle ? 'Persegi panjang'
+      : layer instanceof L.Polygon ? 'Poligon'
+        : layer instanceof L.Polyline ? 'Garis'
+          : layer instanceof L.Marker ? 'Titik' : null;
+  if (drawType) {
+    layer._drawResultId = 'draw-result-' + L.stamp(layer);
+    layer._drawResultType = drawType;
+    layer._drawResultLabel = drawType + ' ' + (++drawResultCounter);
+  }
   drawLayerGroup.addLayer(layer);
+  if (drawType) refreshDrawResultDetails(layer);
   // Leaflet.draw normally updates the Edit/Delete buttons from FeatureGroup
   // events. Recheck after adding the new layer as well, so the controls also
   // become active when a draw handler has just stopped itself.
   refreshDrawEditButtons();
-  if (layer instanceof L.Polygon) {
-    try {
-      const latlngs = layer.getLatLngs();
-      const areaM2 = geoArea.areaM2FromRings(latlngs);
-      setLayerMeasureData(layer, areaMeasureData(areaM2, 'draw'));
-      layer.bindPopup(`<b>Luas:</b> ${formatArea(areaM2)}`);
-    } catch (error) {
-      layer.bindPopup('Poligon');
-    }
-  } else if (layer instanceof L.Polyline) {
-    const distance = getMeasureDistance(layer.getLatLngs());
-    setLayerMeasureData(layer, distanceMeasureData(distance, 'draw'));
-    layer.bindPopup(`<b>Panjang:</b> ${formatDistance(distance)}`);
-  } else if (layer instanceof L.Marker) {
-    const point = layer.getLatLng();
-    layer.bindPopup(`${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}`);
-  } else if (layer instanceof L.Circle) {
-    const areaM2 = Math.PI * Math.pow(layer.getRadius(), 2);
-    setLayerMeasureData(layer, Object.assign(areaMeasureData(areaM2, 'draw'), {
-      radius_m: layer.getRadius(),
-      radius_display: formatDistance(layer.getRadius())
-    }));
-    layer.bindPopup(`<b>Luas:</b> ${formatArea(areaM2)}<br><b>Jari-jari:</b> ${formatDistance(layer.getRadius())}`);
-  }
-
   if (layer instanceof L.Polygon && !(layer instanceof L.Rectangle) && typeof window.registerDrawnPolygon === 'function') {
     // Kegagalan menghitung luas tidak boleh membatalkan pendaftaran polygon
     // GeoFarm. Simpan luas 0 sebagai fallback agar pengguna tetap bisa lanjut
@@ -430,6 +512,15 @@ map.on('draw:drawstop', () => {
   // CREATE/DRAWSTOP ordering differs across Leaflet.draw handlers. Refresh
   // once more after the handler has fully exited.
   refreshDrawEditButtons();
+  syncDrawChrome();
+});
+
+map.on('draw:edited', event => {
+  if (event && event.layers) {
+    event.layers.eachLayer(layer => {
+      if (layer && layer._drawResultId) refreshDrawResultDetails(layer);
+    });
+  }
   syncDrawChrome();
 });
 

@@ -11450,6 +11450,15 @@ details[open] > .gt-card-head::after {
     }
     .geoportal-properties { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
     .geoportal-properties h4 { grid-column: 1 / -1; margin: 3px 0 0; color: #0879bf; font-size: 14px; }
+    /* Detail fitur memakai susunan baris yang sama dengan popup hasil Draw:
+       nama atribut tegas, nilainya di sebelahnya, dan pemisah tipis. */
+    .geoportal-draw-detail { display: grid; min-width: 0; gap: 8px; align-content: start; }
+    .geoportal-draw-detail h4 { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+    .geoportal-draw-detail-row { display: flex; min-width: 0; align-items: baseline; gap: 4px; padding: 4px 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 13px; line-height: 1.45; }
+    .geoportal-draw-detail-row strong { flex: 0 0 auto; font-weight: 700; }
+    .geoportal-draw-detail-row span { min-width: 0; overflow-wrap: anywhere; }
+    .geoportal-draw-detail-empty { padding: 8px; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 12px; }
+    #catalog-popup-sheet:has(.geoportal-draw-detail) .catalog-popup-sheet-ad-slot { display: none !important; }
     .geoportal-properties .geoportal-feature-card { width: 100%; max-width: none; max-height: none; overflow: hidden; border: 1px solid var(--border-color); border-radius: 0; box-shadow: none; }
     .geoportal-feature-card .agol-popup-body { padding: 0; }
     /* Detail GeoPortal memakai tinggi panel untuk atribut, bukan slot iklan.
@@ -11856,25 +11865,12 @@ details[open] > .gt-card-head::after {
     body.draw-chrome-hidden .draw-actions-wrap,
     body.draw-chrome-hidden .leaflet-draw { display: none; }
 
-    /* Draw chrome (Export GeoJSON / Export SHP / Hapus Semua) disembunyikan
-       di MOBILE selama sheet Gambar & Ukur mengembang.
-
-       Kenapa perlu: syncDrawChrome() di alat-draw-measure.js sengaja
-       melepas body.draw-chrome-hidden begitu sheet dibuka -- itu memang
-       niatnya, agar chrome gambar ikut tampil bersama sheetnya. Masalahnya
-       di mobile: sheet memakan ~50dvh, dan tepi bawah kotak peta berada
-       --map-chrome di belakang sheet, sehingga kontrol kiri-bawah ikut
-       terangkat sebesar `80px + var(--map-chrome)` (lihat aturan
-       body.sheet-terbuka .leaflet-bottom.leaflet-left). Kalau peta hanya
-       setinggi pita bebas, kotak ini terdorong ke atas sampai menabrak
-       unified search yang menempel di top:14px.
-
-       Di desktop TIDAK disembunyikan: peta masih utuh, dan kotaknya muat
-       rapi di kiri-bawah tanpa menabrak apa pun. */
+    /* Pada mobile, sembunyikan kontrol Leaflet.draw saat sheet Gambar & Ukur
+       terbuka agar toolbar tidak menabrak pencarian di bagian atas peta. */
 
     @media (max-width: 768px) {
-      body.dm-sidebar-open:not(.dm-sidebar-minimized):not(.geofarm-draw-active) .leaflet-draw,
-      body.dm-sidebar-open:not(.dm-sidebar-minimized):not(.geofarm-draw-active) .draw-actions-wrap {
+      body.dm-sidebar-open:not(.dm-sidebar-minimized):not(.geofarm-draw-active):not(.draw-has-features) .leaflet-draw,
+      body.dm-sidebar-open:not(.dm-sidebar-minimized):not(.geofarm-draw-active):not(.draw-has-features) .draw-actions-wrap {
         display: none !important;
       }
     }
@@ -18377,4 +18373,54 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     box-shadow: 0 12px 32px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .16);
   }
   #map .map-fab-wrap .map-fab-item { width: 42px !important; height: 42px !important; }
+}
+
+/* Desktop keeps the dock buttons without a shared background panel. */
+@media (min-width: 769px) {
+  #map .map-fab-wrap,
+  #map .map-fab-wrap .map-fab-items {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Keep the minimized GeoIntel chip to its title and sheet controls. */
+@media (min-width: 769px) {
+  #geointel-sheet.geointel-minimized {
+    box-sizing: border-box !important;
+    width: min(220px, calc(100vw - 24px)) !important;
+    min-width: min(220px, calc(100vw - 24px)) !important;
+    max-width: min(220px, calc(100vw - 24px)) !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 18px !important;
+  }
+  #geointel-sheet.geointel-minimized .geointel-head {
+    box-sizing: border-box !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+    border: 0 !important;
+  }
+  #geointel-sheet.geointel-minimized .geointel-coordinate-tools,
+  #geointel-sheet.geointel-minimized .geointel-category-select,
+  #geointel-sheet.geointel-minimized .geointel-kicker,
+  #geointel-sheet.geointel-minimized #gi-coordinates { display: none !important; }
+  #geointel-sheet.geointel-minimized .geointel-heading { flex: 1 1 auto; min-width: 0; }
+  #geointel-sheet.geointel-minimized .geointel-heading b { font-size: 11px !important; }
+  #geointel-sheet.geointel-minimized .geointel-actions { flex: 0 0 auto; gap: 6px !important; }
+  #geointel-sheet.geointel-minimized .geointel-actions button {
+    box-sizing: border-box !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+  }
 }

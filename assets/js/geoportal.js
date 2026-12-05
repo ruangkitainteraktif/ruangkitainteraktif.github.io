@@ -481,51 +481,33 @@
 
     features.forEach(({ layerName, properties }) => {
       const entries = Object.entries(properties || {});
-      const card = document.createElement('article');
-      card.className = 'agol-popup geoportal-feature-card';
+      const group = document.createElement('section');
+      group.className = 'geoportal-draw-detail';
 
-      const header = document.createElement('div');
-      header.className = 'agol-popup-header agol-geo-kawasan';
-      const badge = document.createElement('div');
-      badge.className = 'agol-popup-badge';
-      badge.textContent = 'Detail fitur';
-      const title = document.createElement('div');
-      title.className = 'agol-popup-title';
-      title.textContent = layerName || 'Layer Geoportal';
-      const subtitle = document.createElement('div');
-      subtitle.className = 'agol-popup-subtitle';
-      subtitle.textContent = `${entries.length} atribut`;
-      header.append(badge, title, subtitle);
+      if (features.length > 1) {
+        const heading = document.createElement('h4');
+        heading.textContent = layerName || 'Layer Geoportal';
+        group.appendChild(heading);
+      }
 
       if (!entries.length) {
-        const noProp = document.createElement('p');
-        noProp.className = 'geoportal-no-prop';
-        noProp.textContent = 'Tidak ada properti yang tersedia untuk fitur ini.';
-        const body = document.createElement('div');
-        body.className = 'agol-popup-body';
-        body.appendChild(noProp);
-        card.append(header, body);
+        const empty = document.createElement('div');
+        empty.className = 'geoportal-draw-detail-empty';
+        empty.textContent = 'Tidak ada properti yang tersedia untuk fitur ini.';
+        group.appendChild(empty);
       } else {
-        const table = document.createElement('table');
-        table.className = 'bhumi-persil-data-table catalog-feature-data-table';
-        const tbody = document.createElement('tbody');
         entries.forEach(([key, value]) => {
-          const row = document.createElement('tr');
-          const label = document.createElement('th');
-          label.scope = 'row';
-          label.textContent = key.replace(/_/g, ' ');
-          const text = document.createElement('td');
+          const row = document.createElement('div');
+          row.className = 'geoportal-draw-detail-row';
+          const label = document.createElement('strong');
+          label.textContent = `${key.replace(/_/g, ' ')}:`;
+          const text = document.createElement('span');
           text.textContent = formatGeoportalValue(value);
           row.append(label, text);
-          tbody.appendChild(row);
+          group.appendChild(row);
         });
-        table.appendChild(tbody);
-        const body = document.createElement('div');
-        body.className = 'agol-popup-body';
-        body.appendChild(table);
-        card.append(header, body);
       }
-      container.appendChild(card);
+      container.appendChild(group);
     });
     if (typeof window.showDetailLayerInMainSheet === 'function') window.showDetailLayerInMainSheet(container);
     else openGeoportalModal();
@@ -630,7 +612,7 @@
       .filter(([, layer]) => layer && map.hasLayer(layer))
       .map(([key, layer]) => {
         const config = ARCGIS_SAWAH_CONFIG[key];
-        return { layerKey: key, url: config.url, layers: config.layers };
+        return { layerKey: key, url: config.url, layers: config.layers, cluster: !!config.cluster };
       });
   }
 
@@ -641,6 +623,13 @@
     'arcgis-kawasan-padi': 'Kawasan Padi (Kementan)',
     'arcgis-kawasan-jagung': 'Kawasan Jagung (Kementan)',
     'arcgis-kawasan-kedelai': 'Kawasan Kedelai (Kementan)',
+    'arcgis-sumber-air-bendung': 'Bendung (Kementerian PU)',
+    'arcgis-sumber-air-bendungan-operasional': 'Bendungan Operasional (Kementerian PU)',
+    'arcgis-sumber-air-danau': 'Danau (Kementerian PU)',
+    'arcgis-sumber-air-embung': 'Embung (Kementerian PU)',
+    'arcgis-sumber-air-mata-air': 'Mata Air (Kementerian PU)',
+    'arcgis-sumber-air-situ': 'Situ (Kementerian PU)',
+    'arcgis-sumber-air-sumur': 'Sumur (Kementerian PU)',
     'arcgis-vt-lbs-2024': 'LBS 2024 (Vektor)',
     'arcgis-vt-lbs-2019': 'LBS 2019 (Vektor)'
   };
@@ -885,7 +874,7 @@
       if (!activeWMS.length && !activeArcGIS.length && !activeSt2023.length) return false;
 
       const wmsPromises = activeWMS.map(({ layerName, wmsUrl }) => getGeoportalFeatureInfo(layerName, e.latlng, wmsUrl, pickGeoportalCrs(wmsUrl, layerName)));
-      const arcgisPromises = activeArcGIS.map(({ layerKey, url, layers }) =>
+      const arcgisPromises = activeArcGIS.filter(({ cluster }) => !cluster).map(({ layerKey, url, layers }) =>
         fetchArcGISFeatureInfo(url, layers, e.latlng).then(results => results.map(r => ({ ...r, layerName: `${layerKey} — ${r.layerName}` })))
       );
       const st2023Promises = activeSt2023.map(({ layerName }) =>
@@ -955,7 +944,14 @@
     'arcgis-sawah-2019': { url: 'https://sig02.pertanian.go.id/server/rest/services/Sawah/LBS2019/MapServer', layers: Array.from({ length: 34 }, (_, id) => id) },
     'arcgis-kawasan-padi': { url: 'https://sig02.pertanian.go.id/server/rest/services/Kawasan/Peta_Kawasan_Padi/MapServer', layers: [0] },
     'arcgis-kawasan-jagung': { url: 'https://sig02.pertanian.go.id/server/rest/services/Kawasan/Peta_Kawasan_Jagung/MapServer', layers: [0] },
-    'arcgis-kawasan-kedelai': { url: 'https://sig02.pertanian.go.id/server/rest/services/Kawasan/Peta_Kawasan_Kedelai/MapServer', layers: [0] }
+    'arcgis-kawasan-kedelai': { url: 'https://sig02.pertanian.go.id/server/rest/services/Kawasan/Peta_Kawasan_Kedelai/MapServer', layers: [0] },
+    'arcgis-sumber-air-bendung': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/0', cluster: true },
+    'arcgis-sumber-air-bendungan-operasional': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/1', cluster: true },
+    'arcgis-sumber-air-danau': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/2', cluster: true },
+    'arcgis-sumber-air-embung': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/3', cluster: true },
+    'arcgis-sumber-air-mata-air': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/4', cluster: true },
+    'arcgis-sumber-air-situ': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/5', cluster: true },
+    'arcgis-sumber-air-sumur': { url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/6', cluster: true }
   };
 
   // ArcGIS Vector Tile: LBS 2019/2024 (Kementan, geoportal.pertanian.go.id)
@@ -1153,6 +1149,22 @@
 
   const arcgisSawahLayers = {};
 
+  function buildSumberAirPopup(layerKey, properties) {
+    const p = properties || {};
+    const label = ARCGIS_LAYER_LABELS[layerKey] || 'Sumber air';
+    const rows = Object.entries(p).filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .map(([key, value]) => '<div class="agol-popup-field"><span class="agol-popup-field-label">'
+        + escapeBMKGHTML(String(key).replace(/_/g, ' ')) + '</span><span class="agol-popup-field-value">'
+        + escapeBMKGHTML(formatGeoportalValue(value)) + '</span></div>').join('');
+    const titleValue = p.daerah_ali || p.nama || p.namobj || p.name || label;
+    return '<div class="agol-popup"><div class="agol-popup-header agol-geo-kawasan">'
+      + '<div class="agol-popup-badge">' + escapeBMKGHTML(label) + '</div>'
+      + '<div class="agol-popup-title">' + escapeBMKGHTML(titleValue) + '</div></div>'
+      + '<div class="agol-popup-body"><div class="agol-popup-fields">'
+      + (rows || '<div class="geoportal-no-prop">Tidak ada atribut tersedia.</div>')
+      + '</div></div><div class="agol-popup-footer"><span>Sumber: Kementerian PU melalui Kementerian Pertanian</span></div></div>';
+  }
+
   function toggleArcgisSawah(layerKey, visible) {
     if (LBS_VT_CONFIG[layerKey]) {
       toggleLbsVectorTile(layerKey, visible);
@@ -1164,7 +1176,23 @@
     if (visible) {
       if (arcgisSawahLayers[layerKey]) { map.addLayer(arcgisSawahLayers[layerKey]); scheduleRenderGeoportalLegend(); return; }
       try {
-        arcgisSawahLayers[layerKey] = config.wmsLayers
+        arcgisSawahLayers[layerKey] = config.cluster
+          ? L.esri.Cluster.featureLayer({
+              url: config.url,
+              where: '1=1',
+              outFields: ['*'],
+              maxClusterRadius: 45,
+              spiderfyOnMaxZoom: true,
+              showCoverageOnHover: false,
+              zoomToBoundsOnClick: true,
+              pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#1676a3', fillOpacity: 0.92 });
+              },
+              onEachFeature: function (feature, featureLayer) {
+                featureLayer.bindPopup(buildSumberAirPopup(layerKey, feature && feature.properties), { maxWidth: 360 });
+              }
+            }).addTo(map)
+          : config.wmsLayers
           ? L.tileLayer.wms(config.url, {
               layers: config.wmsLayers,
               format: 'image/png',
@@ -1557,6 +1585,13 @@
     'arcgis-kawasan-padi': 'Kawasan Padi (Kementan)',
     'arcgis-kawasan-jagung': 'Kawasan Jagung (Kementan)',
     'arcgis-kawasan-kedelai': 'Kawasan Kedelai (Kementan)',
+    'arcgis-sumber-air-bendung': 'Bendung (Kementerian PU)',
+    'arcgis-sumber-air-bendungan-operasional': 'Bendungan Operasional (Kementerian PU)',
+    'arcgis-sumber-air-danau': 'Danau (Kementerian PU)',
+    'arcgis-sumber-air-embung': 'Embung (Kementerian PU)',
+    'arcgis-sumber-air-mata-air': 'Mata Air (Kementerian PU)',
+    'arcgis-sumber-air-situ': 'Situ (Kementerian PU)',
+    'arcgis-sumber-air-sumur': 'Sumur (Kementerian PU)',
     'arcgis-vt-lbs-2024': 'LBS 2024 (Vektor)',
     'arcgis-vt-lbs-2019': 'LBS 2019 (Vektor)'
   };

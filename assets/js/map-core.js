@@ -5446,7 +5446,16 @@ const SAWAH_COLOR = '#87cf15';
          ]},
         { subcat: 'Layanan penyuluhan', layers: [
           { id: 'bpp-indonesia', label: 'Balai Penyuluhan Pertanian (BPP) Indonesia' }
-         ]}
+         ]},
+        { subcat: 'Sumber air (Kementerian PU)', layers: [
+          { id: 'arcgis-sumber-air-bendung', label: 'Bendung' },
+          { id: 'arcgis-sumber-air-bendungan-operasional', label: 'Bendungan Operasional' },
+          { id: 'arcgis-sumber-air-danau', label: 'Danau' },
+          { id: 'arcgis-sumber-air-embung', label: 'Embung' },
+          { id: 'arcgis-sumber-air-mata-air', label: 'Mata Air' },
+          { id: 'arcgis-sumber-air-situ', label: 'Situ' },
+          { id: 'arcgis-sumber-air-sumur', label: 'Sumur' }
+        ]}
        ]
      },
       {
@@ -6791,6 +6800,20 @@ function syncLayerCatalogState() {
           });
         });
       }
+      if (typeof window.getDrawResultEntries === 'function') {
+        window.getDrawResultEntries().forEach(function (item) {
+          if (!item || !item.layer) return;
+          out.push({
+            id: item.id,
+            label: item.name,
+            subtitle: item.subtitle,
+            uploaded: true,
+            kind: 'draw',
+            ref: item,
+            leafletLayer: item.layer
+          });
+        });
+      }
       var mgr = window.ArcGISRestSourceManager;
       if (mgr && typeof mgr.getActive === 'function') {
         var active = mgr.getActive() || {};
@@ -6870,6 +6893,10 @@ function syncLayerCatalogState() {
     /* Konfigurasi tabel dinamis baris ini ikut dibuang supaya tidak ada
        sisa entri untuk id yang sudah tidak ada di daftar. */
     if (typeof window.unregisterDynamicAttrTable === 'function') window.unregisterDynamicAttrTable(entry.id);
+    if (entry.kind === 'draw') {
+      if (typeof window.removeDrawResultLayer === 'function') window.removeDrawResultLayer(entry.ref.layer);
+      return;
+    }
     if (entry.kind === 'arcgis') {
       var mgr = window.ArcGISRestSourceManager;
       if (mgr && typeof mgr.remove === 'function') mgr.remove(entry.ref.descriptor.key);
@@ -7255,7 +7282,7 @@ function syncLayerCatalogState() {
         var fcUnggahan = uploadedFeatureCollection(l);
         var arcgisDynamic = l.kind === 'arcgis' && l.ref && l.ref.descriptor && l.ref.descriptor.renderMode === 'dynamic';
         var geoportalWfs = l.kind === 'geoportal-hub' && l.ref && l.ref.meta && l.ref.meta.type !== 'arcgis';
-        var vectorUpload = l.kind === 'alat' && l.leafletLayer && typeof l.leafletLayer.toGeoJSON === 'function';
+        var vectorUpload = (l.kind === 'alat' || l.kind === 'draw') && l.leafletLayer && typeof l.leafletLayer.toGeoJSON === 'function';
         var catalogTableId = l.kind === 'catalog' ? l.catalogLayerId : null;
         var catalogTableSupported = catalogTableId && (catalogTableId === 'bpp-indonesia' ||
           (typeof hasAttrSupport === 'function' && hasAttrSupport(catalogTableId)));
@@ -7473,6 +7500,7 @@ function syncLayerCatalogState() {
   if (typeof map !== 'undefined' && map && typeof map.on === 'function') {
     map.on('layeradd', scheduleActiveLayersRefresh);
     map.on('layerremove', scheduleActiveLayersRefresh);
+    map.on('draw:edited', scheduleActiveLayersRefresh);
   }
 
   /* "Matikan Semua" di kepala panel: lewat checkbox katalog per layer

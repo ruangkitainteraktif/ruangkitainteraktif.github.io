@@ -665,6 +665,41 @@
       outFields: ['*'],
       props: []
     },
+    'arcgis-sumber-air-bendung': {
+      name: 'Bendung (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/0/query',
+      outFields: ['*'], props: []
+    },
+    'arcgis-sumber-air-bendungan-operasional': {
+      name: 'Bendungan Operasional (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/1/query',
+      outFields: ['*'], props: []
+    },
+    'arcgis-sumber-air-danau': {
+      name: 'Danau (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/2/query',
+      outFields: ['*'], props: []
+    },
+    'arcgis-sumber-air-embung': {
+      name: 'Embung (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/3/query',
+      outFields: ['*'], props: []
+    },
+    'arcgis-sumber-air-mata-air': {
+      name: 'Mata Air (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/4/query',
+      outFields: ['*'], props: []
+    },
+    'arcgis-sumber-air-situ': {
+      name: 'Situ (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/5/query',
+      outFields: ['*'], props: []
+    },
+    'arcgis-sumber-air-sumur': {
+      name: 'Sumur (Kementerian PU)', type: 'arcgis',
+      url: 'https://sig02.pertanian.go.id/server/rest/services/simotandi/Sumber_Air_KemenPU/MapServer/6/query',
+      outFields: ['*'], props: []
+    },
     'bpp-indonesia': {
       name: 'Balai Penyuluhan Pertanian (BPP) Indonesia',
       type: 'arcgis',
