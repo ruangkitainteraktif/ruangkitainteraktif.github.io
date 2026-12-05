@@ -35,6 +35,7 @@
       { label: 'Hotspot MODIS · 48 jam', distance: 10000, url: 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/MODIS_Thermal_v1/FeatureServer/0/query', where: 'HOURS_OLD <= 48' },
       { label: 'Hotspot MODIS · 7 hari', distance: 10000, url: 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/MODIS_Thermal_v1/FeatureServer/1/query', where: 'DAY_OF_ACQ <= 7' }
     ] },
+    { id: 'pertanian', label: 'Pertanian', sources: [] },
     { id: 'geologi', label: 'Geologi', sources: [
       { label: 'Peta Geologi - BNPB', url: 'https://gis.bnpb.go.id/server/rest/services/thematic/PETA_GEOLOGI/MapServer/1/query' },
       { label: 'Kerentanan Likuifaksi - BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/43/query' }
@@ -832,6 +833,12 @@
       var category = categories.find(function (item) { return item.id === 'bencana'; });
       if (category) loadDisasterCategory(category, current, requestId);
     }
+    if (id === 'pertanian' && current && window.GeoIntelFoodPrices) {
+      var token = requestId;
+      Promise.resolve(addressRequest).then(function (address) {
+        if (token === requestId) window.GeoIntelFoodPrices.load(address || {}, token);
+      });
+    }
   }
 
   function open(lat, lng) {
@@ -871,13 +878,13 @@
     addressRequest = loadRegion(current, token);
     categories.forEach(function (category) {
       var panel = document.getElementById('gi-panel-' + category.id);
-      if (panel) panel.innerHTML = category.id === 'wilayah' || category.id === 'iklim' || category.id === 'penduduk'
+      if (panel && category.id !== 'pertanian') panel.innerHTML = category.id === 'wilayah' || category.id === 'iklim' || category.id === 'penduduk'
         ? '<p class="gi-loading">Memuat data…</p>'
         : category.sources.map(function (source) { return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-loading">Memuat data…</p></article>'; }).join('');
       if (category.id === 'wilayah') return;
       else if (category.id === 'penduduk') addressRequest.then(function (address) { if (token === requestId) loadPopulation(address || {}, token); });
       else if (category.id === 'iklim') loadClimate(current, token, addressRequest);
-      else if (category.id === 'bencana') return;
+      else if (category.id === 'bencana' || category.id === 'pertanian') return;
       else loadArcGisCategory(category, current, token);
     });
     loadPointAirQuality(point, token);
@@ -984,7 +991,7 @@
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
-  window.GeoIntel = { open: open };
+  window.GeoIntel = { open: open, getRequestId: function () { return requestId; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();

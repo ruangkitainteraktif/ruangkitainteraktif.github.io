@@ -867,6 +867,7 @@
         <option value="penduduk">Penduduk</option>
         <option value="iklim">Iklim</option>
         <option value="bencana">Bencana</option>
+        <option value="pertanian">Pertanian</option>
         <option value="geologi">Geologi</option>
         <option value="lingkungan">Lingkungan</option>
         <option value="kehutanan">Kehutanan</option>
@@ -882,6 +883,25 @@
       <section data-gi-panel="penduduk" id="gi-panel-penduduk" role="tabpanel" hidden></section>
       <section data-gi-panel="iklim" id="gi-panel-iklim" role="tabpanel" hidden></section>
       <section data-gi-panel="bencana" id="gi-panel-bencana" role="tabpanel" hidden></section>
+      <section data-gi-panel="pertanian" id="gi-panel-pertanian" role="tabpanel" hidden>
+        <div class="gi-food-toolbar">
+          <label for="gi-food-province">Provinsi</label>
+          <select id="gi-food-province" data-gi-food-province aria-label="Pilih provinsi untuk harga pangan"></select>
+          <button type="button" data-gi-food-reload>Muat harga</button>
+        </div>
+        <p class="gi-food-status" data-gi-food-status aria-live="polite">Pilih provinsi untuk melihat data harga pangan.</p>
+        <div class="gi-food-search"><label for="gi-food-search">Cari komoditas</label><input id="gi-food-search" data-gi-food-search type="search" placeholder="Contoh: beras, cabai" autocomplete="off"></div>
+        <article class="gi-result gi-food-source-card">
+          <h3><a href="https://www.bi.go.id/Hargapangan/Website" target="_blank" rel="noopener noreferrer">Bank Indonesia · PIHPS</a></h3>
+          <p class="gi-food-meta" data-gi-food-bi-meta>Harga pangan konsumen menurut provinsi.</p>
+          <div class="gi-food-table-wrap" data-gi-food-bi-table><p class="gi-muted">Data belum dimuat.</p></div>
+        </article>
+        <article class="gi-result gi-food-source-card">
+          <h3><a href="https://satudata.kemendag.go.id/" target="_blank" rel="noopener noreferrer">Kementerian Perdagangan · SP2KP</a></h3>
+          <p class="gi-food-meta" data-gi-food-kemendag-meta>Harga pangan pasar menurut provinsi.</p>
+          <div class="gi-food-table-wrap" data-gi-food-kemendag-table><p class="gi-muted">Data belum dimuat.</p></div>
+        </article>
+      </section>
       <section data-gi-panel="geologi" id="gi-panel-geologi" role="tabpanel" hidden></section>
       <section data-gi-panel="lingkungan" id="gi-panel-lingkungan" role="tabpanel" hidden></section>
       <section data-gi-panel="kehutanan" id="gi-panel-kehutanan" role="tabpanel" hidden></section>
@@ -4365,6 +4385,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261204-close-clears-pin"></script>
   <script src="assets/js/geolocation-intel.js?v=20261205-sipongi-insight-disaster"></script>
+  <script src="assets/js/geolocation-food-prices.js?v=20261205-food-tab"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
 <script src="assets/js/geofarm-draw.js?v=20261119-keep-edit-toolbar"></script>
 <script src="assets/js/geofarm-upload.js?v=20261009-geofarm-analysis-entrypoint"></script>

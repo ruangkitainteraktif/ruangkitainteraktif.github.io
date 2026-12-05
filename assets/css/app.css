@@ -18117,6 +18117,26 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .geointel-metadata-grid dt { color: var(--text-tertiary); font-size: 9px; }
 .geointel-metadata-grid dd { margin: 3px 0 0; color: var(--text-primary); font-size: 10px; overflow-wrap: anywhere; }
 .geointel-note { margin: 8px 0 2px; }
+.gi-food-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 12px 0 4px; }
+.gi-food-toolbar label, .gi-food-search label { color: var(--text-secondary); font-size: 10px; font-weight: 700; }
+.gi-food-toolbar select, .gi-food-search input { min-width: 0; min-height: 36px; padding: 0 9px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
+.gi-food-toolbar button { min-height: 36px; padding: 0 11px; border: 0; border-radius: 8px; background: #137f89; color: #fff; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.gi-food-toolbar button:disabled { opacity: .6; cursor: wait; }
+.gi-food-status { margin: 5px 2px 11px; color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
+.gi-food-search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 10px 2px; }
+.gi-food-source-card h3 { margin-bottom: 5px; }
+.gi-food-source-card h3 a { color: inherit; text-decoration: none; }
+.gi-food-source-card h3 a:hover { color: #137f89; text-decoration: underline; }
+.gi-food-meta { margin: 0 0 9px; color: var(--text-tertiary); font-size: 10px; line-height: 1.4; }
+.gi-food-table-wrap { max-height: 370px; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+.gi-food-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.gi-food-table th, .gi-food-table td { padding: 8px 9px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+.gi-food-table th { position: sticky; top: 0; z-index: 1; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 9px; font-weight: 700; }
+.gi-food-table th:nth-child(2), .gi-food-table td:nth-child(2) { text-align: right; white-space: nowrap; }
+.gi-food-table td:nth-child(3) { white-space: nowrap; color: var(--text-tertiary); }
+.gi-food-table td small { display: block; margin-top: 2px; color: var(--text-tertiary); font-size: 9px; }
+.gi-food-table tbody tr:last-child td { border-bottom: 0; }
+.gi-food-table tbody tr:hover td { background: var(--bg-tertiary); }
 .gi-summary-card { margin-top: 12px; padding: 17px; border: 1px solid rgba(255,255,255,.84); border-radius: 24px; background: linear-gradient(155deg, rgba(255,255,255,.98), rgba(246,249,251,.94)); box-shadow: 0 12px 30px rgba(29,51,68,.09), inset 0 1px 0 #fff; }
 .gi-summary-place { display: flex; align-items: flex-start; gap: 10px; }
 .gi-summary-place-copy { min-width: 0; flex: 1; }
