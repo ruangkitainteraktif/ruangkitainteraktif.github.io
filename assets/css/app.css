@@ -18149,6 +18149,8 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-tone-slate { background: #f0f3f6; color: #738492; }
 .gi-tone-green { background: #edf7ef; color: #5b9669; }
 .gi-tone-orange { background: #fff3e9; color: #c57e35; }
+.gi-tone-red { background: #fff0ee; color: #c84f47; }
+.gi-tone-purple { background: #f4efff; color: #7954b8; }
 .gi-summary-row-label { display: grid; min-width: 0; gap: 2px; }
 .gi-summary-row-label b { color: #273b47; font-size: 11px; font-weight: 650; }
 .gi-summary-row-label small { overflow: hidden; color: #8a969e; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
@@ -18175,6 +18177,8 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 [data-theme="dark"] .gi-summary-weather .gi-weather-humidity { color: #78c6e8; }
 [data-theme="dark"] .gi-summary-weather .gi-weather-wind { color: #75d3be; }
 [data-theme="dark"] .gi-summary-risk h3 { color: #b3c0c8; }
+[data-theme="dark"] .gi-tone-red { background: rgba(200,79,71,.16); color: #ff928b; }
+[data-theme="dark"] .gi-tone-purple { background: rgba(121,84,184,.2); color: #c2a4f2; }
 [data-theme="dark"] .gi-insight-footnote { color: #8897a1; }
 #geointel-sheet.geointel-minimized .geointel-head { height: 42px; padding: 0 12px; border: 0; }
 #geointel-sheet.geointel-minimized .geointel-kicker,

@@ -96,9 +96,9 @@
       '</div>' +
       '<div class="gi-summary-population"><span>Penduduk sekitar</span><strong>' + esc(population.value || 'Memuat data…') + '</strong><small>' + esc(population.detail || 'Dataset Dukcapil tingkat desa/kecamatan') + '</small></div>' +
       '<div class="gi-summary-list">' +
-        row('☂', 'Hujan', weather.rain || 'Memuat…', weather.rainNote || 'Prakiraan titik lokasi', 'blue') +
-        row('☀', 'UV maksimum hari ini', insightState.uv && insightState.uv.value || 'Memuat…', insightState.uv && insightState.uv.detail || 'Indeks UV harian · model prakiraan', 'orange') +
-        row('≋', 'AQI (PM2.5)', insightState.aqi && insightState.aqi.value || 'Memuat…', insightState.aqi && insightState.aqi.detail || 'Indeks kualitas udara', 'gold') +
+        row('☂', 'Hujan', weather.rain || 'Memuat…', weather.rainNote || 'Prakiraan titik lokasi', weather.rainTone || 'blue') +
+        row('☀', 'UV', weather.uv || 'Memuat…', weather.uvDetail || 'Indeks UV harian · model prakiraan', weather.uvTone || 'orange') +
+        row('≋', 'AQI (PM2.5)', insightState.aqi && insightState.aqi.value || 'Memuat…', insightState.aqi && insightState.aqi.detail || 'Indeks kualitas udara', insightState.aqi && insightState.aqi.tone || 'gold') +
         row('⌁', 'Elevasi', insightState.elevation && insightState.elevation.value || 'Memuat…', 'Model elevasi global · estimasi', 'slate') +
         row('◈', 'Tutupan lahan', insightState.landcover && insightState.landcover.value || 'Memuat…', 'Sentinel‑2 · resolusi 10 m', 'green') +
       '</div>' +
@@ -138,8 +138,9 @@
       var currentAir = data.current || {};
       var aqi = currentAir.us_aqi, pm25 = currentAir.pm2_5;
       var category = aqi == null ? null : aqi <= 50 ? 'Baik' : aqi <= 100 ? 'Sedang' : aqi <= 150 ? 'Tidak sehat bagi kelompok sensitif' : aqi <= 200 ? 'Tidak sehat' : aqi <= 300 ? 'Sangat tidak sehat' : 'Berbahaya';
-      var detail = [category, pm25 == null ? null : 'PM2.5 ' + pm25 + ' µg/m³'].filter(Boolean).join(' · ');
-      setInsight('aqi', aqi == null ? (pm25 == null ? 'Tidak tersedia' : pm25 + ' µg/m³') : String(aqi), detail || 'Data kualitas udara belum tersedia');
+      var tone = aqi == null ? 'gold' : aqi <= 50 ? 'green' : aqi <= 100 ? 'gold' : aqi <= 150 ? 'orange' : aqi <= 300 ? 'red' : 'purple';
+      var detail = [aqi == null ? null : 'AQI ' + aqi, pm25 == null ? null : 'PM2.5 ' + pm25 + ' µg/m³'].filter(Boolean).join(' · ');
+      setInsight('aqi', category || (pm25 == null ? 'Tidak tersedia' : pm25 + ' µg/m³'), detail || 'Data kualitas udara belum tersedia', { tone: tone });
     }).catch(function () {
       if (token === requestId) setInsight('aqi', 'Tidak tersedia', 'Data kualitas udara belum dapat dimuat');
     });
@@ -796,13 +797,18 @@
       var temperature = c.temperature_2m == null ? null : Math.round(c.temperature_2m) + '°';
       var rainProbability = d.precipitation_probability_max && d.precipitation_probability_max[0];
       var uvIndex = d.uv_index_max && d.uv_index_max[0];
+      var rainLevel = rainProbability == null ? 'Tidak tersedia' : rainProbability <= 30 ? 'Rendah' : rainProbability <= 60 ? 'Sedang' : 'Tinggi';
+      var uvLevel = uvIndex == null ? 'Tidak tersedia' : uvIndex <= 2 ? 'Rendah' : uvIndex <= 5 ? 'Sedang' : uvIndex <= 7 ? 'Tinggi' : uvIndex <= 10 ? 'Sangat tinggi' : 'Ekstrem';
+      var rainTone = rainProbability == null ? 'blue' : rainProbability <= 30 ? 'green' : rainProbability <= 60 ? 'gold' : 'blue';
+      var uvTone = uvIndex == null ? 'gold' : uvIndex <= 2 ? 'green' : uvIndex <= 5 ? 'gold' : uvIndex <= 7 ? 'orange' : 'red';
       var climateDetail = [c.relative_humidity_2m == null ? null : 'Kelembapan ' + c.relative_humidity_2m + '%', rainProbability == null ? null : 'Peluang hujan ' + rainProbability + '% hari ini'].filter(Boolean).join(' · ');
       setInsight('iklim', temperature || 'Data belum tersedia', climateDetail || 'Kondisi cuaca lokal saat ini', {
         temperature: temperature || '—', humidity: c.relative_humidity_2m == null ? '—' : c.relative_humidity_2m + '%',
         wind: c.wind_speed_10m == null ? '—' : Math.round(c.wind_speed_10m) + ' km/j',
-        rain: c.precipitation == null ? 'Tidak tersedia' : c.precipitation + ' mm',
-        uv: uvIndex == null ? 'Tidak tersedia' : String(uvIndex),
-        uvDetail: 'Maksimum hari ini · Open-Meteo',
+        rain: rainLevel,
+        uv: uvIndex == null ? 'Tidak tersedia' : uvLevel + ' · ' + uvIndex,
+        uvDetail: 'UV maksimum hari ini · Open-Meteo', uvTone: uvTone,
+        rainTone: rainTone,
         rainNote: rainProbability == null ? 'Curah hujan model saat ini' : 'Peluang hujan ' + rainProbability + '% hari ini'
       });
       var currentHost = document.getElementById('gi-climate-openmeteo');

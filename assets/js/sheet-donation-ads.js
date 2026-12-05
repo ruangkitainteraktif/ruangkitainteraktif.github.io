@@ -130,7 +130,8 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
   /* Satu unit di akhir badan sheet, terpisah dari tombol dan kontrol. */
   var SHEET_AD_PLACEMENTS = [
     { key: 'display', anchor: '#geodataSheetBody', className: 'geodata-menu-adsense', position: 'beforeend' },
-    { key: 'layer-active', anchor: '#activeLayersSidebarBody', className: 'active-layers-menu-adsense', position: 'beforeend' }
+    { key: 'layer-active', anchor: '#activeLayersSidebarBody', className: 'active-layers-menu-adsense', position: 'beforeend' },
+    { key: 'geointel-metadata', anchor: '#gi-sheet-body .geointel-metadata', className: 'geointel-metadata-adsense', position: 'beforebegin' }
   ];
 
   function addSheetAds() {
