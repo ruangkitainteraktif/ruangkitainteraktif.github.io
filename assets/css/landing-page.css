@@ -289,6 +289,15 @@
   .rk-location-map-label { top: 10px; right: 10px; padding: 7px 8px; font-size: 6px; }
   .rk-location-map-label { letter-spacing: .08em; }
 }
+@media (max-width: 760px) {
+  .rk-location-how { padding-top: 30px; }
+  .rk-location-how .rk-landing-section-head > div > span { display: none; }
+  .rk-weather-widget { width: max-content; max-width: min(62vw,280px); flex-wrap: wrap; }
+  .rk-weather-widget-status { width: min(36vw,calc(100vw - 255px),136px); max-width: none; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: break-word; }
+}
+@media (max-width: 480px) {
+  .rk-weather-widget { max-width: min(62vw,230px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .rk-location-map { animation: none !important; }
 }

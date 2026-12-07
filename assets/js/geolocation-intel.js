@@ -416,16 +416,30 @@
       var rows = [
         ['Alamat', a.Match_addr || a.LongLabel],
         ['Desa / kelurahan', a.Neighborhood || a.District],
+        ['Luas wilayah', 'Menghitung dari batas desa…'],
         ['Kecamatan', a.City], ['Kabupaten / kota', a.Subregion], ['Provinsi', a.Region]
       ];
       host.innerHTML = '<article class="gi-result"><h3>Detail Wilayah</h3>' + rows.map(function (row) {
-        return '<div class="gi-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1] || 'Tidak tersedia pada hasil geocode') + '</b></div>';
-      }).join('') + '<span class="gi-source">Sumber: ArcGIS World Geocoding Service</span>'
+        return '<div class="gi-row"' + (row[0] === 'Luas wilayah' ? ' data-gi-area-row' : '') + '><span>' + esc(row[0]) + '</span><b>' + esc(row[1] || 'Tidak tersedia pada hasil geocode') + '</b></div>';
+      }).join('') + '<span class="gi-source">Nama wilayah: ArcGIS World Geocoding Service · Luas: dihitung dari polygon desa BIG RBI</span>'
         + '<div class="gi-boundary-tools"><label for="gi-boundary-level">Batas Wilayah</label>'
         + '<select id="gi-boundary-level" data-gi-boundary-level><option value="4">Desa / kelurahan</option><option value="3">Kecamatan</option><option value="2">Kabupaten / kota</option><option value="1">Provinsi</option></select>'
         + '<button type="button" data-gi-boundary-show aria-pressed="false">Tampilkan</button>'
         + '<button type="button" data-gi-boundary-download>Unduh SHP</button>'
         + '<span class="gi-source">Sumber polygon: BIG RBI</span><p data-gi-boundary-status aria-live="polite"></p></div></article>';
+      var areaRow = host.querySelector('[data-gi-area-row] b');
+      getBoundaryCollection(a, 4).then(function (boundary) {
+        if (token !== requestId || !areaRow) return;
+        var areaM2 = window.geoArea && typeof window.geoArea.areaM2FromGeoJSON === 'function'
+          ? window.geoArea.areaM2FromGeoJSON(boundary.collection) : 0;
+        if (!Number.isFinite(areaM2) || areaM2 <= 0) throw new Error('Luas batas tidak dapat dihitung.');
+        var format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+        var areaHa = areaM2 / 10000;
+        var areaKm2 = areaM2 / 1000000;
+        areaRow.textContent = format.format(areaKm2) + ' km² · ' + format.format(areaHa) + ' ha';
+      }).catch(function () {
+        if (token === requestId && areaRow) areaRow.textContent = 'Tidak tersedia';
+      });
       return a;
     }).catch(function () {
       if (token === requestId) {
