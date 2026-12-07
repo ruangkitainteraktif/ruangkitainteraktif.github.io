@@ -2596,6 +2596,10 @@ L.control.scale({
     createAttrTableFAB();
     createLegendFAB();
     syncMobileFabItems();
+    var fabItems = document.querySelector('.map-fab-items');
+    if (fabItems && window.MutationObserver) {
+      new MutationObserver(syncMobileFabItems).observe(fabItems, { childList: true });
+    }
 
     /* ── Zoom Control di bawah tengah ── */
     var zoomWrap = document.querySelector('.zoom-control-wrap');
