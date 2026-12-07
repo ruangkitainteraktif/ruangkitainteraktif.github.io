@@ -102,7 +102,7 @@
   }
 
   async function loadCctvData() {
-    if (cctvLoaded) return;
+    if (cctvLoaded) return true;
     const status = document.getElementById('cctvStatus');
     status.textContent = 'Memuat data CCTV...';
     try {
@@ -121,9 +121,11 @@
       areaSelect.append(...areas.map(area => new Option(area, area)));
       cctvLoaded = true;
       status.textContent = `${cctvData.length} data cctv ditemukan.`;
+      return true;
     } catch (error) {
       console.error('Gagal memuat CCTV:', error);
       status.textContent = 'Gagal memuat data CCTV.';
+      return false;
     }
   }
 
@@ -172,6 +174,12 @@
     }
     modal.classList.add('open');
   }
+
+  window.GeoWatchCCTV = {
+    load: loadCctvData,
+    getData: function () { return cctvData.slice(); },
+    open: openCctvModal
+  };
 
   document.getElementById('cctvAreaFilter').addEventListener('change', () => {
     renderCctvList();

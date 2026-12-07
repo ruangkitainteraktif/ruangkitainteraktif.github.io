@@ -47,6 +47,7 @@
     var legend = items.querySelector('.legend-sidebar-btn');
     if (legend && legend.nextElementSibling !== item) legend.insertAdjacentElement('afterend', item);
     else if (!legend && !item.parentNode) items.appendChild(item);
+    if (window.innerWidth <= 768) item.style.setProperty('display', 'none', 'important');
   }
   function start() {
     build();

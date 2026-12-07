@@ -37,6 +37,7 @@
     ] },
     { id: 'pertanian', label: 'Ekonomi', sources: [] },
     { id: 'agri', label: 'Pertanian', sources: [] },
+    { id: 'utility', label: 'Utilitas', sources: [] },
     { id: 'geologi', label: 'Geologi', sources: [
       { label: 'Peta Geologi - BNPB', url: 'https://gis.bnpb.go.id/server/rest/services/thematic/PETA_GEOLOGI/MapServer/1/query' },
       { label: 'Kerentanan Likuifaksi - BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/43/query' }
@@ -53,6 +54,7 @@
   var current = null, addressRequest = Promise.resolve(null);
   var boundaryCache = Object.create(null), boundaryLayer = null, activeBoundaryKey = '';
   var bmkgLocationsPromise = null;
+  var nearbyCctv = [], cctvMarkerLayer = null, cctvMarkersVisible = false, nearbyCctvLoading = false;
   var insightState = {};
   var fieldNames = {
     NAMOBJ: 'Nama', UMUROBJ: 'Umur geologi', SIMOBJ: 'Simbol', FCODE: 'Kode',
@@ -109,6 +111,9 @@
         row('&#127807;', 'FSVA wilayah', insightState.fsva && insightState.fsva.value || 'Memuat…', insightState.fsva && insightState.fsva.detail || 'FSVA 2025 · Badan Pangan Nasional', 'green') +
         row('&#127793;', 'Layanan penyuluhan', insightState.bpp && insightState.bpp.value || 'Memuat…', insightState.bpp && insightState.bpp.detail || 'BPP Kementerian Pertanian · radius 5 km', 'green') +
         row('&#128167;', 'Sumber air PU', insightState.sumberair && insightState.sumberair.value || 'Memuat…', insightState.sumberair && insightState.sumberair.detail || '7 jenis data Kementerian PU · radius 5 km', 'blue') +
+      '</div>' +
+      '<div class="gi-summary-utility"><h3>Utilitas sekitar</h3>' +
+        row('&#128249;', 'CCTV terdekat', insightState.cctv && insightState.cctv.value || 'Memuat…', insightState.cctv && insightState.cctv.detail || 'GeoWatch · radius 1 km', 'blue') +
       '</div>' +
       '<p class="gi-insight-footnote">Cuaca dan kualitas udara merupakan estimasi model. Risiko mengikuti cakupan peta sumber.</p>' +
     '</div>';
@@ -228,6 +233,106 @@
     var rad = Math.PI / 180, dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
     var a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
     return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function renderNearbyCctv(token) {
+    if (token !== requestId) return;
+    var count = document.querySelector('[data-gi-cctv-count]');
+    var list = document.querySelector('[data-gi-cctv-list]');
+    var toggle = document.querySelector('[data-gi-cctv-toggle]');
+    if (count) count.textContent = nearbyCctvLoading ? 'Memuat data CCTV…' : nearbyCctv.length
+      ? nearbyCctv.length + ' CCTV dalam radius 1 km · terdekat ' + nearbyCctv[0].distance.toFixed(1) + ' km.'
+      : 'Tidak ada CCTV dalam radius 1 km dari titik ini.';
+    if (list) {
+      list.innerHTML = nearbyCctvLoading ? '<p class="gi-muted">Mencari CCTV terdekat…</p>' : nearbyCctv.length ? '<ul class="gi-cctv-list">' + nearbyCctv.slice(0, 20).map(function (item) {
+        return '<li><span><b>' + esc(item.name) + '</b><small>' + esc(item.area) + ' · ' + item.distance.toFixed(1) + ' km</small></span>'
+          + '<button type="button" data-gi-cctv-open="' + esc(item.id) + '">Tayangkan</button></li>';
+      }).join('') + '</ul>' : '<p class="gi-muted">Coba pilih titik lain untuk mencari CCTV terdekat.</p>';
+      if (nearbyCctv.length > 20) list.insertAdjacentHTML('beforeend', '<p class="gi-muted">Menampilkan 20 dari ' + nearbyCctv.length + ' titik terdekat.</p>');
+    }
+    if (toggle) {
+      toggle.disabled = nearbyCctvLoading || !nearbyCctv.length;
+      toggle.textContent = cctvMarkersVisible ? 'Sembunyikan' : 'Tampilkan';
+      toggle.setAttribute('aria-pressed', cctvMarkersVisible ? 'true' : 'false');
+    }
+  }
+
+  function loadNearbyCctv(point, token) {
+    nearbyCctv = [];
+    nearbyCctvLoading = true;
+    cctvMarkersVisible = false;
+    if (cctvMarkerLayer) {
+      var activeMap = window.map || window._map;
+      if (activeMap && activeMap.hasLayer(cctvMarkerLayer)) activeMap.removeLayer(cctvMarkerLayer);
+      cctvMarkerLayer.clearLayers();
+    }
+    setInsight('cctv', 'Memuat…', 'Data CCTV GeoWatch · radius 1 km');
+    renderNearbyCctv(token);
+    var source = window.GeoWatchCCTV;
+    var dataPromise = source && typeof source.load === 'function' && typeof source.getData === 'function'
+      ? source.load().then(function (loaded) {
+        if (loaded === false) throw new Error('Data CCTV tidak dapat dimuat.');
+        return source.getData();
+      })
+      : fetch('assets/data/cctv_updated.geojson').then(function (response) {
+        if (!response.ok) throw new Error('Data CCTV tidak dapat dimuat.');
+        return response.json();
+      }).then(function (data) {
+        return (data.features || []).map(function (feature, index) {
+          var props = feature.properties || {}, coords = feature.geometry && feature.geometry.coordinates || [];
+          return { id: String(props.id || index), name: props.name || 'CCTV', area: props.area || 'Area tidak diketahui', lon: Number(coords[0]), lat: Number(coords[1]) };
+        });
+      });
+    dataPromise.then(function (items) {
+      if (token !== requestId) return;
+      nearbyCctvLoading = false;
+      nearbyCctv = (items || []).map(function (item) {
+        var lat = Number(item.lat), lon = Number(item.lon);
+        return Object.assign({}, item, { lat: lat, lon: lon, distance: pointDistanceKm(point.lat, point.lng, lat, lon) });
+      }).filter(function (item) {
+        return Number.isFinite(item.lat) && Number.isFinite(item.lon) && Number.isFinite(item.distance) && item.distance <= 1;
+      }).sort(function (a, b) { return a.distance - b.distance; });
+      var nearest = nearbyCctv[0];
+      setInsight('cctv', nearbyCctv.length + ' titik', nearest
+        ? 'Dalam radius 1 km · terdekat ' + nearest.distance.toFixed(1) + ' km · GeoWatch'
+        : 'Tidak ada CCTV dalam radius 1 km · GeoWatch');
+      renderNearbyCctv(token);
+    }).catch(function () {
+      if (token !== requestId) return;
+      nearbyCctvLoading = false;
+      nearbyCctv = [];
+      setInsight('cctv', 'Gagal dimuat', 'Data CCTV GeoWatch tidak dapat diakses');
+      var count = document.querySelector('[data-gi-cctv-count]');
+      var list = document.querySelector('[data-gi-cctv-list]');
+      var toggle = document.querySelector('[data-gi-cctv-toggle]');
+      if (count) count.textContent = 'Data CCTV belum dapat dimuat.';
+      if (list) list.innerHTML = '';
+      if (toggle) toggle.disabled = true;
+    });
+  }
+
+  function toggleNearbyCctvMarkers(button) {
+    var activeMap = window.map || window._map;
+    if (!activeMap || !window.L || !nearbyCctv.length) return;
+    cctvMarkersVisible = !cctvMarkersVisible;
+    if (cctvMarkersVisible) {
+      if (!cctvMarkerLayer) cctvMarkerLayer = window.L.layerGroup();
+      cctvMarkerLayer.clearLayers();
+      nearbyCctv.forEach(function (item) {
+        var icon = window.L.divIcon({ className: 'gi-cctv-marker-wrap', html: '<span class="gi-cctv-marker" aria-hidden="true">📹</span>', iconSize: [28, 28], iconAnchor: [14, 14] });
+        var marker = window.L.marker([item.lat, item.lon], { icon: icon, title: item.name, alt: 'CCTV ' + item.name }).addTo(cctvMarkerLayer);
+        marker.bindTooltip(esc(item.name) + ' · ' + item.distance.toFixed(1) + ' km');
+        marker.on('click', function () {
+          var api = window.GeoWatchCCTV;
+          if (api && typeof api.open === 'function') api.open(item.id);
+        });
+      });
+      cctvMarkerLayer.addTo(activeMap);
+    } else if (cctvMarkerLayer && activeMap.hasLayer(cctvMarkerLayer)) activeMap.removeLayer(cctvMarkerLayer);
+    if (button) {
+      button.textContent = cctvMarkersVisible ? 'Sembunyikan' : 'Tampilkan';
+      button.setAttribute('aria-pressed', cctvMarkersVisible ? 'true' : 'false');
+    }
   }
 
   function nearbyItems(source, payload, point) {
@@ -860,6 +965,7 @@
       });
     }
     if (id === 'agri' && current && window.GeoIntelAgriculture) window.GeoIntelAgriculture.load(current, requestId);
+    if (id === 'utility' && current) renderNearbyCctv(requestId);
   }
 
   function open(lat, lng) {
@@ -899,13 +1005,13 @@
     addressRequest = loadRegion(current, token);
     categories.forEach(function (category) {
       var panel = document.getElementById('gi-panel-' + category.id);
-      if (panel && category.id !== 'pertanian' && category.id !== 'agri') panel.innerHTML = category.id === 'wilayah' || category.id === 'iklim' || category.id === 'penduduk'
+      if (panel && category.id !== 'pertanian' && category.id !== 'agri' && category.id !== 'utility') panel.innerHTML = category.id === 'wilayah' || category.id === 'iklim' || category.id === 'penduduk'
         ? '<p class="gi-loading">Memuat data…</p>'
         : category.sources.map(function (source) { return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-loading">Memuat data…</p></article>'; }).join('');
       if (category.id === 'wilayah') return;
       else if (category.id === 'penduduk') addressRequest.then(function (address) { if (token === requestId) loadPopulation(address || {}, token); });
       else if (category.id === 'iklim') loadClimate(current, token, addressRequest);
-      else if (category.id === 'bencana' || category.id === 'pertanian' || category.id === 'agri') return;
+      else if (category.id === 'bencana' || category.id === 'pertanian' || category.id === 'agri' || category.id === 'utility') return;
       else loadArcGisCategory(category, current, token);
     });
     loadPointAirQuality(point, token);
@@ -918,6 +1024,7 @@
     if (window.GeoIntelAgriculture && typeof window.GeoIntelAgriculture.load === 'function') {
       window.GeoIntelAgriculture.load(point, token);
     }
+    loadNearbyCctv(point, token);
     selectCategory('insight');
   }
 
@@ -936,12 +1043,19 @@
       var scrollTabs = event.target.closest('[data-gi-scroll-tabs]');
       var show = event.target.closest('[data-gi-boundary-show]');
       var download = event.target.closest('[data-gi-boundary-download]');
+      var cctvToggle = event.target.closest('[data-gi-cctv-toggle]');
+      var cctvOpen = event.target.closest('[data-gi-cctv-open]');
       if (gpsButton) updateFromGps(gpsButton);
       else if (copyCoordinates) copyCurrentCoordinates(copyCoordinates);
       else if (openCategory) selectCategory(openCategory.getAttribute('data-gi-open'));
       else if (scrollTabs) tabs.focus({ preventScroll: true });
       else if (show) showSelectedBoundary();
       else if (download) exportSelectedBoundary(download);
+      else if (cctvToggle) toggleNearbyCctvMarkers(cctvToggle);
+      else if (cctvOpen) {
+        var cctvApi = window.GeoWatchCCTV;
+        if (cctvApi && typeof cctvApi.open === 'function') cctvApi.open(cctvOpen.getAttribute('data-gi-cctv-open'));
+      }
     });
     window.SheetDrag && window.SheetDrag.register('geointel', {
       el: sheet, openClass: 'geointel-open', minClass: 'geointel-minimized',

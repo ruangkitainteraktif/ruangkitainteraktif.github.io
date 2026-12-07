@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261207-agriculture-tab">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261207-mobile-dock-hide-guide-spacing">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -846,6 +846,7 @@
         <option value="bencana">Bencana</option>
         <option value="pertanian">Ekonomi</option>
         <option value="agri">Pertanian</option>
+        <option value="utility">Utilitas</option>
         <option value="geologi">Geologi</option>
         <option value="lingkungan">Lingkungan</option>
         <option value="kehutanan">Kehutanan</option>
@@ -912,6 +913,13 @@
         <article class="gi-result gi-agri-card" data-ga-card="mata-air"><div class="gi-agri-card-head"><h3>Mata air</h3><button type="button" data-ga-toggle="mata-air" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
         <article class="gi-result gi-agri-card" data-ga-card="situ"><div class="gi-agri-card-head"><h3>Situ</h3><button type="button" data-ga-toggle="situ" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
         <article class="gi-result gi-agri-card" data-ga-card="sumur"><div class="gi-agri-card-head"><h3>Sumur</h3><button type="button" data-ga-toggle="sumur" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+      </section>
+      <section data-gi-panel="utility" id="gi-panel-utility" role="tabpanel" hidden>
+        <article class="gi-result gi-food-market-card gi-utility-cctv-card">
+          <div class="gi-food-market-head"><div><h3>CCTV sekitar</h3><p class="gi-food-meta">Titik CCTV GeoWatch dalam radius 1 km dari lokasi pilihan.</p></div><button type="button" data-gi-cctv-toggle aria-pressed="false">Tampilkan</button></div>
+          <p class="gi-food-market-count" data-gi-cctv-count>Pilih lokasi untuk mencari CCTV terdekat.</p>
+          <div class="gi-food-market-list" data-gi-cctv-list></div>
+        </article>
       </section>
       <section data-gi-panel="geologi" id="gi-panel-geologi" role="tabpanel" hidden></section>
       <section data-gi-panel="lingkungan" id="gi-panel-lingkungan" role="tabpanel" hidden></section>
@@ -4358,7 +4366,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261119-restore-sheet-dock"></script>
-  <script src="assets/js/map-core.js?v=20261205-draw-active-items-v2"></script>
+  <script src="assets/js/map-core.js?v=20261207-mobile-dock-runtime-labels"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4414,7 +4422,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/spei-recent.js"></script>
     <script src="assets/js/terrarium-elevation.js"></script>
     <script src="assets/js/dem-analysis.js"></script>
-    <script src="assets/js/cctv.js"></script>
+    <script src="assets/js/cctv.js?v=20261207-geolocation-utility"></script>
     <script src="assets/js/geotrans-mitradarat.js?v=20261010-geonusa-no-auto-layer"></script>
     <script src="assets/js/detail-subtab.js"></script>
      <script src="assets/js/alat-layers.js?v=20261204-geodata-import-close-sheet"></script>
@@ -4428,7 +4436,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261207-region-area"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261207-utility-cctv"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-agriculture-water-cors"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
@@ -4579,7 +4587,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
 
 
   <script src="assets/js/population-chart.js"></script>
-  <script src="assets/js/app-walkthrough.js?v=20261102-guide-v6"></script>
+  <script src="assets/js/app-walkthrough.js?v=20261207-hide-guide-mobile-dock"></script>
 
     <script type="module" src="assets/js/firebase-auth-gate.js?v=20261204-auth-atlas-editorial"></script>
   <script>

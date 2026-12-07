@@ -1386,7 +1386,67 @@ L.control.scale({
   window.addEventListener('resize', function () {
     var w = document.querySelector('.map-fab-wrap');
     if (w && window.innerWidth > 768) w.classList.add('map-fab-open');
+    syncMobileFabItems();
   });
+
+  function syncMobileFabItems() {
+    var items = document.querySelector('.map-fab-items');
+    if (!items) return;
+    var mobile = window.innerWidth <= 768;
+    var visible = ['geotools-sheet-btn', 'geodata-fab', 'geointel-fab', 'draw-tools-fab', 'al-fab'];
+    items.querySelectorAll(':scope > .map-fab-item').forEach(function (item) {
+      if (!mobile) {
+        item.style.removeProperty('display');
+        item.style.removeProperty('width');
+        item.style.removeProperty('height');
+        item.style.removeProperty('padding');
+        item.style.removeProperty('flex-direction');
+        item.style.removeProperty('align-items');
+        item.style.removeProperty('justify-content');
+        item.style.removeProperty('gap');
+        if (item.dataset.mobileFabTitle) item.title = item.dataset.mobileFabTitle;
+        var desktopLabel = item.querySelector(':scope > .map-fab-label');
+        if (desktopLabel) desktopLabel.style.setProperty('display', 'none', 'important');
+        return;
+      }
+      var keep = visible.some(function (className) { return item.classList.contains(className); });
+      item.style.setProperty('display', keep ? (item.classList.contains('geointel-fab') ? 'grid' : 'flex') : 'none', 'important');
+      if (!keep || item.classList.contains('geointel-fab')) return;
+      if (!item.dataset.mobileFabTitle) item.dataset.mobileFabTitle = item.title || item.getAttribute('aria-label') || '';
+      item.setAttribute('aria-label', item.dataset.mobileFabTitle);
+      item.removeAttribute('title');
+      item.style.setProperty('width', '58px', 'important');
+      item.style.setProperty('height', '58px', 'important');
+      item.style.setProperty('padding', '4px 2px', 'important');
+      item.style.setProperty('flex-direction', 'column', 'important');
+      item.style.setProperty('align-items', 'center', 'important');
+      item.style.setProperty('justify-content', 'center', 'important');
+      item.style.setProperty('gap', '0', 'important');
+      var label = item.querySelector(':scope > .map-fab-label');
+      if (!label) {
+        label = document.createElement('span');
+        label.className = 'map-fab-label';
+        item.appendChild(label);
+      }
+      label.textContent = item.dataset.mobileFabTitle;
+      label.style.setProperty('display', 'block', 'important');
+      label.style.setProperty('margin-top', '7px', 'important');
+      label.style.setProperty('padding', '0', 'important');
+      label.style.setProperty('color', 'var(--text-secondary, #53616b)', 'important');
+      label.style.setProperty('font', '650 8px/1 system-ui, sans-serif', 'important');
+      label.style.setProperty('white-space', 'nowrap', 'important');
+      label.style.setProperty('background', 'transparent', 'important');
+      label.style.setProperty('border', '0', 'important');
+      label.style.setProperty('box-shadow', 'none', 'important');
+      var drawButton = item.querySelector('.draw-fab-btn');
+      if (drawButton) {
+        drawButton.style.setProperty('width', '24px', 'important');
+        drawButton.style.setProperty('height', '24px', 'important');
+        drawButton.style.setProperty('min-height', '24px', 'important');
+        drawButton.style.setProperty('margin', '0', 'important');
+      }
+    });
+  }
 
   function moveToFAB(selector, title) {
     var el = document.querySelector(selector);
@@ -1394,6 +1454,7 @@ L.control.scale({
     if (!__fabItems) __fabItems = document.querySelector('.map-fab-items');
     if (!__fabItems) return;
     var item = L.DomUtil.create('button', 'map-fab-item');
+    item.classList.add('draw-tools-fab');
     item.title = title;
     item.appendChild(el);
     __fabItems.appendChild(item);
@@ -2534,6 +2595,7 @@ L.control.scale({
     createActiveLayersFAB();
     createAttrTableFAB();
     createLegendFAB();
+    syncMobileFabItems();
 
     /* ── Zoom Control di bawah tengah ── */
     var zoomWrap = document.querySelector('.zoom-control-wrap');
