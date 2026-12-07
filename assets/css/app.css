@@ -18072,14 +18072,14 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .geointel-handle { flex: 0 0 auto; width: 38px; height: 4px; margin: 9px auto 7px; border-radius: 4px; background: #9aa9b5; cursor: grab; }
 .geointel-resize-handle { display: none; }
 .geointel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 11px; border-bottom: 1px solid var(--border-color); }
-.geointel-heading { display: grid; gap: 2px; min-width: 0; }
-.geointel-coordinate-tools { display: flex; min-width: 0; align-items: center; gap: 5px; }
+.geointel-heading { display: grid; gap: 1px; min-width: 0; }
+.geointel-coordinate-tools { display: flex; min-width: 0; align-items: center; gap: 2px; line-height: 1; }
 .geointel-heading b { font-size: 14px; cursor: pointer; }
 .geointel-kicker { color: #087e86; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
-.geointel-heading code { color: var(--text-tertiary); font-size: 10px; }
-.geointel-copy-coordinates { display: inline-flex; min-width: 23px; min-height: 23px; align-items: center; justify-content: center; gap: 4px; padding: 2px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-tertiary); cursor: pointer; }
+.geointel-heading code { color: var(--text-tertiary); font-size: 9px; line-height: 1; letter-spacing: -.02em; }
+.geointel-copy-coordinates { display: inline-flex; min-width: 20px; min-height: 20px; align-items: center; justify-content: center; gap: 3px; padding: 1px 3px; border: 0; border-radius: 6px; background: transparent; color: var(--text-tertiary); cursor: pointer; }
 .geointel-copy-coordinates:hover, .geointel-copy-coordinates.is-copied { background: rgba(19,127,137,.1); color: #137f89; }
-.geointel-copy-coordinates svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.geointel-copy-coordinates svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .geointel-copy-coordinates span { font: inherit; font-size: 9px; }
 .geointel-actions { display: flex; gap: 6px; }
 .geointel-actions button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-secondary); cursor: pointer; font-size: 18px; }
@@ -18738,4 +18738,26 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   .gf-sda-metric-value { font-size: 16px; }
   .gf-sda-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gf-sda-filters label:last-child { grid-column: 1 / -1; }
+}
+
+/* Hide the minimized GeoLocation chip whenever another sheet is expanded. */
+body.sheet-terbuka #geointel-sheet.geointel-minimized,
+body:is(
+  .catalog-popup-sheet-open:not(.catalog-popup-sheet-minimized),
+  .lg-sidebar-open:not(.lg-sidebar-minimized),
+  .hotspot-sheet-open:not(.hotspot-sheet-minimized),
+  .geopangan-sheet-open:not(.geopangan-sheet-minimized),
+  .transjakarta-sheet-open:not(.transjakarta-sheet-minimized),
+  .transjogja-sheet-open:not(.transjogja-sheet-minimized),
+  .geotools-sheet-open:not(.geotools-sheet-minimized),
+  .geodata-sheet-open:not(.geodata-sheet-minimized),
+  .attr-table-sheet-open:not(.attr-table-sheet-minimized),
+  .ai-sheet-open:not(.ai-sheet-minimized),
+  .dm-sidebar-open:not(.dm-sidebar-minimized),
+  .al-sidebar-open:not(.al-sidebar-minimized),
+  .pa-panel-open:not(.pa-panel-minimized)
+) #geointel-sheet.geointel-minimized {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }

@@ -100,6 +100,44 @@
     return source.label + ' ' + (index + 1);
   }
 
+  function bppPopup(properties, name, distance) {
+    var fields = [
+      ['Pulau', ['pulau']],
+      ['Provinsi', ['provinsi']],
+      ['Kabupaten', ['kabupaten']],
+      ['Kecamatan', ['kecamatan']],
+      ['Alamat', ['alamat']],
+      ['Pimpinan BPP', ['nama_pimpi', 'nama_pimpinan']],
+      ['Telepon', ['no_hp', 'nomor_hp']],
+      ['Kondisi bangunan', ['kondisi_ba', 'kondisi_bangunan']],
+      ['Penyuluh PNS', ['penyuluh_p']],
+      ['THL-TBPP', ['thl_tbpp']],
+      ['Penyuluh swadaya', ['penyuluh_s']],
+      ['Kelompok tani', ['poktan']],
+      ['Gapoktan', ['gapoktan']],
+      ['Kelembagaan ekonomi petani', ['kep']],
+      ['Alokasi', ['alokasi']]
+    ];
+    var rows = fields.map(function (field) {
+      var key = Object.keys(properties || {}).find(function (candidate) {
+        return field[1].indexOf(candidate.toLowerCase()) !== -1;
+      });
+      var value = key && properties[key];
+      if (value == null || String(value).trim() === '') return '';
+      return '<div class="agol-popup-field"><span class="agol-popup-field-label">'
+        + escapeHtml(field[0]) + '</span><span class="agol-popup-field-value">'
+        + escapeHtml(value) + '</span></div>';
+    }).filter(Boolean).join('');
+    rows += '<div class="agol-popup-field"><span class="agol-popup-field-label">Jarak</span>'
+      + '<span class="agol-popup-field-value">' + (distance / 1000).toFixed(2)
+      + ' km dari titik analisis</span></div>';
+    return '<div class="agol-popup"><div class="agol-popup-header agol-geo-kawasan">'
+      + '<div class="agol-popup-badge"><span class="agol-popup-badge-dot" style="background:#86efac"></span>BPP · Layanan penyuluhan</div>'
+      + '<div class="agol-popup-title">' + escapeHtml(name) + '</div></div>'
+      + '<div class="agol-popup-body"><div class="agol-popup-fields">' + rows
+      + '</div></div><div class="agol-popup-footer"><span>Sumber: Kementerian Pertanian</span></div></div>';
+  }
+
   function renderSource(source, items, failed) {
     var card = document.querySelector('[data-ga-card="' + source.id + '"]');
     if (!card) return;
@@ -195,7 +233,11 @@
       var marker = window.L.circleMarker([item.lat, item.lng], { radius: 6, color: '#fff', weight: 1.5, fillColor: source.color, fillOpacity: .95 });
       var properties = item.properties;
       var fields = Object.keys(properties).filter(function (key) { return properties[key] != null && String(properties[key]).trim() !== ''; }).slice(0, 12);
-      marker.bindPopup('<strong>' + escapeHtml(featureName(source, properties, itemIndex)) + '</strong>' + fields.map(function (key) { return '<br>' + escapeHtml(key.replace(/_/g, ' ')) + ': ' + escapeHtml(properties[key]); }).join('') + '<br><small>' + (item.distance / 1000).toFixed(1) + ' km dari titik analisis</small>');
+      var name = featureName(source, properties, itemIndex);
+      marker.bindPopup(source.id === 'bpp'
+        ? bppPopup(properties, name, item.distance)
+        : '<strong>' + escapeHtml(name) + '</strong>' + fields.map(function (key) { return '<br>' + escapeHtml(key.replace(/_/g, ' ')) + ': ' + escapeHtml(properties[key]); }).join('') + '<br><small>' + (item.distance / 1000).toFixed(1) + ' km dari titik analisis</small>',
+        { maxWidth: 320, className: 'agol-leaflet-popup' });
       group.addLayer(marker);
     });
     group.addTo(map);
