@@ -55,6 +55,7 @@
   var boundaryCache = Object.create(null), boundaryLayer = null, activeBoundaryKey = '';
   var bmkgLocationsPromise = null;
   var nearbyCctv = [], cctvMarkerLayer = null, cctvMarkersVisible = false, nearbyCctvLoading = false;
+  var cctvGeoJsonPromise = null;
   var insightState = {};
   var fieldNames = {
     NAMOBJ: 'Nama', UMUROBJ: 'Umur geologi', SIMOBJ: 'Simbol', FCODE: 'Kode',
@@ -268,21 +269,25 @@
     }
     setInsight('cctv', 'Memuat…', 'Data CCTV GeoWatch · radius 1 km');
     renderNearbyCctv(token);
-    var source = window.GeoWatchCCTV;
-    var dataPromise = source && typeof source.load === 'function' && typeof source.getData === 'function'
-      ? source.load().then(function (loaded) {
-        if (loaded === false) throw new Error('Data CCTV tidak dapat dimuat.');
-        return source.getData();
-      })
-      : fetch('assets/data/cctv_updated.geojson').then(function (response) {
-        if (!response.ok) throw new Error('Data CCTV tidak dapat dimuat.');
-        return response.json();
-      }).then(function (data) {
-        return (data.features || []).map(function (feature, index) {
-          var props = feature.properties || {}, coords = feature.geometry && feature.geometry.coordinates || [];
-          return { id: String(props.id || index), name: props.name || 'CCTV', area: props.area || 'Area tidak diketahui', lon: Number(coords[0]), lat: Number(coords[1]) };
+    if (!cctvGeoJsonPromise) {
+      cctvGeoJsonPromise = fetch(new URL('assets/data/cctv_updated.geojson', document.baseURI).href)
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        }).then(function (data) {
+          return (data.features || []).map(function (feature, index) {
+            var props = feature.properties || {}, coords = feature.geometry && feature.geometry.coordinates || [];
+            return {
+              id: String(props.id || index), name: props.name || 'CCTV', area: props.area || 'Area tidak diketahui',
+              mode: props.mode || 'embed', url: props.url || '', lon: Number(coords[0]), lat: Number(coords[1])
+            };
+          }).filter(function (item) { return item.url && Number.isFinite(item.lat) && Number.isFinite(item.lon); });
+        }).catch(function (error) {
+          cctvGeoJsonPromise = null;
+          throw error;
         });
-      });
+    }
+    var dataPromise = cctvGeoJsonPromise;
     dataPromise.then(function (items) {
       if (token !== requestId) return;
       nearbyCctvLoading = false;
@@ -324,7 +329,8 @@
         marker.bindTooltip(esc(item.name) + ' · ' + item.distance.toFixed(1) + ' km');
         marker.on('click', function () {
           var api = window.GeoWatchCCTV;
-          if (api && typeof api.open === 'function') api.open(item.id);
+          if (api && typeof api.openItem === 'function') api.openItem(item);
+          else if (api && typeof api.open === 'function') api.open(item.id);
         });
       });
       cctvMarkerLayer.addTo(activeMap);
@@ -1054,7 +1060,9 @@
       else if (cctvToggle) toggleNearbyCctvMarkers(cctvToggle);
       else if (cctvOpen) {
         var cctvApi = window.GeoWatchCCTV;
-        if (cctvApi && typeof cctvApi.open === 'function') cctvApi.open(cctvOpen.getAttribute('data-gi-cctv-open'));
+        var selectedCctv = nearbyCctv.find(function (item) { return String(item.id) === cctvOpen.getAttribute('data-gi-cctv-open'); });
+        if (cctvApi && selectedCctv && typeof cctvApi.openItem === 'function') cctvApi.openItem(selectedCctv);
+        else if (cctvApi && typeof cctvApi.open === 'function') cctvApi.open(cctvOpen.getAttribute('data-gi-cctv-open'));
       }
     });
     window.SheetDrag && window.SheetDrag.register('geointel', {

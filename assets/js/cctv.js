@@ -178,7 +178,16 @@
   window.GeoWatchCCTV = {
     load: loadCctvData,
     getData: function () { return cctvData.slice(); },
-    open: openCctvModal
+    open: openCctvModal,
+    openItem: function (item) {
+      if (!item || item.id == null) return false;
+      const id = String(item.id);
+      if (!cctvData.some(camera => camera.id === id)) {
+        cctvData.push({ ...item, id, url: item.url || '', mode: item.mode || 'embed' });
+      }
+      openCctvModal(id);
+      return true;
+    }
   };
 
   document.getElementById('cctvAreaFilter').addEventListener('change', () => {
