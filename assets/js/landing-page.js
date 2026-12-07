@@ -127,10 +127,10 @@
         var tempLabel = Number.isFinite(temp) ? Math.round(temp) + '°C' : '--°C';
         var weatherText = current.weather_desc || 'Cuaca hari ini';
         var location = result.lokasi || {};
-        var locationParts = [location.desa || adm4.desa, location.kecamatan || adm4.kecamatan, location.kabkota || adm4.kabkota].filter(Boolean);
+        var desaName = location.desa || adm4.desa || '';
         weatherValue.textContent = tempLabel;
-        weatherButton.setAttribute('aria-label', weatherText + ', ' + tempLabel + (locationParts.length ? ', ' + locationParts.join(', ') : ''));
-        weatherStatus.textContent = [weatherText, locationParts.join(', ')].filter(Boolean).join(' · ');
+        weatherButton.setAttribute('aria-label', weatherText + ', ' + tempLabel + (desaName ? ', ' + desaName : ''));
+        weatherStatus.textContent = [weatherText, desaName].filter(Boolean).join(' · ');
         weatherStatus.hidden = false;
         weatherLoaded = true;
       }).catch(function (error) {
