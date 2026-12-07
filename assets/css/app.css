@@ -6768,6 +6768,7 @@
     .agol-geo-kttht    { background: linear-gradient(135deg, #1e3a5f, #0369a1); }
     .agol-geo-satupeta { background: linear-gradient(135deg, #14532d, #22c55e); }
     .agol-geo-persil   { background: linear-gradient(135deg, #92400e, #d97706); }
+    .agol-geo-pasar    { background: linear-gradient(135deg, #9a3412, #ea580c); }
     .bhumi-persil-list { display: grid; gap: 8px; padding: 8px; background: #eceef1; max-height: 55vh; overflow-y: auto; overflow-x: hidden; min-width: 0; width: 320px; max-width: 100%; }
     /* Daftar harus berukuran template 320px; tanpa width eksplisit, lebar
        popup dihitung dari teks natural kartu (bisa < 200px). Kartu mengisi
@@ -6906,6 +6907,10 @@
     .bhumi-persil-sheet-content .agol-geo-persil .agol-popup-badge { margin-bottom: 9px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; font-size: 9px; letter-spacing: .06em; }
     .bhumi-persil-sheet-content .agol-geo-persil .agol-popup-title { font-size: 15px; line-height: 1.35; text-shadow: none; }
     .bhumi-persil-sheet-content .agol-geo-persil .agol-popup-subtitle { margin-top: 4px; color: rgba(255,255,255,.82); font-size: 11px; line-height: 1.4; opacity: 1; }
+    .bhumi-persil-sheet-content .agol-popup-header.agol-geo-pasar { padding: 14px 15px 13px; background: linear-gradient(135deg, #9a3412, #ea580c); }
+    .bhumi-persil-sheet-content .agol-geo-pasar .agol-popup-badge { margin-bottom: 9px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; font-size: 9px; letter-spacing: .06em; }
+    .bhumi-persil-sheet-content .agol-geo-pasar .agol-popup-title { font-size: 15px; line-height: 1.35; text-shadow: none; }
+    .bhumi-persil-sheet-content .agol-geo-pasar .agol-popup-subtitle { margin-top: 4px; color: rgba(255,255,255,.86); font-size: 11px; line-height: 1.4; opacity: 1; }
     .bhumi-persil-sheet-content .agol-popup-footer { padding: 8px 12px; }
     .bhumi-persil-coordinates { display: grid; gap: 11px; margin: 12px; padding: 13px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); }
     .bhumi-persil-coord-value { display: grid; gap: 4px; }
@@ -18113,9 +18118,9 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .geointel-metadata-grid dt { color: var(--text-tertiary); font-size: 9px; }
 .geointel-metadata-grid dd { margin: 3px 0 0; color: var(--text-primary); font-size: 10px; overflow-wrap: anywhere; }
 .geointel-note { margin: 8px 0 2px; }
-.gi-food-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 12px 0 4px; }
+.gi-food-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(130px, .7fr) auto; align-items: center; gap: 8px; margin: 18px 0 4px; }
 .gi-food-toolbar label, .gi-food-search label { color: var(--text-secondary); font-size: 10px; font-weight: 700; }
-.gi-food-toolbar select, .gi-food-search input { min-width: 0; min-height: 36px; padding: 0 9px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
+.gi-food-toolbar select, .gi-food-toolbar input, .gi-food-search input { min-width: 0; min-height: 36px; padding: 0 9px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
 .gi-food-toolbar button { min-height: 36px; padding: 0 11px; border: 0; border-radius: 8px; background: #137f89; color: #fff; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .gi-food-toolbar button:disabled { opacity: .6; cursor: wait; }
 .gi-food-status { margin: 5px 2px 11px; color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
@@ -18133,6 +18138,62 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-food-table td small { display: block; margin-top: 2px; color: var(--text-tertiary); font-size: 9px; }
 .gi-food-table tbody tr:last-child td { border-bottom: 0; }
 .gi-food-table tbody tr:hover td { background: var(--bg-tertiary); }
+.gi-food-market-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gi-food-market-head h3 { margin: 0 0 4px; }
+.gi-food-market-head .gi-food-meta { margin-bottom: 0; }
+.gi-food-market-head button { flex: 0 0 auto; min-height: 34px; padding: 0 11px; border: 1px solid #137f89; border-radius: 8px; background: #137f89; color: white; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.gi-food-market-head button[aria-pressed="true"] { background: transparent; color: #137f89; }
+.gi-food-market-head button:disabled { opacity: .6; cursor: wait; }
+.gi-food-market-count { margin: 10px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.gi-food-market-list { max-height: 160px; overflow: auto; color: var(--text-secondary); font-size: 10px; }
+.gi-food-market-list ul { margin: 8px 0 0; padding-left: 18px; }
+.gi-food-market-list li { padding: 3px 0; }
+.gi-nearby-card, .gi-fsva-card { margin-top: 10px; }
+.gi-fsva-card { margin-bottom: 18px; }
+.gi-fsva-region { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary, var(--bg-primary)); }
+.gi-fsva-place { display: grid; gap: 4px; min-width: 0; }
+.gi-fsva-place > strong { color: var(--text-primary); font-size: 13px; }
+.gi-fsva-region span, .gi-fsva-source { color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
+.gi-fsva-rank { display: grid; flex: 0 0 auto; justify-items: center; gap: 2px; min-width: 78px; padding: 8px 10px; border: 1px solid rgba(13, 148, 136, .24); border-radius: 10px; background: rgba(13, 148, 136, .09); text-align: center; }
+.gi-fsva-rank > strong { color: #087f75; font-size: 21px; line-height: 1; }
+.gi-fsva-rank > span { color: #34756f; font-size: 8px; }
+.gi-fsva-source { margin: 9px 0 0; }
+@media (max-width: 380px) {
+  .gi-fsva-region { align-items: flex-start; gap: 8px; padding: 10px; }
+  .gi-fsva-rank { min-width: 68px; padding: 7px; }
+  .gi-fsva-rank > strong { font-size: 18px; }
+}
+.gi-fsva-indicators { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.gi-fsva-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; min-width: 0; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); }
+.gi-fsva-row > span { color: var(--text-secondary); font-size: 9px; line-height: 1.35; }
+.gi-fsva-row > strong { flex: 0 0 auto; color: var(--text-primary); font-size: 10px; text-align: right; }
+.gi-fsva-row small { display: block; margin-top: 3px; color: var(--text-tertiary); font-size: 8px; font-weight: 600; }
+.gi-agri-card { margin: 10px 0; }
+.gi-agri-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gi-agri-card-head h3 { margin: 0; }
+.gi-agri-card-head > div { min-width: 0; }
+.gi-agri-card-head button { flex: 0 0 auto; min-height: 32px; padding: 0 10px; border: 1px solid #167d71; border-radius: 8px; background: #167d71; color: #fff; font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
+.gi-agri-card-head button[aria-pressed="true"] { background: transparent; color: #167d71; }
+.gi-agri-card-head button:disabled { opacity: .55; cursor: wait; }
+.gi-agri-section-title { margin: 20px 2px 4px; color: var(--text-primary); font-size: 13px; }
+.gi-agri-intro { margin: 0 2px 9px; }
+.gi-agri-list { max-height: 220px; overflow: auto; color: var(--text-secondary); font-size: 10px; }
+.gi-agri-list ol { margin: 6px 0 0; padding-left: 20px; }
+.gi-agri-list li { padding: 3px 0; }
+.gi-agri-list details { padding: 5px 3px; border-bottom: 1px solid var(--border-color); }
+.gi-agri-list summary { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; }
+.gi-agri-list summary span { min-width: 0; font-weight: 650; }
+.gi-agri-list summary small { flex: 0 0 auto; color: var(--text-tertiary); }
+.gi-agri-fields { display: grid; gap: 4px; margin: 8px 0 3px; }
+.gi-agri-fields div { display: grid; grid-template-columns: minmax(70px, .7fr) minmax(0, 1.3fr); gap: 8px; }
+.gi-agri-fields span { color: var(--text-tertiary); }
+.gi-agri-fields b { overflow-wrap: anywhere; color: var(--text-primary); font-weight: 600; }
+@media (max-width: 560px) {
+  .gi-food-toolbar { grid-template-columns: auto minmax(0, 1fr); }
+  .gi-food-toolbar button { grid-column: 1 / -1; }
+  .gi-food-market-head { align-items: flex-start; flex-direction: column; }
+  .gi-agri-card-head { align-items: flex-start; }
+}
 .gi-summary-card { margin-top: 12px; padding: 17px; border: 1px solid rgba(255,255,255,.84); border-radius: 24px; background: linear-gradient(155deg, rgba(255,255,255,.98), rgba(246,249,251,.94)); box-shadow: 0 12px 30px rgba(29,51,68,.09), inset 0 1px 0 #fff; }
 .gi-summary-place { display: flex; align-items: flex-start; gap: 10px; }
 .gi-summary-place-copy { min-width: 0; flex: 1; }
@@ -18175,6 +18236,10 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-summary-risk { margin-top: 14px; }
 .gi-summary-risk h3 { margin: 0 0 3px; color: #52636e; font-size: 10px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 .gi-summary-risk .gi-summary-row { min-height: 43px; }
+.gi-summary-food-security { margin-top: 14px; }
+.gi-summary-food-security h3 { margin: 0 0 3px; color: #52636e; font-size: 10px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.gi-summary-food-security .gi-summary-row { min-height: 43px; }
+.gi-summary-food-link { margin-top: 5px; }
 .gi-summary-population { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; margin: 13px 0; padding: 11px 12px; border: 1px solid #edf0f2; border-radius: 13px; background: #f8fafb; }
 .gi-summary-population span { color: #71808a; font-size: 10px; font-weight: 650; }
 .gi-summary-population strong { color: #253b49; font-size: 13px; font-weight: 750; text-align: right; }
@@ -18193,7 +18258,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 [data-theme="dark"] .gi-summary-weather .gi-weather-temperature { color: #efb079; }
 [data-theme="dark"] .gi-summary-weather .gi-weather-humidity { color: #78c6e8; }
 [data-theme="dark"] .gi-summary-weather .gi-weather-wind { color: #75d3be; }
-[data-theme="dark"] .gi-summary-risk h3 { color: #b3c0c8; }
+[data-theme="dark"] .gi-summary-risk h3, [data-theme="dark"] .gi-summary-food-security h3 { color: #b3c0c8; }
 [data-theme="dark"] .gi-tone-red { background: rgba(200,79,71,.16); color: #ff928b; }
 [data-theme="dark"] .gi-tone-purple { background: rgba(121,84,184,.2); color: #c2a4f2; }
 [data-theme="dark"] .gi-insight-footnote { color: #8897a1; }
@@ -18423,4 +18488,123 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     height: 26px !important;
     min-height: 26px !important;
   }
+}
+
+@media (max-width: 768px) {
+  #geointel-sheet.geointel-minimized {
+    box-sizing: border-box !important;
+    width: min(220px, calc(100vw - 24px)) !important;
+    min-width: min(220px, calc(100vw - 24px)) !important;
+    max-width: min(220px, calc(100vw - 24px)) !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 18px !important;
+  }
+  #geointel-sheet.geointel-minimized .geointel-head {
+    box-sizing: border-box !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+    border: 0 !important;
+  }
+  #geointel-sheet.geointel-minimized .geointel-coordinate-tools,
+  #geointel-sheet.geointel-minimized .geointel-category-select,
+  #geointel-sheet.geointel-minimized .geointel-kicker,
+  #geointel-sheet.geointel-minimized #gi-coordinates { display: none !important; }
+  #geointel-sheet.geointel-minimized .geointel-heading { flex: 1 1 auto; min-width: 0; }
+  #geointel-sheet.geointel-minimized .geointel-heading b { font-size: 11px !important; }
+  #geointel-sheet.geointel-minimized .geointel-actions { flex: 0 0 auto; gap: 6px !important; }
+  #geointel-sheet.geointel-minimized .geointel-actions button {
+    box-sizing: border-box !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+  }
+}
+
+/* SIHKA water resources dashboard in GeoFarm. */
+.gf-sda-body { display: grid; gap: 10px; }
+.gf-sda-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gf-sda-source { display: inline-flex; align-items: center; gap: 7px; color: var(--text-tertiary); font-size: 10px; }
+.gf-sda-live-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #94a3b8; }
+.gf-sda-live-dot.is-live { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
+.gf-sda-status.is-ok + .gf-sda-metrics ~ .gf-sda-tabs ~ .gf-sda-view .gf-sda-live-dot { background: #16a34a; }
+.gf-sda-refresh { min-height: 34px; padding: 0 12px; border: 1px solid #137f89; border-radius: 8px; background: #137f89; color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.gf-sda-refresh:disabled { opacity: .6; cursor: wait; }
+.gf-sda-status { padding: 9px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary, var(--bg-primary)); color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
+.gf-sda-status.is-ok { border-color: rgba(22,163,74,.25); color: #15803d; }
+.gf-sda-status.is-warn { border-color: rgba(217,119,6,.28); color: #a16207; }
+.gf-sda-status.is-busy { color: var(--text-tertiary); }
+.gf-sda-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 7px; }
+.gf-sda-metric { min-width: 0; display: grid; gap: 3px; padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary, var(--bg-primary)); }
+.gf-sda-metric-label, .gf-sda-metric-unit { color: var(--text-tertiary); font-size: 9px; }
+.gf-sda-metric-value { color: var(--text-primary); font-size: 18px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.gf-sda-tabs { display: flex; gap: 5px; overflow-x: auto; padding: 3px 0; border-bottom: 1px solid var(--border-color); scrollbar-width: none; }
+.gf-sda-tabs::-webkit-scrollbar { display: none; }
+.gf-sda-tabs button { flex: 0 0 auto; min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px 7px 0 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
+.gf-sda-tabs button.is-active { background: rgba(19,127,137,.1); color: #087e86; box-shadow: inset 0 -2px #137f89; }
+.gf-sda-view { display: none; min-width: 0; }
+.gf-sda-view.is-active:not([hidden]) { display: block; }
+.gf-sda-observation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gf-sda-observation { min-width: 0; display: grid; align-content: start; gap: 5px; padding: 11px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary, var(--bg-primary)); }
+.gf-sda-observation-label { color: var(--text-tertiary); font-size: 10px; }
+.gf-sda-observation-value { color: var(--text-primary); font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.gf-sda-observation-meta { color: var(--text-tertiary); font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+.gf-sda-footnote, .gf-sda-attribution { margin: 0; color: var(--text-tertiary); font-size: 9px; line-height: 1.5; }
+.gf-sda-attribution a, .gf-sda-more { color: #087e86; }
+.gf-sda-group-title { margin: 12px 0 7px; color: var(--text-secondary); font-size: 11px; }
+.gf-sda-observation-row { margin: 6px 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.gf-sda-observation-row .gf-sda-observation-meta { grid-column: 1 / -1; }
+.gf-sda-search-label { display: block; margin: 4px 0 5px; color: var(--text-secondary); font-size: 10px; font-weight: 650; }
+.gf-sda-search { box-sizing: border-box; width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
+.gf-sda-search:focus-visible { outline: 2px solid #137f89; outline-offset: 1px; }
+.gf-sda-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+.gf-sda-filters label { display: grid; min-width: 0; gap: 4px; }
+.gf-sda-filters label span { color: var(--text-tertiary); font-size: 9px; }
+.gf-sda-filters select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 34px; padding: 0 7px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 9px; }
+.gf-sda-filters select:focus-visible { outline: 2px solid #137f89; outline-offset: 1px; }
+.gf-sda-list-status { margin: 7px 0; color: var(--text-tertiary); font-size: 9px; }
+.gf-sda-station-list { max-height: 380px; overflow: auto; border: 1px solid var(--border-color); border-radius: 9px; }
+.gf-sda-station { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px; }
+.gf-sda-station + .gf-sda-station { border-top: 1px solid var(--border-color); }
+.gf-sda-station.is-mappable { cursor: pointer; transition: background-color .15s ease; }
+.gf-sda-station.is-mappable:hover { background: var(--bg-secondary, rgba(19,127,137,.06)); }
+.gf-sda-station.is-mappable:focus-visible { position: relative; z-index: 1; outline: 2px solid #137f89; outline-offset: -2px; }
+.gf-sda-pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+.gf-sda-pagination[hidden] { display: none; }
+.gf-sda-pagination span { color: var(--text-tertiary); font-size: 9px; text-align: center; }
+.gf-sda-pagination button { min-height: 32px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 9px; font-weight: 650; cursor: pointer; }
+.gf-sda-pagination button:disabled { opacity: .45; cursor: default; }
+.gf-sda-station-copy { display: grid; min-width: 0; gap: 3px; }
+.gf-sda-station-name { color: var(--text-primary); font-size: 10px; overflow-wrap: anywhere; }
+.gf-sda-station-meta { color: var(--text-tertiary); font-size: 9px; line-height: 1.35; }
+.gf-sda-empty { margin: 8px 0; padding: 12px; border-radius: 8px; background: var(--bg-secondary, var(--bg-primary)); color: var(--text-tertiary); font-size: 10px; line-height: 1.5; }
+.gf-sda-more { display: inline-block; margin-top: 9px; font-size: 10px; font-weight: 650; text-decoration: none; }
+.gf-sda-more:hover { text-decoration: underline; }
+.gf-sda-popup { display: grid; gap: 3px; font-size: 11px; }
+.gf-sda-popup small { color: #64748b; font-size: 9px; }
+.gf-sda-detail { width: 100%; overflow: hidden; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); box-shadow: var(--shadow-card, 0 8px 22px rgba(15,23,42,.08)); }
+.gf-sda-detail-head { display: grid; gap: 5px; padding: 14px 15px; background: linear-gradient(135deg, #075985, #0f9c9a); color: #fff; }
+.gf-sda-detail-kicker { font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; opacity: .86; }
+.gf-sda-detail-title { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.gf-sda-detail-list { display: grid; grid-template-columns: minmax(92px, .65fr) minmax(0, 1.35fr); margin: 0; padding: 4px 13px; }
+.gf-sda-detail-list dt, .gf-sda-detail-list dd { min-width: 0; margin: 0; padding: 9px 2px; border-bottom: 1px solid var(--border-color); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.gf-sda-detail-list dt { color: var(--text-tertiary); }
+.gf-sda-detail-list dd { color: var(--text-primary); font-weight: 650; font-variant-numeric: tabular-nums; }
+.gf-sda-detail-list dt:last-of-type, .gf-sda-detail-list dd:last-of-type { border-bottom: 0; }
+.gf-sda-map-marker { filter: drop-shadow(0 2px 4px rgba(7,89,133,.45)); }
+[data-theme="dark"] .gf-sda-status.is-ok { color: #86efac; }
+[data-theme="dark"] .gf-sda-status.is-warn { color: #fcd34d; }
+[data-theme="dark"] .gf-sda-tabs button.is-active { color: #a6e0d9; }
+[data-theme="dark"] .gf-sda-detail { background: #17212c; }
+@media (max-width: 480px) {
+  .gf-sda-observation-grid { grid-template-columns: 1fr; }
+  .gf-sda-metric { padding: 8px; }
+  .gf-sda-metric-value { font-size: 16px; }
+  .gf-sda-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gf-sda-filters label:last-child { grid-column: 1 / -1; }
 }

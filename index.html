@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261205-draw-edit-delete-controls">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261207-agriculture-tab">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -867,7 +867,8 @@
         <option value="penduduk">Penduduk</option>
         <option value="iklim">Iklim</option>
         <option value="bencana">Bencana</option>
-        <option value="pertanian">Pertanian</option>
+        <option value="pertanian">Ekonomi</option>
+        <option value="agri">Pertanian</option>
         <option value="geologi">Geologi</option>
         <option value="lingkungan">Lingkungan</option>
         <option value="kehutanan">Kehutanan</option>
@@ -884,13 +885,30 @@
       <section data-gi-panel="iklim" id="gi-panel-iklim" role="tabpanel" hidden></section>
       <section data-gi-panel="bencana" id="gi-panel-bencana" role="tabpanel" hidden></section>
       <section data-gi-panel="pertanian" id="gi-panel-pertanian" role="tabpanel" hidden>
+        <article class="gi-result gi-food-market-card">
+          <div class="gi-food-market-head"><div><h3>Pasar sekitar</h3><p class="gi-food-meta">Sebaran Pasar Kemendag dalam radius 5 km dari titik analisis.</p></div><button type="button" data-gi-markets-toggle aria-pressed="false">Tampilkan</button></div>
+          <p class="gi-food-market-count" data-gi-markets-count>Aktifkan untuk mencari pasar terdekat.</p>
+          <div class="gi-food-market-list" data-gi-markets-list></div>
+        </article>
+        <article class="gi-result gi-nearby-card">
+          <div class="gi-food-market-head"><div><h3>SPPG terdekat</h3><p class="gi-food-meta">Titik SPPG dalam radius 5 km dari lokasi analisis.</p></div><button type="button" data-gi-sppg-toggle aria-pressed="false">Tampilkan</button></div>
+          <p class="gi-food-market-count" data-gi-sppg-count>Memuat data titik SPPG…</p>
+          <div class="gi-food-market-list" data-gi-sppg-list></div>
+        </article>
+        <article class="gi-result gi-fsva-card">
+          <div class="gi-food-market-head"><div><h3>Ketahanan pangan wilayah</h3><p class="gi-food-meta">FSVA 2025 · Badan Pangan Nasional</p></div></div>
+          <div data-gi-fsva-content><p class="gi-muted">Mengambil data wilayah…</p></div>
+        </article>
         <div class="gi-food-toolbar">
           <label for="gi-food-province">Provinsi</label>
           <select id="gi-food-province" data-gi-food-province aria-label="Pilih provinsi untuk harga pangan"></select>
+          <label for="gi-food-date">Tanggal</label>
+          <input id="gi-food-date" data-gi-food-date type="date" aria-label="Pilih tanggal data harga pangan">
           <button type="button" data-gi-food-reload>Muat harga</button>
         </div>
         <p class="gi-food-status" data-gi-food-status aria-live="polite">Pilih provinsi untuk melihat data harga pangan.</p>
         <div class="gi-food-search"><label for="gi-food-search">Cari komoditas</label><input id="gi-food-search" data-gi-food-search type="search" placeholder="Contoh: beras, cabai" autocomplete="off"></div>
+
         <article class="gi-result gi-food-source-card">
           <h3><a href="https://www.bi.go.id/Hargapangan/Website" target="_blank" rel="noopener noreferrer">Bank Indonesia · PIHPS</a></h3>
           <p class="gi-food-meta" data-gi-food-bi-meta>Harga pangan konsumen menurut provinsi.</p>
@@ -901,6 +919,22 @@
           <p class="gi-food-meta" data-gi-food-kemendag-meta>Harga pangan pasar menurut provinsi.</p>
           <div class="gi-food-table-wrap" data-gi-food-kemendag-table><p class="gi-muted">Data belum dimuat.</p></div>
         </article>
+      </section>
+      <section data-gi-panel="agri" id="gi-panel-agri" role="tabpanel" hidden>
+        <article class="gi-result gi-agri-card" data-ga-card="bpp">
+          <div class="gi-agri-card-head"><div><h3>Layanan penyuluhan</h3><p class="gi-food-meta">Balai Penyuluhan Pertanian (BPP) Kementerian Pertanian dalam radius 5 km.</p></div><button type="button" data-ga-toggle="bpp" aria-pressed="false" disabled>Memuat...</button></div>
+          <p class="gi-food-market-count" data-ga-count>Memuat data radius 5 km...</p>
+          <div class="gi-agri-list" data-ga-list></div>
+        </article>
+        <h3 class="gi-agri-section-title">Sumber air (Kementerian PU)</h3>
+        <p class="gi-food-meta gi-agri-intro">Seluruh kategori sumber air yang tersedia, dihitung dari jarak titik analisis.</p>
+        <article class="gi-result gi-agri-card" data-ga-card="bendung"><div class="gi-agri-card-head"><h3>Bendung</h3><button type="button" data-ga-toggle="bendung" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+        <article class="gi-result gi-agri-card" data-ga-card="bendungan"><div class="gi-agri-card-head"><h3>Bendungan operasional</h3><button type="button" data-ga-toggle="bendungan" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+        <article class="gi-result gi-agri-card" data-ga-card="danau"><div class="gi-agri-card-head"><h3>Danau</h3><button type="button" data-ga-toggle="danau" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+        <article class="gi-result gi-agri-card" data-ga-card="embung"><div class="gi-agri-card-head"><h3>Embung</h3><button type="button" data-ga-toggle="embung" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+        <article class="gi-result gi-agri-card" data-ga-card="mata-air"><div class="gi-agri-card-head"><h3>Mata air</h3><button type="button" data-ga-toggle="mata-air" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+        <article class="gi-result gi-agri-card" data-ga-card="situ"><div class="gi-agri-card-head"><h3>Situ</h3><button type="button" data-ga-toggle="situ" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
+        <article class="gi-result gi-agri-card" data-ga-card="sumur"><div class="gi-agri-card-head"><h3>Sumur</h3><button type="button" data-ga-toggle="sumur" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
       </section>
       <section data-gi-panel="geologi" id="gi-panel-geologi" role="tabpanel" hidden></section>
       <section data-gi-panel="lingkungan" id="gi-panel-lingkungan" role="tabpanel" hidden></section>
@@ -3233,6 +3267,39 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
 
             
 
+            <details class="geotani-lbslsd gf-sda-card" id="geofarm-sda-card" aria-labelledby="geofarm-sda-title">
+              <summary class="gt-card-head">
+                <span class="gt-card-icon" aria-hidden="true">&#128167;</span>
+                <span><b id="geofarm-sda-title">Sumber Daya Air</b><small>Pos, telemetri, tinggi muka air, curah hujan, dan kualitas air &mdash; SIHKA</small></span>
+              </summary>
+              <div class="geotani-lbslsd-body gf-sda-body">
+                <p class="geotani-sls-desc">Pantau ringkasan data hidrologi dan jelajahi pos serta perangkat telemetri. Pilih lokasi untuk melihat titiknya di peta. Data mengikuti pembaruan SIHKA.</p>
+                <div class="gf-sda-toolbar"><div class="gf-sda-source"><span class="gf-sda-live-dot" aria-hidden="true"></span><span id="geofarm-sda-updated">Belum diperbarui</span></div><button type="button" class="gf-sda-refresh" id="geofarm-sda-refresh">Muat data</button></div>
+                <div class="gf-sda-status" id="geofarm-sda-status" role="status" aria-live="polite">Buka modul untuk mengambil data SIHKA.</div>
+                <div class="gf-sda-metrics" id="geofarm-sda-metrics" aria-live="polite"></div>
+                <div class="gf-sda-tabs" role="tablist" aria-label="Data sumber daya air"><button type="button" class="is-active" role="tab" aria-selected="true" data-sda-view="summary">Ringkasan</button><button type="button" role="tab" aria-selected="false" data-sda-view="stations">Pos &amp; telemetri</button><button type="button" role="tab" aria-selected="false" data-sda-view="observations">Pengukuran</button></div>
+                <section class="gf-sda-view is-active" data-sda-panel="summary" role="tabpanel"><div class="gf-sda-observation-grid" id="geofarm-sda-observations"></div><p class="gf-sda-footnote">Nilai ditampilkan sesuai satuan dan waktu yang dikirim oleh SIHKA. Periksa waktu pembaruan sebelum memakai data untuk keputusan operasional.</p></section>
+                <section class="gf-sda-view" data-sda-panel="stations" role="tabpanel" hidden>
+                  <label class="gf-sda-search-label" for="geofarm-sda-search">Cari pos, sungai, atau wilayah</label>
+                  <input class="gf-sda-search" id="geofarm-sda-search" type="search" placeholder="Ketik nama pos atau wilayah..." autocomplete="off">
+                  <div class="gf-sda-filters">
+                    <label><span>Sumber</span><select id="geofarm-sda-filter-source" aria-label="Filter sumber data"><option value="">Semua sumber</option><option value="Pos hidrologi">Pos hidrologi</option><option value="Telemetri">Telemetri</option></select></label>
+                    <label><span>Jenis pos</span><select id="geofarm-sda-filter-type" aria-label="Filter jenis pos"><option value="">Semua jenis</option></select></label>
+                    <label><span>Wilayah</span><select id="geofarm-sda-filter-area" aria-label="Filter wilayah"><option value="">Semua wilayah</option></select></label>
+                  </div>
+                  <div class="gf-sda-list-status" id="geofarm-sda-list-status"></div>
+                  <div class="gf-sda-station-list" id="geofarm-sda-stations"></div>
+                  <nav class="gf-sda-pagination" id="geofarm-sda-pagination" aria-label="Halaman daftar pos" hidden>
+                    <button type="button" id="geofarm-sda-page-prev" aria-label="Halaman sebelumnya">Sebelumnya</button>
+                    <span id="geofarm-sda-page-label"></span>
+                    <button type="button" id="geofarm-sda-page-next" aria-label="Halaman berikutnya">Berikutnya</button>
+                  </nav>
+                  <a class="gf-sda-more" href="https://sihka.sda.pu.go.id/" target="_blank" rel="noopener noreferrer">Buka SIHKA Kementerian PU <span aria-hidden="true">&#8599;</span></a>
+                </section>
+                <section class="gf-sda-view" data-sda-panel="observations" role="tabpanel"><div class="gf-sda-observation-grid" id="geofarm-sda-observation-list"></div></section>
+                <p class="gf-sda-attribution">Sumber: <a href="https://sihka.sda.pu.go.id/" target="_blank" rel="noopener noreferrer">SIHKA Kementerian Pekerjaan Umum</a>.</p>
+              </div>
+            </details>
             <details class="geotani-lbslsd" id="geotani-tutupan-card" aria-labelledby="geotani-tutupan-title">
               <summary class="gt-card-head">
                 <span class="gt-card-icon" aria-hidden="true">&#127748;</span>
@@ -4384,8 +4451,9 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261204-close-clears-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261205-sipongi-insight-disaster"></script>
-  <script src="assets/js/geolocation-food-prices.js?v=20261205-food-tab"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261207-agriculture-tab"></script>
+  <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
+  <script src="assets/js/geolocation-agriculture.js?v=20261207-agriculture-water-cors"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
 <script src="assets/js/geofarm-draw.js?v=20261119-keep-edit-toolbar"></script>
 <script src="assets/js/geofarm-upload.js?v=20261009-geofarm-analysis-entrypoint"></script>
@@ -4459,6 +4527,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <!-- Land System BIG: kueri spasial per batas desa ke BIG SatuPeta. -->
   <script src="assets/js/geofarm-land-system.js?v=20261103-direct-spatial-query"></script>
   <script src="assets/js/geofarm-wosis.js?v=20261007-hwsd-district"></script>
+  <script src="assets/js/geofarm-sda.js?v=20261207-sihka-clean-list"></script>
   <!-- LSD 12 Provinsi (ATR/BPN GISTARU). WAJIB setelah geotani-lbs-lsd.js:
        modul ini memakai villageMeta, clipKeDesa, dan bboxDariRings dari
        window.GeoTaniLbsLsd supaya batas desa dan hitung luasnya cuma ada

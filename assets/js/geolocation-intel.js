@@ -35,7 +35,8 @@
       { label: 'Hotspot MODIS · 48 jam', distance: 10000, url: 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/MODIS_Thermal_v1/FeatureServer/0/query', where: 'HOURS_OLD <= 48' },
       { label: 'Hotspot MODIS · 7 hari', distance: 10000, url: 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/MODIS_Thermal_v1/FeatureServer/1/query', where: 'DAY_OF_ACQ <= 7' }
     ] },
-    { id: 'pertanian', label: 'Pertanian', sources: [] },
+    { id: 'pertanian', label: 'Ekonomi', sources: [] },
+    { id: 'agri', label: 'Pertanian', sources: [] },
     { id: 'geologi', label: 'Geologi', sources: [
       { label: 'Peta Geologi - BNPB', url: 'https://gis.bnpb.go.id/server/rest/services/thematic/PETA_GEOLOGI/MapServer/1/query' },
       { label: 'Kerentanan Likuifaksi - BIG', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/43/query' }
@@ -102,8 +103,13 @@
         row('⌁', 'Gempa bumi', insightState.gempa && insightState.gempa.value || 'Memuat…', insightState.gempa && insightState.gempa.detail || 'Katalog gempa dirasakan BMKG · radius 200 km', 'orange') +
         row('⌂', 'Banjir', insightState.banjir && insightState.banjir.value || 'Memuat…', insightState.banjir && insightState.banjir.detail || 'Indeks bahaya BNPB', 'blue') +
       '</div>' +
-      '<button type="button" class="gi-summary-cta" data-gi-open="iklim">Lihat analisis lengkap <span aria-hidden="true">↗</span></button>' +
-      '<button type="button" class="gi-summary-all" data-gi-scroll-tabs>Lihat semua insight <span aria-hidden="true">→</span></button>' +
+      '<div class="gi-summary-food-security"><h3>Ketahanan pangan</h3>' +
+        row('&#127978;', 'Pasar sekitar', insightState.pasar && insightState.pasar.value || 'Memuat…', insightState.pasar && insightState.pasar.detail || 'Sebaran Pasar Kemendag · radius 5 km', 'gold') +
+        row('&#127968;', 'SPPG sekitar', insightState.sppg && insightState.sppg.value || 'Memuat…', insightState.sppg && insightState.sppg.detail || 'Dataset Sebaran SPPG · radius 5 km', 'purple') +
+        row('&#127807;', 'FSVA wilayah', insightState.fsva && insightState.fsva.value || 'Memuat…', insightState.fsva && insightState.fsva.detail || 'FSVA 2025 · Badan Pangan Nasional', 'green') +
+        row('&#127793;', 'Layanan penyuluhan', insightState.bpp && insightState.bpp.value || 'Memuat…', insightState.bpp && insightState.bpp.detail || 'BPP Kementerian Pertanian · radius 5 km', 'green') +
+        row('&#128167;', 'Sumber air PU', insightState.sumberair && insightState.sumberair.value || 'Memuat…', insightState.sumberair && insightState.sumberair.detail || '7 jenis data Kementerian PU · radius 5 km', 'blue') +
+      '</div>' +
       '<p class="gi-insight-footnote">Cuaca dan kualitas udara merupakan estimasi model. Risiko mengikuti cakupan peta sumber.</p>' +
     '</div>';
   }
@@ -839,6 +845,7 @@
         if (token === requestId) window.GeoIntelFoodPrices.load(address || {}, token);
       });
     }
+    if (id === 'agri' && current && window.GeoIntelAgriculture) window.GeoIntelAgriculture.load(current, requestId);
   }
 
   function open(lat, lng) {
@@ -878,19 +885,25 @@
     addressRequest = loadRegion(current, token);
     categories.forEach(function (category) {
       var panel = document.getElementById('gi-panel-' + category.id);
-      if (panel && category.id !== 'pertanian') panel.innerHTML = category.id === 'wilayah' || category.id === 'iklim' || category.id === 'penduduk'
+      if (panel && category.id !== 'pertanian' && category.id !== 'agri') panel.innerHTML = category.id === 'wilayah' || category.id === 'iklim' || category.id === 'penduduk'
         ? '<p class="gi-loading">Memuat data…</p>'
         : category.sources.map(function (source) { return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-loading">Memuat data…</p></article>'; }).join('');
       if (category.id === 'wilayah') return;
       else if (category.id === 'penduduk') addressRequest.then(function (address) { if (token === requestId) loadPopulation(address || {}, token); });
       else if (category.id === 'iklim') loadClimate(current, token, addressRequest);
-      else if (category.id === 'bencana' || category.id === 'pertanian') return;
+      else if (category.id === 'bencana' || category.id === 'pertanian' || category.id === 'agri') return;
       else loadArcGisCategory(category, current, token);
     });
     loadPointAirQuality(point, token);
     loadPointElevation(point, token);
     loadPointLandcover(point, token);
     loadPointHazards(point, token);
+    if (window.GeoIntelFoodPrices && typeof window.GeoIntelFoodPrices.loadFoodSecurity === 'function') {
+      window.GeoIntelFoodPrices.loadFoodSecurity(point, token);
+    }
+    if (window.GeoIntelAgriculture && typeof window.GeoIntelAgriculture.load === 'function') {
+      window.GeoIntelAgriculture.load(point, token);
+    }
     selectCategory('insight');
   }
 
@@ -991,7 +1004,7 @@
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
-  window.GeoIntel = { open: open, getRequestId: function () { return requestId; } };
+  window.GeoIntel = { open: open, getRequestId: function () { return requestId; }, getLocation: function () { return current ? { lat: current.lat, lng: current.lng } : null; }, setInsight: setInsight };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
