@@ -7735,6 +7735,7 @@ function syncLayerCatalogState() {
         '<a href="https://saweria.co/maspannn" target="_blank" rel="noopener noreferrer" class="lc-donation-btn lc-donation-saweria">Donasi</a>' +
         '<a href="https://www.paypal.com/paypalme/panjidanutirto" target="_blank" rel="noopener noreferrer" class="lc-donation-btn lc-donation-paypal" aria-label="Donasi melalui PayPal">PayPal</a>' +
       '</div>' +
+      '<button type="button" class="lc-donation-close" aria-label="Tutup banner donasi">&times;</button>' +
     '</div>';
     /* Kotak cari tepat di bawah banner donasi, sebelum grup Layer Dipin.
        Sebelumnya ia diletakkan di antara grup "Layer Aktif" dan daftar

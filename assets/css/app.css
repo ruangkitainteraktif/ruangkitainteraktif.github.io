@@ -3321,8 +3321,9 @@
       background: linear-gradient(125deg, #ecfdf5 0%, #f0fdfa 58%, #eff6ff 100%);
       box-shadow: 0 5px 16px rgba(15, 118, 110, .10);
     }
+    .lc-donation-banner:not(.sheet-donation-banner) { position: relative; }
     .lc-donation-banner.sheet-donation-banner {
-      position: static;
+      position: relative;
       top: auto;
       grid-template-columns: 38px minmax(0, 1fr) 58px;
       margin: 6px 0 12px;
@@ -3343,6 +3344,25 @@
     }
     .sheet-donation-banner .lc-donation-mark { width: 38px; height: 38px; }
     .lc-donation-mark svg { width: 18px; height: 18px; }
+    .lc-donation-close {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      background: #b42318;
+      color: #fff;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, .28);
+      font: 20px/1 Arial, sans-serif;
+      cursor: pointer;
+    }
+    .lc-donation-close:hover { background: #8f1d14; }
     .lc-donation-copy { display: grid; min-width: 0; gap: 2px; }
     .lc-donation-eyebrow { color: #047857; font-size: 8px; font-weight: 800; letter-spacing: .09em; }
     .lc-donation-text { color: #123b32; font-size: 11px; font-weight: 800; line-height: 1.3; }
@@ -3367,9 +3387,9 @@
     .lc-donation-saweria:hover { background: #065f46; }
     .lc-donation-paypal { border-color: #cbd5e1; background: #fff; color: #174ea6; }
     .lc-donation-paypal:hover { background: #eff6ff; }
-    .lc-donation-banner:not(.sheet-donation-banner) .lc-donation-btns { grid-column: 3; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; }
+    .lc-donation-banner:not(.sheet-donation-banner) .lc-donation-btns { grid-column: 3; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; }
     .lc-donation-banner:not(.sheet-donation-banner) .lc-donation-btn { flex: 0 0 auto; min-height: 26px; width: 58px; padding: 0 5px; }
-    .sheet-donation-banner .lc-donation-btns { grid-column: 3; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; margin-top: 0; }
+    .sheet-donation-banner .lc-donation-btns { grid-column: 3; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; margin-top: 0; }
     .sheet-donation-banner .lc-donation-btn { flex: 0 0 auto; min-height: 26px; width: 58px; padding: 0 5px; }
     [data-theme="dark"] .lc-donation-banner { border-color: #24554b; background: linear-gradient(125deg, #102c27, #12312e 58%, #17283b); }
     [data-theme="dark"] .lc-donation-mark { background: #164e3e; color: #a7f3d0; }

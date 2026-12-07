@@ -23,6 +23,13 @@
     var banner = document.createElement('div');
     banner.className = 'lc-donation-banner sheet-donation-banner';
 
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'lc-donation-close';
+    close.setAttribute('aria-label', 'Tutup banner donasi');
+    close.innerHTML = '&times;';
+    banner.appendChild(close);
+
     var message = document.createElement('div');
     message.className = 'lc-donation-copy';
     message.innerHTML = '<span class="lc-donation-eyebrow">DUKUNG PETA INDONESIA</span><strong class="lc-donation-text">Bantu RUANGKITA terus berkembang</strong><span class="lc-donation-note">Donasi Anda membantu biaya server, data, dan fitur baru.</span>';
@@ -50,6 +57,13 @@
     banner.appendChild(buttons);
     return banner;
   }
+
+  document.addEventListener('click', function (event) {
+    var close = event.target.closest && event.target.closest('.lc-donation-close');
+    if (!close) return;
+    var banner = close.closest('.lc-donation-banner');
+    if (banner) banner.remove();
+  });
 
   function addDonationBanners() {
     SHEET_CONTENTS.forEach(function (selector) {
