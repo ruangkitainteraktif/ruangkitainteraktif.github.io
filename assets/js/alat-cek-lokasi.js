@@ -719,6 +719,7 @@
     teksKoordinat: teksKoordinat,
     sudutDMS: sudutDMS,
     bersihkanNilai: bersih,
+    tampilkanMarker: tampilkanMarker,
     kosongkan: kosongkan,
     hapusMarker: hapusMarker,
     hapusPinMarker: hapusPinMarker,

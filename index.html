@@ -177,7 +177,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/landing-page.css?v=20261120-navbar-right">
+  <link rel="stylesheet" href="assets/css/landing-page.css?v=20261207-geolocation-hero">
     <link rel="stylesheet" href="assets/css/rdtr-interaktif.css?v=20261024-catalog-pager3">
   <link rel="stylesheet" href="assets/css/geodisaster.css?v=5">
 
@@ -233,82 +233,59 @@
           <span>RUANG<span>KITA</span><small>Satu Peta untuk Nusantara</small></span>
         </a>
         <nav class="rk-landing-nav" aria-label="Navigasi utama">
-          <a href="#rkLandingHow">Cara kerja</a><a href="#rkLandingCapabilities">Fitur</a><span class="rk-weather-widget-wrap"><button class="rk-weather-widget" id="rkWeatherWidget" type="button" aria-label="Gunakan GPS untuk melihat cuaca hari ini"><svg class="rk-weather-widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h9.2a4.3 4.3 0 0 0 .2-8.6A6.1 6.1 0 0 0 5.2 12a3.3 3.3 0 0 0 2.3 6.5Z"/><path d="M7.2 5.2 6 4M3.8 9H2M18 5.2 19.2 4M21 9h1"/></svg><span class="rk-weather-widget-label">Cuaca</span><strong id="rkWeatherWidgetValue">GPS</strong><span class="rk-weather-widget-status" id="rkWeatherWidgetStatus" role="status" aria-live="polite" hidden></span></button></span>
+          <a href="#rkLandingHow">Cara pakai</a><a href="#rkLandingCapabilities">Info sekitar</a><span class="rk-weather-widget-wrap"><button class="rk-weather-widget" id="rkWeatherWidget" type="button" aria-label="Gunakan GPS untuk melihat cuaca hari ini"><svg class="rk-weather-widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h9.2a4.3 4.3 0 0 0 .2-8.6A6.1 6.1 0 0 0 5.2 12a3.3 3.3 0 0 0 2.3 6.5Z"/><path d="M7.2 5.2 6 4M3.8 9H2M18 5.2 19.2 4M21 9h1"/></svg><span class="rk-weather-widget-label">Cuaca</span><strong id="rkWeatherWidgetValue">GPS</strong><span class="rk-weather-widget-status" id="rkWeatherWidgetStatus" role="status" aria-live="polite" hidden></span></button></span><button class="rk-landing-enter" type="button" data-rk-open-map>Buka peta <span aria-hidden="true">&#8594;</span></button>
         </nav>
       </header>
       <div class="rk-landing-content" id="rkLandingTop">
         <section class="rk-landing-hero" aria-labelledby="rkLandingTitle">
           <div class="rk-landing-copy">
-            <div class="rk-landing-eyebrow">PETA INTERAKTIF INDONESIA</div>
-            <h1 id="rkLandingTitle">Kenali <span class="rk-landing-title-accent">RUANG</span><br>di sekitar Anda.</h1>
-            <p>Cari lokasi, lalu lihat informasi wilayah, cuaca, citra satelit, dan tata ruang dalam satu peta yang mudah dijelajahi.</p>
+            <div class="rk-landing-eyebrow">RUANG KITA <span aria-hidden="true">&middot;</span> LIHAT LEBIH DEKAT</div>
+            <h1 id="rkLandingTitle">Kenali tempat,<br>mulai dari <span class="rk-landing-title-accent">sekitar Anda.</span></h1>
+            <p>Pilih lokasi, lalu lihat ringkasan wilayah, cuaca, risiko, dan layanan di sekitarnya dalam satu peta.</p>
             <div class="rk-landing-actions">
-              <button class="rk-landing-primary" type="button" data-rk-open-map>Jelajahi peta<span aria-hidden="true"></span></button>
-              <a class="rk-landing-secondary" href="#rkLandingHow">Lihat cara kerja</a>
+              <button class="rk-landing-primary" type="button" data-rk-open-map>Jelajahi lokasi<span aria-hidden="true"></span></button>
+              <a class="rk-landing-secondary" href="#rkLandingHow">Cara pakainya</a>
             </div>
-            <div class="rk-landing-prompts" aria-label="Contoh hal yang bisa dicari"><span>Mulai dengan:</span><b>nama desa</b><b>cuaca</b><b>geologi</b></div>
+            <div class="rk-landing-prompts" aria-label="Informasi yang tersedia di sekitar titik"><span>Lihat di sekitar:</span><b>Cuaca &amp; risiko</b><b>Wilayah</b><b>Layanan &amp; fasilitas</b></div>
           </div>
-          <div class="rk-landing-visual" role="img" aria-label="Kolase basemap, citra satelit, dan peta tematik Indonesia">
-            <div class="rk-map-gallery" aria-hidden="true">
-              <img src="assets/img/basemap-preview/google-maps.png" alt="">
-              <img src="assets/img/basemap-preview/google-satellite-kh.jpg" alt="">
-              <img src="assets/img/basemap-preview/rupabumi.png" alt="">
-              <img src="assets/img/basemap-preview/esri-street.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-topo.jpg" alt="">
-              <img src="assets/img/basemap-preview/sentinel2.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-satellite.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-natgeo.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-terrain.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-physical.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-shaded-relief.jpg" alt="">
-              <img src="assets/img/basemap-preview/esri-dark-gray.jpg" alt="">
-              <img src="assets/img/basemap-preview/eox-terrain-light.jpg" alt="">
-              <img src="assets/img/basemap-preview/eox-blackmarble.png" alt="">
-              <img src="assets/img/basemap-preview/eox-s2cloudless-2024.jpg" alt="">
-              <img src="assets/img/basemap-preview/noaa-true-color.jpg" alt="">
-              <img src="assets/img/basemap-preview/noaa-goes-ir.jpg" alt="">
-              <img src="assets/img/basemap-preview/modis-terra.jpg" alt="">
-              <img src="assets/img/basemap-preview/modis-aqua.jpg" alt="">
-              <img src="assets/img/basemap-preview/viirs-noaa20.jpg" alt="">
-              <img src="assets/img/basemap-preview/viirs-noaa21.jpg" alt="">
-              <img src="assets/img/basemap-preview/viirs-snpp.jpg" alt="">
-              <img src="assets/img/basemap-preview/oci-pace.jpg" alt="">
+          <div class="rk-landing-visual" role="img" aria-label="Ilustrasi peta GeoLocation dan ringkasan informasi di sekitar titik">
+            <div class="rk-geolocation-preview" aria-hidden="true">
+              <svg class="rk-location-map" viewBox="0 0 760 570" preserveAspectRatio="xMidYMid slice">
+                <rect width="760" height="570" fill="#e9f0e8"/>
+                <path d="M-40 438C104 382 150 465 281 409S465 337 548 373s141 47 252-13v240H-40Z" fill="#c9e4e7"/>
+                <path d="M-30 110 180 218l172-46 210 95 240-52M-25 310l190-94 170 89 150-86 310 105M72-25l70 190-40 152 92 170M290-30l-22 190 75 167-40 260M516-30l-60 154 65 147-26 320M690-25l-91 185 74 178-38 260" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round"/>
+                <path d="M-30 110 180 218l172-46 210 95 240-52M-25 310l190-94 170 89 150-86 310 105M72-25l70 190-40 152 92 170M290-30l-22 190 75 167-40 260M516-30l-60 154 65 147-26 320M690-25l-91 185 74 178-38 260" fill="none" stroke="#d4ded8" stroke-width="2" stroke-linecap="round"/>
+                <path d="M-20 272C105 243 180 267 254 284s125 3 182-20 106-24 151 5 112 33 198 1" fill="none" stroke="#f3cc87" stroke-width="7" stroke-linecap="round"/>
+                <path d="M90 65c42-26 79-15 98 18s-10 54-43 48-63-33-55-66Zm460 355c32-31 69-23 83 6s-3 56-36 53-65-28-47-59Z" fill="#b9d5ad"/>
+                <g fill="#a5b3a8" font-family="system-ui,sans-serif" font-size="14" font-weight="600"><text x="83" y="250">Jalan Melati</text><text x="448" y="159">Jalan Utama</text><text x="144" y="390">Kawasan permukiman</text><text x="552" y="333">Sungai</text></g>
+                <circle cx="394" cy="280" r="31" fill="#087f89" fill-opacity=".13"/><circle cx="394" cy="280" r="19" fill="#087f89" fill-opacity=".2"/>
+                <path d="M394 252c-15 0-27 12-27 27 0 20 27 48 27 48s27-28 27-48c0-15-12-27-27-27Z" fill="#087f89" stroke="#fff" stroke-width="5"/><circle cx="394" cy="279" r="7" fill="#fff"/>
+              </svg>
+              <div class="rk-location-tag"><span></span>Titik pilihan Anda</div>
+              <div class="rk-location-insight"><div class="rk-location-insight-head"><span class="rk-location-insight-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></span><div><b>Ringkasan lokasi</b><small>Data yang berkaitan dengan titik pilihan</small></div><span class="rk-location-insight-dots" aria-hidden="true">...</span></div><div class="rk-location-insight-row"><span>Wilayah</span><b>Batas &amp; gambaran penduduk</b></div><div class="rk-location-insight-row"><span>Kondisi</span><b>Cuaca, risiko &amp; lingkungan</b></div><div class="rk-location-insight-row"><span>Sekitar</span><b>Layanan &amp; sumber daya</b></div><small class="rk-location-preview-note">Pratinjau GeoLocation</small></div>
+              <div class="rk-location-map-label">PETA INTERAKTIF <span>&middot;</span> GEOLOCATION</div>
             </div>
-            <span class="rk-landing-visual-label">PETA DASAR | CITRA | TEMATIK</span>
           </div>
         </section>
 
-        <section class="rk-landing-section" id="rkLandingExplore" aria-labelledby="rkLandingExploreTitle">
-          <div class="rk-landing-section-head"><div><span>JALUR EKSPLORASI</span><h2 id="rkLandingExploreTitle">Apa yang ingin Anda lihat?</h2></div><p>Pilih topik untuk petunjuk awal. Data yang tersedia dapat berbeda menurut wilayah dan sumber.</p></div>
-          <div class="rk-landing-intents" role="group" aria-label="Pilih kebutuhan"><button type="button" aria-pressed="true" data-rk-intent="wilayah">Cari tempat</button><button type="button" aria-pressed="false" data-rk-intent="pantau">Pantau kondisi</button><button type="button" aria-pressed="false" data-rk-intent="ruang">Pahami tata ruang</button><button type="button" aria-pressed="false" data-rk-intent="data">Pakai data sendiri</button></div>
-          <p id="rkLandingTip" class="rk-landing-tip" role="status" aria-live="polite">Ketik nama desa, kecamatan, atau kota pada pencarian peta. Pilih hasil untuk melihat lokasi dan informasi yang tersedia.</p>
-          <div class="rk-landing-tools"><label for="rkLandingSearch">Saring topik</label><input id="rkLandingSearch" type="search" placeholder="Ketik wilayah, cuaca, RDTR..." autocomplete="off"><button type="button" id="rkLandingClearSearch">Bersihkan</button></div>
-          <p class="rk-landing-empty" id="rkLandingEmpty" role="status" hidden>Topik tidak ditemukan. Coba kata lain atau bersihkan pencarian.</p>
-          <div class="rk-landing-list" id="rkLandingGrid">
-            <article class="rk-landing-card" data-topic="jelajah" data-search="cari wilayah administrasi desa kelurahan kecamatan kabupaten provinsi pencarian peta"><span class="rk-landing-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.2c0 5.1-8 11-8 11s-8-5.9-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><h3>Temukan wilayah</h3><p>Cari desa, kelurahan, kecamatan, atau kota. Lihat batas dan informasi lokasi.</p><button type="button" data-rk-open-map>Jelajahi peta <span aria-hidden="true">&#8594;</span></button></article>
-            <article class="rk-landing-card" data-topic="pantau" data-search="cuaca bmkg satelit gempa gunung api hujan lingkungan bumi"><span class="rk-landing-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><h3>Pantau kondisi bumi</h3><p>Lihat cuaca, citra satelit, gempa, dan fenomena lingkungan di peta.</p><button type="button" data-rk-open-map>Jelajahi peta <span aria-hidden="true">&#8594;</span></button></article>
-            <article class="rk-landing-card" data-topic="ruang" data-search="rdtr zonasi kawasan hutan geologi tata ruang tematik"><span class="rk-landing-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span><h3>Pahami tata ruang</h3><p>Jelajahi RDTR, kawasan hutan, geologi, dan layer tematik lainnya.</p><button type="button" data-rk-open-map>Jelajahi peta <span aria-hidden="true">&#8594;</span></button></article>
-            <article class="rk-landing-card" data-topic="olah" data-search="unggah data shp geojson gpx kmz gambar ukur analisis cetak pdf"><span class="rk-landing-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 6v14.5A2.5 2.5 0 0 1 6.5 18H20M8 7h8m-8 4h8"/></svg></span><h3>Olah data peta</h3><p>Tambahkan data sendiri, gambar atau ukur area, lalu simpan hasil peta.</p><button type="button" data-rk-open-map>Jelajahi peta <span aria-hidden="true">&#8594;</span></button></article>
+        <section class="rk-landing-section rk-location-how" id="rkLandingHow" aria-labelledby="rkLandingHowTitle">
+          <div class="rk-landing-section-head"><div><span>TIGA LANGKAH SEDERHANA</span><h2 id="rkLandingHowTitle">Pilih tempat. Lihat konteksnya.</h2></div><p>Mulai dari lokasi yang ingin Anda ketahui. GeoLocation menyajikan data wilayah dan informasi sekitar sesuai ketersediaan sumber.</p></div>
+          <div class="rk-location-steps">
+            <article><span class="rk-location-step-number">01</span><div><h3>Tentukan titiknya</h3><p>Cari nama tempat, gunakan GPS, atau ketuk lokasi langsung di peta.</p></div></article>
+            <article><span class="rk-location-step-number">02</span><div><h3>Pahami sekitarnya</h3><p>Lihat informasi wilayah, cuaca, risiko, dan layanan yang tersedia.</p></div></article>
+            <article><span class="rk-location-step-number">03</span><div><h3>Buka detail peta</h3><p>Telusuri kategori, periksa sumber data, dan tampilkan titik fasilitas.</p></div></article>
+          </div>
+          <div class="rk-location-cta"><div><b>Ada tempat yang ingin Anda kenali?</b><span>Pilih titiknya dan mulai lihat informasi di sekitarnya.</span></div><button class="rk-landing-primary" type="button" data-rk-open-map>Mulai dari peta <span aria-hidden="true">&#8594;</span></button></div>
+        </section>
+        <section class="rk-landing-section rk-location-data" id="rkLandingCapabilities" aria-labelledby="rkLandingCapabilitiesTitle">
+          <div class="rk-landing-section-head"><div><span>LIHAT DARI LOKASI PILIHAN</span><h2 id="rkLandingCapabilitiesTitle">Apa yang bisa Anda temukan?</h2></div><p>Informasi ditampilkan berdasarkan lokasi dan ketersediaan dari tiap sumber data.</p></div>
+          <div class="rk-location-data-grid">
+            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><h3>Wilayah &amp; penduduk</h3><p>Kenali batas administratif dan gambaran penduduk di lokasi pilihan.</p></article>
+            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18h10a4 4 0 0 0 .3-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7Z"/><path d="m9 21 1-2m4 2 1-2"/></svg></span><h3>Cuaca &amp; risiko</h3><p>Periksa cuaca, kualitas udara, gempa, banjir, dan informasi lingkungan.</p></article>
+            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><h3>Layanan &amp; kebutuhan</h3><p>Temukan fasilitas, penyuluhan, sumber air, pasar, dan data ketahanan pangan.</p></article>
           </div>
         </section>
-
-        <section class="rk-landing-section rk-landing-capabilities" id="rkLandingCapabilities" aria-labelledby="rkLandingCapabilitiesTitle">
-          <div class="rk-landing-section-head"><div><span>FITUR RUANG KITA</span><h2 id="rkLandingCapabilitiesTitle">Satu peta, banyak cara untuk memahami ruang</h2></div><p>Kenali alat yang tersedia sebelum mulai menjelajah. Pilih "Buka peta" untuk mengakses fiturnya.</p></div>
-          <div class="rk-capability-grid">
-            <article class="rk-capability-card"><span class="rk-capability-number">01</span><div><h3>Data wilayah dan statistik</h3><p>Telusuri desa, kelurahan, kecamatan, kabupaten, dan provinsi. Lihat batas administrasi serta unduh GeoJSON yang tersedia.</p></div></article>
-            <article class="rk-capability-card"><span class="rk-capability-number">02</span><div><h3>Peta interaktif dan lokasi</h3><p>Pilih basemap jalan, topografi, atau satelit; cari tempat, gunakan GPS, dan lihat informasi wilayah dari peta.</p></div></article>
-            <article class="rk-capability-card"><span class="rk-capability-number">03</span><div><h3>Citra satelit dan kondisi bumi</h3><p>Jelajahi citra Himawari-9, GK-2A, MODIS, VIIRS, OCI PACE, dan Sentinel, bersama layer cuaca, hujan, suhu laut, serta fenomena lingkungan. Beberapa layer menyediakan kontrol waktu dan ekspor PNG.</p></div></article>
-            <article class="rk-capability-card"><span class="rk-capability-number">04</span><div><h3>Tata ruang dan layer tematik</h3><p>Telusuri layer RDTR, kawasan hutan, geologi, kebencanaan, lingkungan, pertanian, dan tema lain yang tersedia di katalog. Cakupan dan tahun data mengikuti sumbernya.</p></div></article>
-            <article class="rk-capability-card"><span class="rk-capability-number">05</span><div><h3>Gambar dan ukur</h3><p>Buat titik, garis, poligon, persegi, atau lingkaran. Ukur jarak dan luas, lalu ekspor gambar sebagai GeoJSON.</p></div></article>
-            <article class="rk-capability-card"><span class="rk-capability-number">06</span><div><h3>GeoTools dan data Anda</h3><p>Impor SHP, GeoJSON, GPX, atau KMZ; gunakan timeline dan animasi GPX, serta jelajahi alat GeoPortal, GeoNusa, GeoFarm, GeoDisaster, GeoWatch, dan modul tematik lain.</p></div></article>
-            <article class="rk-capability-card"><span class="rk-capability-number">07</span><div><h3>Susun dan cetak peta</h3><p>Siapkan peta dengan pratinjau, legenda, koordinat, dan skala, lalu ekspor ke PDF.</p></div></article>
-          </div>
-        </section>
-        <section class="rk-landing-section" id="rkLandingHow" aria-labelledby="rkLandingHowTitle">
-          <div class="rk-landing-section-head"><div><span>MULAI TANPA RIBET</span><h2 id="rkLandingHowTitle">Tiga langkah sederhana</h2></div></div>
-          <div class="rk-landing-steps"><article><b>1</b><div><strong>Cari lokasi atau topik</strong><p>Gunakan pencarian untuk menemukan wilayah atau layer yang ingin dilihat.</p></div></article><article><b>2</b><div><strong>Pilih informasi di peta</strong><p>Aktifkan layer, klik peta, lalu baca keterangan yang muncul.</p></div></article><article><b>3</b><div><strong>Simpan atau bagikan</strong><p>Ukur area, unduh data, atau susun peta untuk dicetak.</p></div></article></div>
-        </section>
-        <footer class="rk-landing-foot"><span>Informasi untuk eksplorasi geospasial. Verifikasi ke sumber resmi untuk keputusan hukum.</span><span class="rk-donation-encouragement"> Jika Ruang Kita bermanfaat, dukung pengembangannya lewat donasi.</span><div class="rk-donation-buttons" aria-label="Pilihan donasi"><a href="https://saweria.co/maspannn" target="_blank" rel="noopener noreferrer">Saweria</a><a href="https://www.paypal.com/paypalme/panjidanutirto" target="_blank" rel="noopener noreferrer">PayPal</a></div></footer>
+        <footer class="rk-landing-foot"><span>Gunakan informasi ini untuk mengenal tempat. Untuk keputusan resmi, periksa kembali ke sumber terkait.</span><span class="rk-donation-encouragement">Terbantu oleh Ruang Kita? Dukung pengembangannya lewat donasi.</span><div class="rk-donation-buttons" aria-label="Pilihan donasi"><a href="https://saweria.co/maspannn" target="_blank" rel="noopener noreferrer">Saweria</a><a href="https://www.paypal.com/paypalme/panjidanutirto" target="_blank" rel="noopener noreferrer">PayPal</a></div></footer>
       </div>
     </main>
     <!-- END RUANG KITA LANDING PAGE -->
@@ -4450,8 +4427,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <!-- Cek Lokasi: butuh window.startDraw dari alat-draw-measure.js untuk
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
-  <script src="assets/js/alat-cek-lokasi.js?v=20261204-close-clears-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261207-agriculture-tab"></script>
+  <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261207-gps-pin"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-agriculture-water-cors"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>

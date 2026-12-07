@@ -993,7 +993,14 @@
     navigator.geolocation.getCurrentPosition(function (position) {
       button.disabled = false;
       button.classList.remove('is-loading');
-      open(position.coords.latitude, position.coords.longitude);
+      var lat = position.coords.latitude;
+      var lng = position.coords.longitude;
+      /* GPS opens the insight sheet directly, so it must also place the
+         same reusable map pin used by the coordinate checker. */
+      if (window.GeoLokasi && typeof window.GeoLokasi.tampilkanMarker === 'function') {
+        window.GeoLokasi.tampilkanMarker(lat, lng);
+      }
+      open(lat, lng);
     }, function (error) {
       button.disabled = false;
       button.classList.remove('is-loading');
