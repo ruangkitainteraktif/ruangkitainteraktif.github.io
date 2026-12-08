@@ -18415,6 +18415,72 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gpx-anim-map-overlay.gpx-anim-minimized .alat-card-head { border-bottom: 0; padding-top: 7px; padding-bottom: 7px; }
 .gpx-anim-map-overlay.gpx-anim-minimized .alat-card-head small { display: none; }
 
+/* Desktop: player menjadi sheet sisi kanan seperti panel lain. */
+.gpx-desktop-resize-handle { display: none; }
+@media (min-width: 769px) {
+  .gpx-anim-map-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: var(--desktop-sheet-width, min(380px, calc(100vw - 106px)));
+    max-width: 50vw;
+    z-index: 1100;
+    pointer-events: none;
+  }
+  .gpx-desktop-resize-handle {
+    display: block;
+    position: absolute;
+    z-index: 1201;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12px;
+    cursor: ew-resize;
+    touch-action: none;
+    pointer-events: auto;
+    background: linear-gradient(270deg, transparent 0 5px, color-mix(in srgb, var(--border-color) 65%, transparent) 5px 7px, transparent 7px);
+  }
+  #gpxAnimControls {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    flex-direction: column;
+    border: 0;
+    border-left: 1px solid var(--border-color);
+    border-radius: 0;
+    box-shadow: var(--shadow-sheet);
+    pointer-events: auto;
+  }
+  #gpxAnimControls > .alat-card-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; }
+  .gpx-anim-map-overlay.gpx-anim-minimized {
+    top: auto;
+    right: auto;
+    bottom: 68px;
+    left: 50%;
+    width: min(300px, calc(100vw - 24px));
+    max-width: none;
+    height: auto;
+    transform: translateX(-50%);
+    z-index: 100;
+  }
+  .gpx-anim-map-overlay.gpx-anim-minimized #gpxAnimControls {
+    height: auto;
+    max-height: none;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sheet);
+  }
+  .gpx-anim-map-overlay.gpx-anim-minimized .gpx-desktop-resize-handle { display: none; }
+  body.gpx-player-open { --right-sheet-width: var(--desktop-sheet-width, min(380px, calc(100vw - 106px))); }
+  body.gpx-player-open .leaflet-bottom.leaflet-right {
+    right: calc(var(--desktop-sheet-width, min(380px, calc(100vw - 106px))) + 28px);
+  }
+}
+
 @media (max-width: 768px) {
   .gpx-anim-map-overlay.gpx-anim-minimized {
     top: auto !important;

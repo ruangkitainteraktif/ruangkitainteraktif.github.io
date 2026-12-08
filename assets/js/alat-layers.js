@@ -684,7 +684,7 @@
   let gpxAnimPlaying = false;
   let gpxAnimSourceItems = [];
   let gpxAnimPos = 0;           // posisi float untuk interpolasi halus
-  let gpxAnimSpeed = 1;
+  let gpxAnimSpeed = 0.25;
   let gpxAnimLastTs = 0;
   let gpxAnimFinished = false;  // true bila animasi telah sampai ujung (jalur penuh menyala)
   let gpxAnimTileCache = {};   // cache tile gambar Carto untuk export
@@ -711,6 +711,12 @@
     };
   }
 
+  function syncGpxPlayerSheetLayout() {
+    if (window.SheetDrag && typeof window.SheetDrag.sinkronkanPeta === 'function') {
+      window.SheetDrag.sinkronkanPeta();
+    }
+  }
+
   function gpxCollectTracks(geojson, sourceItem) {
     if (sourceItem && gpxAnimSourceItems.indexOf(sourceItem) === -1) gpxAnimSourceItems.push(sourceItem);
     gpxTracks = [];
@@ -734,6 +740,9 @@
     if (mapOverlay) {
       mapOverlay.style.display = '';
       mapOverlay.classList.remove('gpx-anim-minimized');
+      document.body.classList.add('gpx-player-open');
+      if (window.SheetDrag && typeof window.SheetDrag.minimizeTerbuka === 'function') window.SheetDrag.minimizeTerbuka();
+      syncGpxPlayerSheetLayout();
     }
     if (!gpxTracks.length) {
       sel.appendChild(new Option('Tidak ada jalur di file ini', ''));
@@ -1040,10 +1049,15 @@
     if (!shouldOpen) {
       overlay.style.display = 'none';
       overlay.classList.remove('gpx-anim-minimized');
+      document.body.classList.remove('gpx-player-open');
+      syncGpxPlayerSheetLayout();
       return;
     }
     overlay.style.display = '';
     overlay.classList.remove('gpx-anim-minimized');
+    document.body.classList.add('gpx-player-open');
+    if (window.SheetDrag && typeof window.SheetDrag.minimizeTerbuka === 'function') window.SheetDrag.minimizeTerbuka();
+    syncGpxPlayerSheetLayout();
     ctrl.style.display = '';
     const body = ctrl.querySelector('.alat-card-body');
     if (body) body.style.display = '';
@@ -1169,6 +1183,8 @@
     const button = overlay && overlay.querySelector('.gpx-anim-panel-btn[aria-label]');
     if (!overlay) return;
     const minimized = overlay.classList.toggle('gpx-anim-minimized');
+    document.body.classList.toggle('gpx-player-open', !minimized);
+    syncGpxPlayerSheetLayout();
     if (button) {
       button.title = minimized ? 'Perluas' : 'Minimalkan';
       button.setAttribute('aria-label', minimized ? 'Perluas player GPX' : 'Minimalkan player GPX');
@@ -1192,6 +1208,8 @@
       overlay.classList.remove('gpx-anim-minimized');
       overlay.style.display = 'none';
     }
+    document.body.classList.remove('gpx-player-open');
+    syncGpxPlayerSheetLayout();
     if (ctrl) ctrl.style.removeProperty('--gpx-player-height');
   }
 
@@ -1261,7 +1279,7 @@
     }
   }
 
-  function gpxAnimSetSpeed(v) { gpxAnimSpeed = parseFloat(v) || 1; }
+  function gpxAnimSetSpeed(v) { gpxAnimSpeed = parseFloat(v) || 0.25; }
 
   function gpxAnimStep(ts) {
     if (!gpxAnimPlaying) return;

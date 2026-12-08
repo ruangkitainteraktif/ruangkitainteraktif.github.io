@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261208-gpx-player-white-header">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261208-gpx-player-hotspot-sheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -4275,6 +4275,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
 
     <!-- GPX Track Animation: positioned below the sidebar on desktop and above it on mobile. -->
     <div id="gpxAnimMapOverlay" class="gpx-anim-map-overlay" aria-live="polite">
+      <div class="gpx-desktop-resize-handle" aria-hidden="true"></div>
       <div id="gpxExportSpinner" class="gpx-export-spinner">
         <div class="gpx-export-spinner-inner">
           <svg class="gpx-export-spinner-svg" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="90 150" stroke-dashoffset="0"/></svg>
@@ -4322,10 +4323,10 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             </button>
             <select id="gpxAnimSpeed" class="alat-anim-speed" onchange="gpxAnimSetSpeed(this.value)">
               <option value="0.1">0.1x</option>
-              <option value="0.25">0.25x</option>
+              <option value="0.25" selected>0.25x</option>
               <option value="0.5">0.5x</option>
               <option value="0.75">0.75x</option>
-              <option value="1" selected>1x</option>
+              <option value="1">1x</option>
               <option value="2">2x</option>
               <option value="3">3x</option>
               <option value="4">4x</option>
@@ -4433,7 +4434,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <!-- sheet-drag.js SEQBELUM map-core.js: map-core, hotspot,
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
-    <script src="assets/js/sheet-drag.js?v=20261208-exclusive-right-sheets"></script>
+    <script src="assets/js/sheet-drag.js?v=20261208-gpx-player-hotspot-sheet"></script>
   <script src="assets/js/map-core.js?v=20261208-gpx-quicklayer-catalog-player"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
@@ -4493,7 +4494,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/cctv.js?v=20261207-geolocation-cctv-load-fix"></script>
     <script src="assets/js/geotrans-mitradarat.js?v=20261010-geonusa-no-auto-layer"></script>
     <script src="assets/js/detail-subtab.js"></script>
-     <script src="assets/js/alat-layers.js?v=20261208-gpx-player-sheet-drag"></script>
+     <script src="assets/js/alat-layers.js?v=20261208-gpx-player-hotspot-sheet"></script>
      <script src="assets/js/mountain-track-catalog.js?v=20261208-gpx-catalog-download"></script>
      <script src="assets/js/xy-table-import.js?v=20261102-v1"></script>
      <script src="assets/js/geoprocessing-core.js?v=20261107-gp-phase2-v1"></script>

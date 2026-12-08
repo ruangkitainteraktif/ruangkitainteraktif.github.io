@@ -45,7 +45,7 @@
   var desktopResize = null;
 
   /* Resize sheet kanan dari tepi kirinya pada desktop. */
-  var SELECTOR_SHEET_DESKTOP = '#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#gunung-track-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel';
+  var SELECTOR_SHEET_DESKTOP = '#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#gunung-track-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel,.gpx-anim-map-overlay';
   document.addEventListener('pointerdown', function (e) {
     if (window.innerWidth <= BATAS_MOBILE || e.button !== 0) return;
     var handle = e.target.closest && e.target.closest('[data-sheet-resize="left"]');
@@ -55,10 +55,10 @@
     var panelKiri = false;
     var tepiResize = panelKiri ? rect.right - e.clientX : e.clientX - rect.left;
     if (!handle && (tepiResize < 0 || tepiResize > 12)) return;
-    if (sheet.classList.contains('sheet-minimized') || sheet.classList.contains('gs-sheet-minimized') || sheet.classList.contains('geodata-sheet-minimized') || sheet.classList.contains('attr-table-sheet-minimized') || sheet.classList.contains('ais-sheet-minimized') || sheet.classList.contains('dm-sidebar-minimized') || sheet.classList.contains('lg-sidebar-minimized') || sheet.classList.contains('pa-min')) return;
-    desktopResize = { sheet: sheet, x: e.clientX, width: rect.width, direction: panelKiri ? 1 : -1, panelKiri: panelKiri };
+    if (sheet.classList.contains('sheet-minimized') || sheet.classList.contains('gs-sheet-minimized') || sheet.classList.contains('geodata-sheet-minimized') || sheet.classList.contains('attr-table-sheet-minimized') || sheet.classList.contains('ais-sheet-minimized') || sheet.classList.contains('dm-sidebar-minimized') || sheet.classList.contains('lg-sidebar-minimized') || sheet.classList.contains('pa-min') || sheet.classList.contains('gpx-anim-minimized')) return;
+    desktopResize = { sheet: sheet, captureTarget: handle ? e.target : sheet, pointerId: e.pointerId, x: e.clientX, width: rect.width, direction: panelKiri ? 1 : -1, panelKiri: panelKiri };
     sheet.classList.add('desktop-sheet-resizing');
-    try { sheet.setPointerCapture(e.pointerId); } catch (_) {}
+    try { desktopResize.captureTarget.setPointerCapture(e.pointerId); } catch (_) {}
     e.preventDefault();
   });
   window.addEventListener('pointermove', function (e) {
@@ -67,15 +67,19 @@
     desktopResize.sheet.style.setProperty('--desktop-sheet-width', width + 'px');
     /* Lebar stylesheet dual-sheet memakai !important, jadi tulis ukuran
        aktual pada elemen agar pegangan resize tetap berpengaruh. */
-    desktopResize.sheet.style.setProperty('width', width + 'px', 'important');
-    desktopResize.sheet.style.setProperty('max-width', '50vw', 'important');
+    if (!desktopResize.sheet.classList.contains('gpx-anim-map-overlay')) {
+      desktopResize.sheet.style.setProperty('width', width + 'px', 'important');
+      desktopResize.sheet.style.setProperty('max-width', '50vw', 'important');
+    }
     if (desktopResize.panelKiri) document.body.style.setProperty('--left-sheet-width', width + 'px');
     else document.body.style.setProperty('--desktop-sheet-width', width + 'px');
   });
-  function selesaiResizeDesktop() {
+  function selesaiResizeDesktop(e) {
     if (!desktopResize) return;
-    desktopResize.sheet.classList.remove('desktop-sheet-resizing');
+    var resizeSelesai = desktopResize;
+    resizeSelesai.sheet.classList.remove('desktop-sheet-resizing');
     desktopResize = null;
+    try { if (e && resizeSelesai.captureTarget.releasePointerCapture) resizeSelesai.captureTarget.releasePointerCapture(resizeSelesai.pointerId); } catch (_) {}
     sinkronkanLebarSheetKiri();
     sinkronkanPeta();
   }
@@ -356,6 +360,7 @@
      tengah, jadi peta sudah terlihat penuh -- menghitungnya sebagai aktif
      akan membuat peta menyusut tanpa alasan. */
   function adaYangTerbuka() {
+    if (!mobile() && document.body.classList.contains('gpx-player-open')) return true;
     for (var i = 0; i < URUT.length; i++) {
       if (isOpen(URUT[i]) && !isMinimized(URUT[i])) return true;
     }
@@ -434,6 +439,10 @@
       var width = sheet.getBoundingClientRect().width || 0;
       kanan = Math.max(kanan, width);
     }
+    var gpx = document.getElementById('gpxAnimMapOverlay');
+    if (!mobile() && document.body.classList.contains('gpx-player-open') && gpx && !gpx.classList.contains('gpx-anim-minimized')) {
+      kanan = Math.max(kanan, gpx.getBoundingClientRect().width || 0);
+    }
     return { kiri: kiri, kanan: kanan };
   }
   function sinkronkanKontrolPetaDesktop() {
@@ -452,6 +461,11 @@
       var rect = sheet.getBoundingClientRect();
       if (rect.width <= 0) continue;
       rightEdge = Math.min(rightEdge, rect.left);
+    }
+    var gpx = document.getElementById('gpxAnimMapOverlay');
+    if (gpx && document.body.classList.contains('gpx-player-open') && !gpx.classList.contains('gpx-anim-minimized')) {
+      var gpxRect = gpx.getBoundingClientRect();
+      if (gpxRect.width > 0) rightEdge = Math.min(rightEdge, gpxRect.left);
     }
     if (rightEdge <= leftEdge) return;
     var center = (leftEdge + rightEdge) / 2;
