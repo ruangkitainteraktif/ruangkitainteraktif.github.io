@@ -432,9 +432,9 @@
     reader.readAsText(file);
   }
 
-  function loadGPXFile() {
+  function loadGPXFile(fileOverride) {
     const input = document.getElementById('gpxFileInput');
-    const file = input.files && input.files[0];
+    const file = fileOverride || (input.files && input.files[0]);
     if (!file) {
       setAlatStatus('⚠️ Pilih file GPX atau KML terlebih dahulu.', true);
       return;
@@ -470,9 +470,9 @@
     reader.readAsText(file);
   }
 
-  async function loadKMZFile() {
+  async function loadKMZFile(fileOverride) {
     const input = document.getElementById('kmzFileInput');
-    const file = input.files && input.files[0];
+    const file = fileOverride || (input.files && input.files[0]);
     if (!file) {
       setAlatStatus('⚠️ Pilih file KMZ terlebih dahulu.', true);
       return;
@@ -500,6 +500,15 @@
     } catch (err) {
       setAlatStatus(`❌ Gagal memuat KMZ: ${err.message}`, true);
     }
+  }
+
+  function loadManualTrackFile(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    if (/\.gpx$/i.test(file.name)) loadGPXFile(file);
+    else if (/\.kmz$/i.test(file.name)) loadKMZFile(file);
+    else setAlatStatus('Pilih file dengan format .gpx atau .kmz.', true);
+    input.value = '';
   }
 
   function closeImportSheetsAfterMapLoad() {
@@ -681,6 +690,9 @@
   let gpxAnimTileCache = {};   // cache tile gambar Carto untuk export
   let gpxProfileReady = false;
   let gpxProfileHoverIndex = -1;
+  let gpxPointTableReady = false;
+  let gpxPointTablePage = 0;
+  const GPX_POINT_PAGE_SIZE = 100;
   const GPX_PTS_PER_SEC = 50;  // kecepatan dasar poin/detik (1x) — seimbang: ekor komet tetap terlihat (~12 dtk) & putar penuh ~2 menit
   const GPX_COMET_BASE_TAIL = 380;   // jumlah titik ekor komet pada 1x
   const GPX_COMET_SEGMENTS = 32;      // jumlah band → gradien halus kepala→ekor
@@ -755,6 +767,9 @@
     document.getElementById('gpxAnimInfo').textContent = 'Pilih track lalu tekan Play.';
     gpxInitElevationProfile();
     gpxRenderElevationProfile(gpxTracks[0]);
+    gpxInitPointTable();
+    gpxRenderPointTable(gpxTracks[0], 0);
+    if (gpxTracks[0]) window.setTimeout(function () { gpxFocusTrackPoint(gpxTracks[0].coords[0], 0.7); }, 360);
   }
 
   function gpxPrepareTrack(name, rawCoords) {
@@ -768,7 +783,7 @@
     let previousElevation = null;
     rawCoords.forEach(function (c, index) {
       coords.push([c[1], c[0]]);
-      const elevation = c.length > 2 && Number.isFinite(Number(c[2])) ? Number(c[2]) : null;
+      const elevation = c.length > 2 && c[2] !== null && c[2] !== '' && Number.isFinite(Number(c[2])) ? Number(c[2]) : null;
       elevations.push(elevation);
       if (elevation !== null) {
         minElevation = Math.min(minElevation, elevation);
@@ -793,6 +808,12 @@
     };
   }
 
+  function gpxFocusTrackPoint(point, duration) {
+    if (!map || !point || typeof map.flyTo !== 'function') return;
+    const maxZoom = typeof map.getMaxZoom === 'function' ? map.getMaxZoom() : 18;
+    map.flyTo(point, Math.min(17, Number.isFinite(maxZoom) ? maxZoom : 18), { duration: duration || 0.7 });
+  }
+
   function gpxProfileTrack() {
     const select = document.getElementById('gpxTrackSelect');
     const index = select ? parseInt(select.value, 10) : 0;
@@ -809,13 +830,32 @@
       const pct = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
       const track = gpxProfileTrack();
       if (!track) return;
-      gpxProfileHoverIndex = Math.round(pct * (track.coords.length - 1));
+      const targetDistance = pct * track.totalDistanceM;
+      let low = 0, high = track.cumulativeDistance.length - 1;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (track.cumulativeDistance[mid] < targetDistance) low = mid + 1;
+        else high = mid;
+      }
+      const prev = Math.max(0, low - 1);
+      const span = (track.cumulativeDistance[low] || 0) - (track.cumulativeDistance[prev] || 0);
+      gpxProfileHoverIndex = prev + (span > 0 ? (targetDistance - track.cumulativeDistance[prev]) / span : 0);
       gpxDrawElevationProfile(track, gpxProfileHoverIndex);
       const hover = document.getElementById('gpxElevationHover');
-      const elevation = track.elevations[gpxProfileHoverIndex];
-      const distance = track.cumulativeDistance[gpxProfileHoverIndex] || 0;
-      if (hover) hover.textContent = gpxFormatDistance(distance) + (elevation === null ? '' : ' · ' + Math.round(elevation) + ' m');
+      const i = Math.floor(gpxProfileHoverIndex), next = Math.min(i + 1, track.elevations.length - 1);
+      const a = track.elevations[i], b = track.elevations[next], fraction = gpxProfileHoverIndex - i;
+      const elevation = a == null ? b : (b == null ? a : a + (b - a) * fraction);
+      if (hover) hover.textContent = gpxFormatDistance(targetDistance) + (elevation == null ? '' : ' | ' + Math.round(elevation) + ' m');
     };
+    canvas.addEventListener('keydown', function (event) {
+      const track = gpxProfileTrack();
+      if (!track) return;
+      const current = Math.round(gpxAnimPos);
+      const target = event.key === 'ArrowRight' ? current + 1 : (event.key === 'ArrowLeft' ? current - 1 : -1);
+      if (target < 0) return;
+      event.preventDefault();
+      gpxAnimSeek((Math.max(0, Math.min(track.coords.length - 1, target)) / (track.coords.length - 1)) * 100);
+    });
     canvas.addEventListener('pointermove', locate);
     canvas.addEventListener('pointerleave', function () {
       gpxProfileHoverIndex = -1;
@@ -829,11 +869,74 @@
       if (!track || track.coords.length < 2) return;
       gpxAnimSeek((gpxProfileHoverIndex / (track.coords.length - 1)) * 100);
     });
-    if (window.ResizeObserver) new ResizeObserver(function () { gpxDrawElevationProfile(gpxProfileTrack(), Math.round(gpxAnimPos)); }).observe(canvas);
+    if (window.ResizeObserver) new ResizeObserver(function () { gpxDrawElevationProfile(gpxProfileTrack(), gpxAnimPos); }).observe(canvas);
   }
 
   function gpxFormatDistance(meters) {
     return meters >= 1000 ? (meters / 1000).toFixed(2) + ' km' : Math.round(meters) + ' m';
+  }
+
+  function gpxInitPointTable() {
+    if (gpxPointTableReady) return;
+    const card = document.getElementById('gpxPointTableCard');
+    if (!card) return;
+    gpxPointTableReady = true;
+    card.addEventListener('click', function (event) {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const row = target.closest('[data-gpx-point-index]');
+      if (row) {
+        const track = gpxProfileTrack();
+        if (!track) return;
+        const index = Number(row.dataset.gpxPointIndex);
+        gpxAnimSeek((index / Math.max(1, track.coords.length - 1)) * 100);
+        return;
+      }
+      if (target.closest('#gpxPointPrev')) gpxRenderPointTable(gpxProfileTrack(), gpxPointTablePage - 1);
+      if (target.closest('#gpxPointNext')) gpxRenderPointTable(gpxProfileTrack(), gpxPointTablePage + 1);
+    });
+    card.addEventListener('keydown', function (event) {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && (event.key === 'Enter' || event.key === ' ') && target.matches('[data-gpx-point-index]')) {
+        event.preventDefault();
+        target.click();
+      }
+    });
+  }
+
+  function gpxRenderPointTable(track, page) {
+    const body = document.getElementById('gpxPointTableBody');
+    const count = document.getElementById('gpxPointCount');
+    const pageLabel = document.getElementById('gpxPointPage');
+    const prev = document.getElementById('gpxPointPrev');
+    const next = document.getElementById('gpxPointNext');
+    if (!body || !count || !pageLabel) return;
+    if (!track) {
+      body.replaceChildren(); count.textContent = '0 titik'; pageLabel.textContent = 'Halaman 0 / 0';
+      if (prev) prev.disabled = true;
+      if (next) next.disabled = true;
+      return;
+    }
+    const total = track.coords.length;
+    const pages = Math.max(1, Math.ceil(total / GPX_POINT_PAGE_SIZE));
+    gpxPointTablePage = Math.max(0, Math.min(pages - 1, Number(page) || 0));
+    const start = gpxPointTablePage * GPX_POINT_PAGE_SIZE;
+    const end = Math.min(total, start + GPX_POINT_PAGE_SIZE);
+    count.textContent = total.toLocaleString('id-ID') + ' titik';
+    pageLabel.textContent = 'Halaman ' + (gpxPointTablePage + 1) + ' / ' + pages;
+    if (prev) prev.disabled = gpxPointTablePage === 0;
+    if (next) next.disabled = gpxPointTablePage >= pages - 1;
+    const rows = [];
+    for (let index = start; index < end; index++) {
+      const coord = track.coords[index];
+      const elevation = track.elevations[index];
+      const distance = track.cumulativeDistance[index] || 0;
+      rows.push('<tr tabindex="0" data-gpx-point-index="' + index + '" aria-label="Pilih titik ' + (index + 1) + ', ' + gpxFormatDistance(distance) + (elevation == null ? '' : ', elevasi ' + Math.round(elevation) + ' meter') + '">'
+        + '<td>' + (index + 1).toLocaleString('id-ID') + '</td><td>' + gpxFormatDistance(distance) + '</td>'
+        + '<td>' + (elevation == null ? '—' : Math.round(elevation) + ' m') + '</td>'
+        + '<td>' + coord[0].toFixed(5) + ', ' + coord[1].toFixed(5) + '</td></tr>');
+    }
+    body.innerHTML = rows.join('');
   }
 
   function gpxRenderElevationProfile(track) {
@@ -870,7 +973,12 @@
     let min = Math.min.apply(null, values), max = Math.max.apply(null, values);
     if (max - min < 20) { const mid = (max + min) / 2; min = mid - 10; max = mid + 10; }
     const range = max - min;
-    const xAt = function (i) { return pad.left + (i / Math.max(1, track.elevations.length - 1)) * plotW; };
+    const xAt = function (i) {
+      const index = Math.floor(i), next = Math.min(index + 1, track.elevations.length - 1), frac = i - index;
+      const a = track.cumulativeDistance[index] || 0, b = track.cumulativeDistance[next] || a;
+      const progress = track.totalDistanceM > 0 ? (a + (b - a) * frac) / track.totalDistanceM : i / Math.max(1, track.elevations.length - 1);
+      return pad.left + progress * plotW;
+    };
     const yAt = function (v) { return pad.top + ((max - v) / range) * plotH; };
     ctx.clearRect(0, 0, width, height);
     ctx.font = '9px system-ui, sans-serif';
@@ -883,28 +991,26 @@
     }
     ctx.beginPath();
     let started = false;
-    track.elevations.forEach(function (value, index) {
-      if (value === null) { started = false; return; }
+    const sampleStep = Math.max(1, Math.ceil(track.elevations.length / Math.max(160, Math.floor(plotW * 2))));
+    for (let index = 0; index < track.elevations.length; index += sampleStep) {
+      const value = track.elevations[index];
+      if (value === null) { started = false; continue; }
       if (!started) { ctx.moveTo(xAt(index), yAt(value)); started = true; }
       else ctx.lineTo(xAt(index), yAt(value));
-    });
+    }
     const gradient = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
     gradient.addColorStop(0, 'rgba(14, 165, 168, .30)'); gradient.addColorStop(1, 'rgba(14, 165, 168, .03)');
-    const line = new Path2D();
-    started = false;
-    track.elevations.forEach(function (value, index) {
-      if (value === null) { started = false; return; }
-      if (!started) { line.moveTo(xAt(index), yAt(value)); started = true; } else line.lineTo(xAt(index), yAt(value));
-    });
-    ctx.strokeStyle = '#0e9f9a'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(line);
+    ctx.strokeStyle = '#0e9f9a'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
     ctx.lineTo(width - pad.right, pad.top + plotH); ctx.lineTo(pad.left, pad.top + plotH); ctx.closePath();
     ctx.fillStyle = gradient; ctx.fill();
     ctx.fillStyle = '#748397'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('0', pad.left, height - 3);
     ctx.textAlign = 'right'; ctx.fillText(gpxFormatDistance(track.totalDistanceM), width - pad.right, height - 3);
-    const index = Math.max(0, Math.min(track.elevations.length - 1, Number(cursorIndex) || 0));
-    const value = track.elevations[index];
+    const position = Math.max(0, Math.min(track.elevations.length - 1, Number(cursorIndex) || 0));
+    const index = Math.floor(position), nextIndex = Math.min(index + 1, track.elevations.length - 1);
+    const a = track.elevations[index], b = track.elevations[nextIndex];
+    const value = a === null ? b : (b === null ? a : a + (b - a) * (position - index));
     if (value !== null) {
-      const x = xAt(index), y = yAt(value);
+      const x = xAt(position), y = yAt(value);
       ctx.setLineDash([3, 3]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + plotH); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
@@ -915,6 +1021,18 @@
   window.loadGPXTracksIntoPlayer = function (geojson, sourceItem) {
     gpxAnimReset();
     gpxCollectTracks(geojson, sourceItem);
+  };
+
+  window.gpxAnimSelectTrack = function (value) {
+    gpxAnimReset();
+    gpxProfileHoverIndex = -1;
+    const index = parseInt(value, 10);
+    gpxRenderElevationProfile(gpxTracks[index] || null);
+    gpxPointTablePage = 0;
+    gpxRenderPointTable(gpxTracks[index] || null, 0);
+    if (gpxTracks[index]) gpxFocusTrackPoint(gpxTracks[index].coords[0], 0.7);
+    const info = document.getElementById('gpxAnimInfo');
+    if (info && gpxTracks[index]) info.innerHTML = '<b>' + gpxTracks[index].name + '</b> | pilih titik pada profil atau tekan Play.';
   };
 
   function gpxAnimReset() {
@@ -973,7 +1091,7 @@
         }),
         zIndexOffset: 1000
       }).addTo(map);
-      map.flyToBounds(L.latLngBounds(latlngs), { padding: [60, 60], maxZoom: 7, duration: 0.6 });
+      gpxFocusTrackPoint(latlngs[0], 0.7);
     }
 
     gpxAnimPlaying = true;
@@ -1058,7 +1176,7 @@
         icon: L.divIcon({ className: 'gpx-anim-dot', html: '<span class="gpx-anim-dot-inner"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }),
         zIndexOffset: 1000
       }).addTo(map);
-      map.flyToBounds(L.latLngBounds(track.coords), { padding: [60, 60], maxZoom: 7, duration: 0.5 });
+      gpxFocusTrackPoint(track.coords[Math.round(target)] || track.coords[0], 0.6);
     }
 
     gpxAnimPos = target;
@@ -1136,23 +1254,17 @@
     const slider = document.getElementById('gpxAnimSlider');
     if (slider) slider.value = pct;
 
-    // Info jarak
-    let dist = 0;
-    for (let k = 1; k <= i; k++) {
-      dist += typeof window.geoArea !== 'undefined'
-        ? window.geoArea.lengthM([coords[k - 1], coords[k]])
-        : L.latLng(coords[k - 1]).distanceTo(L.latLng(coords[k]));
-    }
-    let totalDist = 0;
-    for (let k = 1; k < coords.length; k++) {
-      totalDist += typeof window.geoArea !== 'undefined'
-        ? window.geoArea.lengthM([coords[k - 1], coords[k]])
-        : L.latLng(coords[k - 1]).distanceTo(L.latLng(coords[k]));
-    }
-    const fmtDist = dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m';
-    const fmtTotal = totalDist >= 1000 ? (totalDist / 1000).toFixed(2) + ' km' : Math.round(totalDist) + ' m';
-    document.getElementById('gpxAnimInfo').innerHTML =
-      `<b>${track.name}</b> — ${fmtDist} / ${fmtTotal} — titik ${i + 1}/${coords.length}`;
+    const distances = track.cumulativeDistance || [];
+    const distance = (distances[i] || 0) + ((distances[Math.min(i + 1, last)] || 0) - (distances[i] || 0)) * frac;
+    const elevA = track.elevations && track.elevations[i];
+    const elevB = track.elevations && track.elevations[Math.min(i + 1, last)];
+    const elevation = elevA == null ? elevB : (elevB == null ? elevA : elevA + (elevB - elevA) * frac);
+    const fmtDist = gpxFormatDistance(distance);
+    const fmtTotal = gpxFormatDistance(track.totalDistanceM || 0);
+    const info = document.getElementById('gpxAnimInfo');
+    if (info) info.innerHTML = '<b>' + track.name + '</b> | ' + fmtDist + ' / ' + fmtTotal
+      + (elevation == null ? '' : ' | ' + Math.round(elevation) + ' m') + ' | titik ' + (i + 1) + '/' + coords.length;
+    if (gpxProfileHoverIndex < 0) gpxDrawElevationProfile(track, pos);
   }
 
   // Seluruh jalur menyala dengan gaya comet (tiap band diisi penuh)

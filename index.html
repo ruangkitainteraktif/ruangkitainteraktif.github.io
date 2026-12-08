@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261208-right-sheet-dock">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261208-gpx-profile-header-spacing">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -4298,7 +4298,16 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
           </div>
         </div>
         <div class="alat-card-body">
-          <select id="gpxTrackSelect" class="alat-anim-select" onchange="gpxAnimSelectTrack(this.value)" aria-label="Pilih jalur GPX"></select>
+          <div class="gpx-track-source-row">
+            <div class="gpx-manual-upload">
+              <input id="gpxManualUploadInput" type="file" accept=".gpx,.kmz,application/gpx+xml,application/vnd.google-earth.kmz" hidden onchange="loadManualTrackFile(this)">
+              <button type="button" class="gpx-manual-upload-btn" onclick="document.getElementById('gpxManualUploadInput').click()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5h14v-5"/></svg>
+                Unggah GPX / KMZ
+              </button>
+            </div>
+            <select id="gpxTrackSelect" class="alat-anim-select" onchange="gpxAnimSelectTrack(this.value)" aria-label="Pilih jalur GPX"></select>
+          </div>
           <div class="gpx-anim-bar">
             <button id="gpxAnimPlay" class="alat-anim-btn" onclick="gpxAnimToggle()">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -4327,15 +4336,31 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
             </button>
           </div>
-          <section class="gpx-elevation-card" aria-label="Profil elevasi jalur">
-            <div class="gpx-elevation-head">
+          <details class="gpx-elevation-card" aria-label="Profil elevasi jalur">
+            <summary class="gpx-elevation-head">
               <strong>Profil elevasi</strong>
               <span id="gpxElevationHover" aria-live="polite">Pilih titik pada grafik</span>
+            </summary>
+            <div class="gpx-elevation-content">
+              <div class="gpx-elevation-stats" id="gpxElevationStats"></div>
+              <canvas id="gpxElevationProfile" tabindex="0" role="img" aria-label="Grafik elevasi. Geser atau klik grafik untuk menelusuri jalur."></canvas>
+              <p id="gpxElevationEmpty" class="gpx-elevation-empty" hidden>Data elevasi tidak tersedia untuk track ini.</p>
             </div>
-            <div class="gpx-elevation-stats" id="gpxElevationStats"></div>
-            <canvas id="gpxElevationProfile" role="img" aria-label="Grafik elevasi. Geser atau klik grafik untuk menelusuri jalur."></canvas>
-            <p id="gpxElevationEmpty" class="gpx-elevation-empty" hidden>Data elevasi tidak tersedia untuk track ini.</p>
-          </section>
+          </details>
+          <details class="gpx-point-table-card" id="gpxPointTableCard">
+            <summary>Titik jalur <span id="gpxPointCount">0 titik</span></summary>
+            <div class="gpx-point-table-scroll">
+              <table class="gpx-point-table">
+                <thead><tr><th>No.</th><th>Jarak</th><th>Elevasi</th><th>Koordinat</th></tr></thead>
+                <tbody id="gpxPointTableBody"></tbody>
+              </table>
+            </div>
+            <div class="gpx-point-table-pager">
+              <button id="gpxPointPrev" type="button" aria-label="Halaman sebelumnya">‹ Sebelumnya</button>
+              <span id="gpxPointPage">Halaman 0 / 0</span>
+              <button id="gpxPointNext" type="button" aria-label="Halaman berikutnya">Berikutnya ›</button>
+            </div>
+          </details>
           <div id="gpxAnimInfo" class="gpx-anim-info">Pilih track lalu tekan Play.</div>
         </div>
       </div>
@@ -4461,7 +4486,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/cctv.js?v=20261207-geolocation-cctv-load-fix"></script>
     <script src="assets/js/geotrans-mitradarat.js?v=20261010-geonusa-no-auto-layer"></script>
     <script src="assets/js/detail-subtab.js"></script>
-     <script src="assets/js/alat-layers.js?v=20261204-geodata-import-close-sheet"></script>
+     <script src="assets/js/alat-layers.js?v=20261208-gpx-manual-upload"></script>
      <script src="assets/js/mountain-track-catalog.js?v=20261208-gpx-mountain-catalog"></script>
      <script src="assets/js/xy-table-import.js?v=20261102-v1"></script>
      <script src="assets/js/geoprocessing-core.js?v=20261107-gp-phase2-v1"></script>

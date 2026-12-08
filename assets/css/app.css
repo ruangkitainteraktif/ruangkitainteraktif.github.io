@@ -121,7 +121,7 @@
       left: 10px;
       bottom: 52px;
       z-index: 999;
-      width: min(300px, calc(100% - 32px));
+      width: min(440px, calc(100% - 32px));
       pointer-events: none;
     }
     .gpx-anim-map-overlay .alat-card { pointer-events: auto; }
@@ -11242,6 +11242,45 @@ details[open] > .gt-card-head::after {
       background: #0879bf; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: pointer;
     }
     .gpx-anim-info { margin-top: 8px; font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+    .gpx-track-source-row { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 8px; }
+    .gpx-track-source-row .alat-anim-select { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+    .gpx-manual-upload { display: flex; align-items: center; flex: 0 0 auto; }
+    .gpx-manual-upload-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 8px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: 10px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+    .gpx-manual-upload-btn:hover, .gpx-manual-upload-btn:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+    .gpx-manual-upload-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .gpx-elevation-card { margin-top: 9px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); }
+    .gpx-elevation-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 4px 10px; cursor: pointer; list-style: none; }
+    .gpx-elevation-head::-webkit-details-marker { display: none; }
+    .gpx-elevation-head::marker { content: ''; }
+    .gpx-elevation-head:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; border-radius: 9px; }
+    .gpx-elevation-content { padding: 0 9px 6px; border-top: 1px solid var(--border-color); }
+    .gpx-elevation-head strong { color: var(--text-primary); font-size: 10px; }
+    .gpx-elevation-head span { overflow: hidden; color: var(--text-tertiary); font-size: 9px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+    .gpx-elevation-stats { display: flex; justify-content: space-between; gap: 6px; margin: 5px 0 1px; color: var(--text-tertiary); font-size: 8px; }
+    .gpx-elevation-stats span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .gpx-elevation-stats b { overflow: hidden; color: var(--text-primary); font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    #gpxElevationProfile { display: block; width: 100%; height: 76px; outline: none; cursor: crosshair; touch-action: pan-y; }
+    #gpxElevationProfile[hidden] { display: none; }
+    #gpxElevationProfile:focus-visible { border-radius: 4px; outline: 2px solid var(--border-focus); outline-offset: 1px; }
+    .gpx-elevation-empty { margin: 10px 0 6px; color: var(--text-tertiary); font-size: 9px; }
+    [data-theme="dark"] .gpx-elevation-card { border-color: var(--border-color); background: var(--bg-tertiary); }
+    .gpx-point-table-card { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-primary); color: var(--text-primary); }
+    .gpx-point-table-card summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 0 9px; cursor: pointer; font-size: 10px; font-weight: 700; }
+    .gpx-point-table-card summary span { color: var(--text-tertiary); font-size: 9px; font-weight: 500; }
+    .gpx-point-table-scroll { max-height: 180px; overflow: auto; border-top: 1px solid var(--border-color); }
+    .gpx-point-table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 9px; font-variant-numeric: tabular-nums; }
+    .gpx-point-table th { position: sticky; top: 0; z-index: 1; padding: 6px 7px; background: var(--bg-secondary); color: var(--text-tertiary); text-align: left; font-size: 8px; }
+    .gpx-point-table td { padding: 5px 7px; border-top: 1px solid var(--border-color); color: var(--text-secondary); white-space: nowrap; }
+    .gpx-point-table tbody tr { cursor: pointer; }
+    .gpx-point-table tbody tr:hover, .gpx-point-table tbody tr:focus-visible { outline: none; background: var(--bg-card-hover); }
+    .gpx-point-table-pager { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--border-color); color: var(--text-tertiary); font-size: 9px; }
+    .gpx-point-table-pager button { min-height: 27px; padding: 3px 7px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; cursor: pointer; }
+    .gpx-point-table-pager button:disabled { cursor: default; opacity: .45; }
+    #gpxAnimControls { display: flex; flex-direction: column; max-height: min(70dvh, 640px); }
+    #gpxAnimControls > .alat-card-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+    @media (max-width: 768px) {
+      #gpxAnimControls { max-height: min(58dvh, 560px); }
+    }
     /* Marker animasi modern (dot berdenyut) */
     .gpx-anim-dot { background: transparent; border: 0; }
     .gpx-anim-dot-inner {
@@ -18801,4 +18840,32 @@ body:is(
   #gunung-track-sheet .mountain-track-controls { grid-template-columns: minmax(0, 1fr) minmax(126px, 0.48fr); gap: 6px 8px; }
   #gunung-track-sheet .mountain-track-row { gap: 6px; }
   #gunung-track-sheet .mountain-track-load { min-width: 74px; padding-inline: 6px; }
+}
+
+@media (max-width: 768px) {
+  #gunung-track-sheet:not(.sheet-minimized) {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--sheet-h, 50dvh);
+    max-height: 100dvh;
+    border-radius: 18px 18px 0 0;
+    transform: translateY(100%);
+  }
+  #gunung-track-sheet.sheet-open:not(.sheet-minimized) {
+    transform: translateY(0);
+    visibility: visible;
+  }
+  #gunung-track-sheet.sheet-minimized {
+    top: 100px;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(250px, calc(100vw - 48px));
+    height: 36px;
+    border-radius: 14px;
+    transform: translateX(-50%);
+  }
 }
