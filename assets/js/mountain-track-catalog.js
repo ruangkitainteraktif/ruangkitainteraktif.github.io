@@ -109,6 +109,29 @@
     return loadPromise;
   }
 
+  function populatePlayerCatalog() {
+    var select = document.getElementById('gpxCatalogSelect');
+    if (!select) return Promise.resolve();
+    if (select.dataset.ready === 'true' && manifest) return Promise.resolve(manifest);
+    select.disabled = true;
+    select.replaceChildren(new Option('Memuat katalog tracking…', ''));
+    return loadManifest().then(function (data) {
+      var options = [new Option('Katalog tracking', '')];
+      data.tracks.forEach(function (track, index) {
+        options.push(new Option(track.name + ' · ' + track.province, String(index)));
+      });
+      select.replaceChildren.apply(select, options);
+      select.dataset.ready = 'true';
+      return data;
+    }).catch(function (error) {
+      select.replaceChildren(new Option('Katalog gagal dimuat · coba lagi', ''));
+      select.dataset.ready = 'false';
+      throw error;
+    }).finally(function () {
+      select.disabled = false;
+    });
+  }
+
   function renderCatalog() {
     shell();
     var status = document.getElementById('mountain-track-status');
@@ -126,7 +149,7 @@
     });
   }
 
-  function loadTrack(index, button) {
+  function loadTrack(index, button, keepPlayerOpen) {
     var track = manifest && manifest.tracks[index];
     if (!track) return;
     var currentRequest = ++requestId;
@@ -160,7 +183,7 @@
       if (typeof window.loadGPXTracksIntoPlayer !== 'function') throw new Error('Player animasi belum siap');
       window.loadGPXTracksIntoPlayer(geojson, activeLayer);
       if (status) status.textContent = track.name + ' dimuat. Gunakan player Animasi Track untuk memutarnya.';
-      if (window.SheetDrag) window.SheetDrag.close(SHEET_ID);
+      if (keepPlayerOpen !== true && window.SheetDrag) window.SheetDrag.close(SHEET_ID);
     }).catch(function (error) {
       if (status) status.textContent = 'Track gagal dimuat: ' + error.message;
     }).finally(function () {
@@ -170,6 +193,8 @@
       }
     });
   }
+
+  window.populateGpxCatalogForPlayer = populatePlayerCatalog;
 
   window.toggleGunungTrackCatalog = function (open) {
     if (!window.SheetDrag) return;
@@ -199,6 +224,29 @@
     if (close) close.addEventListener('click', function () { window.SheetDrag.close(SHEET_ID); });
     var minimize = document.getElementById('gunung-track-sheet-minimize');
     if (minimize) minimize.addEventListener('click', function () { window.SheetDrag.toggleMinimize(SHEET_ID); });
+    var playerCatalog = document.getElementById('gpxCatalogSelect');
+    if (playerCatalog) playerCatalog.addEventListener('change', function () {
+      var download = document.getElementById('gpxCatalogDownload');
+      var index = Number(playerCatalog.value);
+      var track = playerCatalog.value !== '' && Number.isInteger(index) ? manifest.tracks[index] : null;
+      if (download) {
+        if (track && track.sourceUrl) {
+          download.href = SAFELINK_BASE_URL + encodeURIComponent(track.sourceUrl);
+          download.target = '_blank';
+          download.rel = 'noopener noreferrer';
+          download.setAttribute('aria-disabled', 'false');
+          download.removeAttribute('tabindex');
+          download.setAttribute('aria-label', 'Unduh GPX ' + track.name);
+        } else {
+          download.removeAttribute('href');
+          download.removeAttribute('target');
+          download.setAttribute('aria-disabled', 'true');
+          download.tabIndex = -1;
+          download.setAttribute('aria-label', 'Pilih track untuk mengunduh GPX');
+        }
+      }
+      if (track) loadTrack(index, null, true);
+    });
     content.addEventListener('input', function (event) {
       if (event.target.id === 'mountain-track-search') renderRows();
     });

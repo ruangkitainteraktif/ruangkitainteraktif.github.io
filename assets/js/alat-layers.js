@@ -1023,6 +1023,46 @@
     gpxCollectTracks(geojson, sourceItem);
   };
 
+  window.isGpxAnimationPlayerOpen = function () {
+    const overlay = document.getElementById('gpxAnimMapOverlay');
+    const ctrl = document.getElementById('gpxAnimControls');
+    return !!(overlay && ctrl && overlay.style.display !== 'none' && ctrl.style.display !== 'none' && !overlay.classList.contains('gpx-anim-minimized'));
+  };
+
+  window.toggleGpxAnimationPlayer = function (open) {
+    const overlay = document.getElementById('gpxAnimMapOverlay');
+    const ctrl = document.getElementById('gpxAnimControls');
+    if (!overlay || !ctrl) return;
+    const shouldOpen = typeof open === 'boolean' ? open : !window.isGpxAnimationPlayerOpen();
+    if (!shouldOpen) {
+      overlay.style.display = 'none';
+      overlay.classList.remove('gpx-anim-minimized');
+      return;
+    }
+    overlay.style.display = '';
+    overlay.classList.remove('gpx-anim-minimized');
+    ctrl.style.display = '';
+    const body = ctrl.querySelector('.alat-card-body');
+    if (body) body.style.display = '';
+    const trackSelect = document.getElementById('gpxTrackSelect');
+    if (trackSelect && !gpxTracks.length && !trackSelect.options.length) {
+      trackSelect.appendChild(new Option('Pilih track dari katalog atau unggah file', ''));
+      trackSelect.disabled = true;
+    } else if (trackSelect) {
+      trackSelect.disabled = false;
+    }
+    if (!gpxTracks.length) {
+      const info = document.getElementById('gpxAnimInfo');
+      if (info) info.textContent = 'Pilih track dari katalog GPX atau unggah file GPX/KMZ.';
+    }
+    if (typeof window.populateGpxCatalogForPlayer === 'function') {
+      window.populateGpxCatalogForPlayer().catch(function (error) {
+        console.warn('Katalog GPX tidak dapat dimuat:', error);
+      });
+    }
+    window.setTimeout(function () { if (map && map.invalidateSize) map.invalidateSize(); }, 50);
+  };
+
   window.gpxAnimSelectTrack = function (value) {
     gpxAnimReset();
     gpxProfileHoverIndex = -1;

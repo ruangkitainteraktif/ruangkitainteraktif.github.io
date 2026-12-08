@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261208-gpx-profile-header-spacing">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261208-gpx-catalog-download">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -558,7 +558,7 @@
         <span>Transjakarta</span>
         <span class="ql-badge">NEW</span>
       </button>
-      <button type="button" class="ql-btn" id="qlGunungTrack" title="Katalog track pendakian gunung Indonesia">
+      <button type="button" class="ql-btn" id="qlGunungTrack" title="Player animasi dan katalog GPX pendakian">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m3 19 6-11 3 5 2-3 7 9H3Z"/>
           <path d="m7 19 3-5 2 3 2-2 3 4M9 8l1.5 2.5"/>
@@ -4308,6 +4308,12 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             </div>
             <select id="gpxTrackSelect" class="alat-anim-select" onchange="gpxAnimSelectTrack(this.value)" aria-label="Pilih jalur GPX"></select>
           </div>
+          <div class="gpx-catalog-row">
+            <select id="gpxCatalogSelect" class="gpx-catalog-select" aria-label="Katalog tracking">
+              <option value="">Katalog tracking</option>
+            </select>
+            <a id="gpxCatalogDownload" class="gpx-catalog-download" aria-label="Unduh track GPX pilihan" aria-disabled="true" tabindex="-1">Unduh GPX</a>
+          </div>
           <div class="gpx-anim-bar">
             <button id="gpxAnimPlay" class="alat-anim-btn" onclick="gpxAnimToggle()">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -4427,7 +4433,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261208-exclusive-right-sheets"></script>
-  <script src="assets/js/map-core.js?v=20261207-mobile-dock-observer"></script>
+  <script src="assets/js/map-core.js?v=20261208-gpx-quicklayer-catalog-player"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4486,8 +4492,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/cctv.js?v=20261207-geolocation-cctv-load-fix"></script>
     <script src="assets/js/geotrans-mitradarat.js?v=20261010-geonusa-no-auto-layer"></script>
     <script src="assets/js/detail-subtab.js"></script>
-     <script src="assets/js/alat-layers.js?v=20261208-gpx-manual-upload"></script>
-     <script src="assets/js/mountain-track-catalog.js?v=20261208-gpx-mountain-catalog"></script>
+     <script src="assets/js/alat-layers.js?v=20261208-gpx-quicklayer-catalog-player"></script>
+     <script src="assets/js/mountain-track-catalog.js?v=20261208-gpx-catalog-download"></script>
      <script src="assets/js/xy-table-import.js?v=20261102-v1"></script>
      <script src="assets/js/geoprocessing-core.js?v=20261107-gp-phase2-v1"></script>
      <script src="assets/js/geoprocessing.js?v=20261107-gp-pane-v3"></script>
