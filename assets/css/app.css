@@ -2641,6 +2641,7 @@
     .ql-btn.active { color: #fff; border-color: transparent; }
     #qlHotspot.active      { background: #dc2626; }
     #qlTransjakarta.active { background: #2563eb; }
+    #qlGunungTrack.active  { background: #0e7490; }
     #qlPm25.active        { background: #7c3aed; }
     #qlWind.active        { background: #0ea5e9; }
     #qlHujan.active       { background: #06b6d4; }
@@ -7256,7 +7257,7 @@
        panel sisi kanan di desktop, bottom sheet di mobile, chip saat
        diminimize. Sheet ini bukan pola baru, dan tidak boleh punya
        perilaku berbeda dari yang sudah dipakai. */
-    :is(#transjakarta-sheet, #transjogja-sheet) {
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) {
       display: flex;
       position: fixed;
       top: 120px;
@@ -7264,7 +7265,7 @@
       bottom: 12px;
       left: auto;
       z-index: 1100;
-      width: min(390px, calc(100vw - 106px));
+      width: min(380px, calc(100vw - 106px));
       height: auto;
       flex-direction: column;
       overflow: hidden;
@@ -7276,22 +7277,27 @@
       transition: transform .3s ease-in-out, visibility .3s;
       color: var(--text-primary);
     }
-    :is(#transjakarta-sheet, #transjogja-sheet).sheet-open { transform: translateX(0); visibility: visible; }
+    #gunung-track-sheet { top: 0; right: 0; bottom: 0; border-radius: 0; }
+    #gunung-track-sheet > .sheet-resize-handle { position: absolute; z-index: 1201; top: 0; right: auto; bottom: 0; left: 0; width: 12px; cursor: ew-resize; touch-action: none; background: linear-gradient(270deg, transparent 0 5px, color-mix(in srgb, var(--border-color) 65%, transparent) 5px 7px, transparent 7px); }
+    #gunung-track-sheet.sheet-minimized > .sheet-resize-handle { display: none; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-open { transform: translateX(0); visibility: visible; }
     body.transjakarta-sheet-open:not(.transjakarta-sheet-minimized) .leaflet-bottom.leaflet-right { right: calc(min(390px, calc(100vw - 106px)) + 28px); }
     body.transjogja-sheet-open:not(.transjogja-sheet-minimized) .leaflet-bottom.leaflet-right { right: calc(min(390px, calc(100vw - 106px)) + 28px); }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-handle { display: none; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid var(--border-color); }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-title, :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-actions { display: flex; align-items: center; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-title { gap: 7px; color: var(--text-primary); font-size: 13px; font-weight: 700; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-sub { display: block; font-size: 10px; font-weight: 500; color: var(--text-tertiary); }
-    :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized .tj-sheet-sub { display: none; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-actions { gap: 6px; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-minimize, :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-close { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-tertiary); cursor: pointer; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-close { font-size: 16px; }
-    :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 12px 16px; -webkit-overflow-scrolling: touch; }
+    body.gunung-track-sheet-open:not(.gunung-track-sheet-minimized) .leaflet-bottom.leaflet-right { right: calc(min(380px, calc(100vw - 106px)) + 28px); }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-handle { display: none; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid var(--border-color); }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-title, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-actions { display: flex; align-items: center; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-title { gap: 7px; color: var(--text-primary); font-size: 13px; font-weight: 700; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-sub { display: block; font-size: 10px; font-weight: 500; color: var(--text-tertiary); }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized .tj-sheet-sub { display: none; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-actions { gap: 6px; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-minimize, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-close { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-tertiary); cursor: pointer; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-close { font-size: 16px; }
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 12px 16px; -webkit-overflow-scrolling: touch; }
     @media (min-width: 769px) {
       :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized { top: auto; right: auto; bottom: 68px; left: 50%; width: min(300px, calc(100vw - 24px)); height: 52px; transform: translateX(-50%); z-index: 100; }
-      :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized .tj-sheet-body { display: none; }
+      #gunung-track-sheet.sheet-minimized { top: auto; right: auto; bottom: 68px; left: 50%; width: min(330px, calc(100vw - 24px)); height: 52px; transform: translateX(-50%); z-index: 100; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized .tj-sheet-body { display: none; }
     }
 
 /* Kontrol Jalur di sheet, dan kartu halte yang jadi tombol. */
@@ -8525,7 +8531,7 @@
       [data-theme="dark"] .tj-route-compare th, [data-theme="dark"] .tj-route-compare td { border-bottom-color: #334155; }
       [data-theme="dark"] .tj-route-compare tr.is-selected td { background: #164e63; color: #cffafe; }
       [data-theme="dark"] .tj-route-compare td small { color: #67e8f9; }
-      :is(#transjakarta-sheet, #transjogja-sheet) {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) {
         top: auto;
         display: flex;
         position: fixed;
@@ -8545,8 +8551,8 @@
         transform: translateY(100%);
         transition: transform .3s ease-in-out, visibility .3s;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet).sheet-open { transform: translateY(0); visibility: visible; }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-handle {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-open { transform: translateY(0); visibility: visible; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-handle {
         display: flex;
         width: 36px;
         height: 4px;
@@ -8555,22 +8561,22 @@
         border-radius: 999px;
         background: #cbd5e1;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-head {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 16px 10px;
         border-bottom: 1px solid #e8eef3;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-title,
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-actions {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-title,
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-actions {
         display: flex;
         align-items: center;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-title { gap: 6px; color: #1e293b; font-size: 13px; font-weight: 700; }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-actions { gap: 6px; }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-minimize,
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-close {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-title { gap: 6px; color: #1e293b; font-size: 13px; font-weight: 700; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-actions { gap: 6px; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-minimize,
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-close {
         display: grid;
         width: 28px;
         height: 28px;
@@ -8581,19 +8587,21 @@
         color: #64748b;
         cursor: pointer;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-close { font-size: 16px; }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-minimize:hover,
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-close:hover { background: #e2e8f0; color: #334155; }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-minimize:focus-visible,
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-close:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
-      :is(#transjakarta-sheet, #transjogja-sheet) .tj-sheet-body {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-close { font-size: 16px; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-minimize:hover,
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-close:hover { background: #e2e8f0; color: #334155; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-minimize:focus-visible,
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-close:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet) .tj-sheet-body {
         flex: 1 1 auto;
         min-height: 0;
         overflow: auto;
         padding: 0 12px 16px;
         -webkit-overflow-scrolling: touch;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized {
+      #gunung-track-sheet { right: 0; border-radius: 16px 16px 0 0; }
+      #gunung-track-sheet > .sheet-resize-handle { display: none; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized {
         top: 100px;
         right: auto;
         bottom: auto;
@@ -8610,9 +8618,9 @@
         transform: translateX(-50%);
         z-index: 100;
       }
-      :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized .tj-sheet-handle,
-      :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized .tj-sheet-body { display: none; }
-      :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized .tj-sheet-head {
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized .tj-sheet-handle,
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized .tj-sheet-body { display: none; }
+      :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized .tj-sheet-head {
         min-height: 36px;
         box-sizing: border-box;
         padding: 4px 12px;
@@ -16881,7 +16889,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   body.sheet-terbuka :is(
     #hotspot-sheet.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
-    :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized,
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
     #geotools-sheet.gs-sheet-minimized,
     #geodata-sheet.geodata-sheet-minimized,
@@ -16994,7 +17002,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   #attr-table-sheet.attr-table-sheet-minimized > .sheet-resize-handle,
   #legendSidebar.lg-sidebar-minimized > .sheet-resize-handle { display: none; }
 
-  :is(#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel).desktop-sheet-resizing {
+  :is(#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#gunung-track-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel).desktop-sheet-resizing {
     transition: none !important;
     user-select: none;
   }
@@ -17483,7 +17491,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   :is(
     #hotspot-sheet.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
-    :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized,
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
     #geotools-sheet.gs-sheet-minimized,
     #geodata-sheet.geodata-sheet-minimized,
@@ -17520,7 +17528,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   :is(
     #hotspot-sheet.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
-    :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized,
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
     #geotools-sheet.gs-sheet-minimized,
     #geodata-sheet.geodata-sheet-minimized,
@@ -17547,7 +17555,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   :is(
     #hotspot-sheet.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
-    :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized,
+    :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
     #geotools-sheet.gs-sheet-minimized,
     #geodata-sheet.geodata-sheet-minimized,
@@ -17562,8 +17570,8 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   ) :is(.hs-sheet-body, .gp-sheet-body, .tj-sheet-body, .ais-sheet-body, .gs-sheet-body, .geodata-sheet-body, .bhumi-persil-sheet-content, .at-sheet-body, .lg-sidebar-body, .dm-sidebar-body, .al-sidebar-body, .pa-body, .detail-panel-body) { display: none !important; }
 }
 @media (min-width: 769px) {
-  :is(#hotspot-sheet.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) :is(button, .hs-sheet-title, .gp-sheet-title, .tj-sheet-title, .ais-sheet-title, .gs-sheet-title, .geodata-sheet-title, .bhumi-persil-sheet-title, .at-sheet-title, .lg-sidebar-title, .dm-sidebar-title, .al-sidebar-title, .pa-title, .detail-panel-title) { font-size: 11px !important; }
-  :is(#hotspot-sheet.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) button {
+  :is(#hotspot-sheet.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) :is(button, .hs-sheet-title, .gp-sheet-title, .tj-sheet-title, .ais-sheet-title, .gs-sheet-title, .geodata-sheet-title, .bhumi-persil-sheet-title, .at-sheet-title, .lg-sidebar-title, .dm-sidebar-title, .al-sidebar-title, .pa-title, .detail-panel-title) { font-size: 11px !important; }
+  :is(#hotspot-sheet.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) button {
     box-sizing: border-box !important;
     width: 26px !important;
     min-width: 26px !important;
@@ -17978,6 +17986,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     #hotspot-sheet.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
     #transjakarta-sheet.sheet-minimized,
+    #gunung-track-sheet.sheet-minimized,
     #transjogja-sheet.sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
     #geotools-sheet.gs-sheet-minimized,
@@ -18743,6 +18752,7 @@ body:is(
   .geopangan-sheet-open:not(.geopangan-sheet-minimized),
   .transjakarta-sheet-open:not(.transjakarta-sheet-minimized),
   .transjogja-sheet-open:not(.transjogja-sheet-minimized),
+  .gunung-track-sheet-open:not(.gunung-track-sheet-minimized),
   .geotools-sheet-open:not(.geotools-sheet-minimized),
   .geodata-sheet-open:not(.geodata-sheet-minimized),
   .attr-table-sheet-open:not(.attr-table-sheet-minimized),
@@ -18754,4 +18764,41 @@ body:is(
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+#gunung-track-sheet .mountain-track-catalog { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+#gunung-track-sheet .mountain-track-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 0.42fr); gap: 6px 10px; align-items: center; }
+#gunung-track-sheet .mountain-track-region-label { color: var(--text-tertiary); font-size: 10px; font-weight: 700; }
+#gunung-track-sheet #mountain-track-search,
+#gunung-track-sheet #mountain-track-region { box-sizing: border-box; width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: 12px; }
+#gunung-track-sheet #mountain-track-search { grid-column: 1 / -1; }
+#gunung-track-sheet .mountain-track-status { margin: 0; color: var(--text-tertiary); font-size: 10px; }
+#gunung-track-sheet .mountain-track-list { display: flex; flex-direction: column; min-height: 0; }
+#gunung-track-sheet .mountain-track-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--border-color); }
+#gunung-track-sheet .mountain-track-details { min-width: 0; }
+#gunung-track-sheet .mountain-track-details h3 { overflow: hidden; margin: 0; color: var(--text-primary); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+#gunung-track-sheet .mountain-track-details p { margin: 3px 0 0; color: var(--text-tertiary); font-size: 10px; }
+#gunung-track-sheet .mountain-track-source { display: inline-block; margin-top: 3px; color: var(--accent); font-size: 10px; text-decoration: none; }
+#gunung-track-sheet .mountain-track-source:hover { text-decoration: underline; }
+#gunung-track-sheet .mountain-track-load { flex: 0 0 auto; min-width: 82px; min-height: 36px; padding: 6px 9px; border: 1px solid var(--accent); border-radius: 8px; background: var(--bg-primary); color: var(--accent); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+#gunung-track-sheet .mountain-track-load:hover:not(:disabled) { background: var(--bg-card-hover); }
+#gunung-track-sheet .mountain-track-load:focus-visible,
+#gunung-track-sheet #mountain-track-search:focus-visible,
+#gunung-track-sheet #mountain-track-region:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+#gunung-track-sheet .mountain-track-load:disabled { cursor: wait; opacity: .65; }
+#gunung-track-sheet .mountain-track-empty { margin: 0; padding: 18px 8px; color: var(--text-tertiary); font-size: 12px; text-align: center; }
+#gunung-track-sheet .mountain-track-credit { margin: 5px 0 0; padding-top: 10px; border-top: 1px solid var(--border-color); color: var(--text-tertiary); font-size: 10px; line-height: 1.5; }
+#gunung-track-sheet .mountain-track-credit a { color: var(--accent); }
+[data-theme="dark"] #gunung-track-sheet { background: var(--bg-secondary); color: var(--text-primary); }
+[data-theme="dark"] #gunung-track-sheet .tj-sheet-head { border-bottom-color: var(--border-color); }
+[data-theme="dark"] #gunung-track-sheet .tj-sheet-title { color: var(--text-primary); }
+[data-theme="dark"] #gunung-track-sheet .tj-sheet-minimize,
+[data-theme="dark"] #gunung-track-sheet .tj-sheet-close { background: var(--bg-tertiary); color: var(--text-secondary); }
+[data-theme="dark"] #gunung-track-sheet .tj-sheet-minimize:hover,
+[data-theme="dark"] #gunung-track-sheet .tj-sheet-close:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+@media (max-width: 420px) {
+  #gunung-track-sheet .mountain-track-controls { grid-template-columns: minmax(0, 1fr) minmax(126px, 0.48fr); gap: 6px 8px; }
+  #gunung-track-sheet .mountain-track-row { gap: 6px; }
+  #gunung-track-sheet .mountain-track-load { min-width: 74px; padding-inline: 6px; }
 }

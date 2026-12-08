@@ -45,7 +45,7 @@
   var desktopResize = null;
 
   /* Resize sheet kanan dari tepi kirinya pada desktop. */
-  var SELECTOR_SHEET_DESKTOP = '#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel';
+  var SELECTOR_SHEET_DESKTOP = '#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#gunung-track-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel';
   document.addEventListener('pointerdown', function (e) {
     if (window.innerWidth <= BATAS_MOBILE || e.button !== 0) return;
     var handle = e.target.closest && e.target.closest('[data-sheet-resize="left"]');

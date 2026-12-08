@@ -679,6 +679,8 @@
   let gpxAnimLastTs = 0;
   let gpxAnimFinished = false;  // true bila animasi telah sampai ujung (jalur penuh menyala)
   let gpxAnimTileCache = {};   // cache tile gambar Carto untuk export
+  let gpxProfileReady = false;
+  let gpxProfileHoverIndex = -1;
   const GPX_PTS_PER_SEC = 50;  // kecepatan dasar poin/detik (1x) — seimbang: ekor komet tetap terlihat (~12 dtk) & putar penuh ~2 menit
   const GPX_COMET_BASE_TAIL = 380;   // jumlah titik ekor komet pada 1x
   const GPX_COMET_SEGMENTS = 32;      // jumlah band → gradien halus kepala→ekor
@@ -702,20 +704,14 @@
     gpxTracks = [];
     geojson.features.forEach(f => {
       if (f.geometry && f.geometry.type === 'LineString' && f.geometry.coordinates.length > 1) {
-        gpxTracks.push({
-          name: f.properties && f.properties.name ? f.properties.name : 'Track ' + (gpxTracks.length + 1),
-          coords: f.geometry.coordinates.map(c => [c[1], c[0]]) // [lat, lng]
-        });
+        gpxTracks.push(gpxPrepareTrack(f.properties && f.properties.name ? f.properties.name : 'Track ' + (gpxTracks.length + 1), f.geometry.coordinates));
       }
     });
     // Also collect MultiLineString
     geojson.features.forEach(f => {
       if (f.geometry && f.geometry.type === 'MultiLineString') {
         f.geometry.coordinates.forEach((line, i) => {
-          gpxTracks.push({
-            name: (f.properties && f.properties.name ? f.properties.name : 'Track') + (i > 0 ? ' ' + (i + 1) : ''),
-            coords: line.map(c => [c[1], c[0]])
-          });
+          gpxTracks.push(gpxPrepareTrack((f.properties && f.properties.name ? f.properties.name : 'Track') + (i > 0 ? ' ' + (i + 1) : ''), line));
         });
       }
     });
@@ -757,7 +753,169 @@
       sel.appendChild(opt);
     });
     document.getElementById('gpxAnimInfo').textContent = 'Pilih track lalu tekan Play.';
+    gpxInitElevationProfile();
+    gpxRenderElevationProfile(gpxTracks[0]);
   }
+
+  function gpxPrepareTrack(name, rawCoords) {
+    const coords = [];
+    const elevations = [];
+    const cumulativeDistance = [0];
+    let totalDistanceM = 0;
+    let gainM = 0;
+    let minElevation = Infinity;
+    let maxElevation = -Infinity;
+    let previousElevation = null;
+    rawCoords.forEach(function (c, index) {
+      coords.push([c[1], c[0]]);
+      const elevation = c.length > 2 && Number.isFinite(Number(c[2])) ? Number(c[2]) : null;
+      elevations.push(elevation);
+      if (elevation !== null) {
+        minElevation = Math.min(minElevation, elevation);
+        maxElevation = Math.max(maxElevation, elevation);
+        if (previousElevation !== null && elevation > previousElevation) gainM += elevation - previousElevation;
+        previousElevation = elevation;
+      }
+      if (index > 0) {
+        totalDistanceM += L.latLng(coords[index - 1]).distanceTo(L.latLng(coords[index]));
+        cumulativeDistance.push(totalDistanceM);
+      }
+    });
+    return {
+      name: name,
+      coords: coords,
+      elevations: elevations,
+      cumulativeDistance: cumulativeDistance,
+      totalDistanceM: totalDistanceM,
+      gainM: gainM,
+      minElevation: minElevation === Infinity ? null : minElevation,
+      maxElevation: maxElevation === -Infinity ? null : maxElevation
+    };
+  }
+
+  function gpxProfileTrack() {
+    const select = document.getElementById('gpxTrackSelect');
+    const index = select ? parseInt(select.value, 10) : 0;
+    return gpxTracks[index] || null;
+  }
+
+  function gpxInitElevationProfile() {
+    if (gpxProfileReady) return;
+    const canvas = document.getElementById('gpxElevationProfile');
+    if (!canvas) return;
+    gpxProfileReady = true;
+    const locate = function (event) {
+      const rect = canvas.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
+      const track = gpxProfileTrack();
+      if (!track) return;
+      gpxProfileHoverIndex = Math.round(pct * (track.coords.length - 1));
+      gpxDrawElevationProfile(track, gpxProfileHoverIndex);
+      const hover = document.getElementById('gpxElevationHover');
+      const elevation = track.elevations[gpxProfileHoverIndex];
+      const distance = track.cumulativeDistance[gpxProfileHoverIndex] || 0;
+      if (hover) hover.textContent = gpxFormatDistance(distance) + (elevation === null ? '' : ' · ' + Math.round(elevation) + ' m');
+    };
+    canvas.addEventListener('pointermove', locate);
+    canvas.addEventListener('pointerleave', function () {
+      gpxProfileHoverIndex = -1;
+      gpxDrawElevationProfile(gpxProfileTrack(), Math.round(gpxAnimPos));
+      const hover = document.getElementById('gpxElevationHover');
+      if (hover) hover.textContent = 'Pilih titik pada grafik';
+    });
+    canvas.addEventListener('click', function (event) {
+      locate(event);
+      const track = gpxProfileTrack();
+      if (!track || track.coords.length < 2) return;
+      gpxAnimSeek((gpxProfileHoverIndex / (track.coords.length - 1)) * 100);
+    });
+    if (window.ResizeObserver) new ResizeObserver(function () { gpxDrawElevationProfile(gpxProfileTrack(), Math.round(gpxAnimPos)); }).observe(canvas);
+  }
+
+  function gpxFormatDistance(meters) {
+    return meters >= 1000 ? (meters / 1000).toFixed(2) + ' km' : Math.round(meters) + ' m';
+  }
+
+  function gpxRenderElevationProfile(track) {
+    const canvas = document.getElementById('gpxElevationProfile');
+    const empty = document.getElementById('gpxElevationEmpty');
+    const stats = document.getElementById('gpxElevationStats');
+    const hover = document.getElementById('gpxElevationHover');
+    if (!canvas || !track) return;
+    const hasElevation = track.elevations.some(function (value) { return value !== null; });
+    canvas.hidden = !hasElevation;
+    if (empty) empty.hidden = hasElevation;
+    if (hover) hover.textContent = hasElevation ? 'Pilih titik pada grafik' : 'Tanpa data elevasi';
+    if (stats) stats.innerHTML = hasElevation
+      ? '<span>Jarak <b>' + gpxFormatDistance(track.totalDistanceM) + '</b></span><span>Elevasi <b>' + Math.round(track.minElevation) + '–' + Math.round(track.maxElevation) + ' m</b></span><span>Tanjakan <b>+' + Math.round(track.gainM) + ' m</b></span>'
+      : '<span>Jarak <b>' + gpxFormatDistance(track.totalDistanceM) + '</b></span><span>Elevasi <b>tidak tersedia</b></span>';
+    gpxDrawElevationProfile(track, Math.round(gpxAnimPos));
+  }
+
+  function gpxDrawElevationProfile(track, cursorIndex) {
+    const canvas = document.getElementById('gpxElevationProfile');
+    if (!canvas || !track || canvas.hidden || !track.elevations) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const width = rect.width, height = rect.height;
+    const pad = { left: 36, right: 8, top: 8, bottom: 18 };
+    const plotW = width - pad.left - pad.right, plotH = height - pad.top - pad.bottom;
+    const values = track.elevations.filter(function (value) { return value !== null; });
+    if (!values.length || plotW <= 0 || plotH <= 0) return;
+    let min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+    if (max - min < 20) { const mid = (max + min) / 2; min = mid - 10; max = mid + 10; }
+    const range = max - min;
+    const xAt = function (i) { return pad.left + (i / Math.max(1, track.elevations.length - 1)) * plotW; };
+    const yAt = function (v) { return pad.top + ((max - v) / range) * plotH; };
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = '9px system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    for (let tick = 0; tick < 3; tick++) {
+      const value = max - (range * tick / 2), y = pad.top + plotH * tick / 2;
+      ctx.strokeStyle = 'rgba(120, 145, 165, .22)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width - pad.right, y); ctx.stroke();
+      ctx.fillStyle = '#748397'; ctx.textAlign = 'right'; ctx.fillText(Math.round(value) + 'm', pad.left - 5, y);
+    }
+    ctx.beginPath();
+    let started = false;
+    track.elevations.forEach(function (value, index) {
+      if (value === null) { started = false; return; }
+      if (!started) { ctx.moveTo(xAt(index), yAt(value)); started = true; }
+      else ctx.lineTo(xAt(index), yAt(value));
+    });
+    const gradient = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+    gradient.addColorStop(0, 'rgba(14, 165, 168, .30)'); gradient.addColorStop(1, 'rgba(14, 165, 168, .03)');
+    const line = new Path2D();
+    started = false;
+    track.elevations.forEach(function (value, index) {
+      if (value === null) { started = false; return; }
+      if (!started) { line.moveTo(xAt(index), yAt(value)); started = true; } else line.lineTo(xAt(index), yAt(value));
+    });
+    ctx.strokeStyle = '#0e9f9a'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(line);
+    ctx.lineTo(width - pad.right, pad.top + plotH); ctx.lineTo(pad.left, pad.top + plotH); ctx.closePath();
+    ctx.fillStyle = gradient; ctx.fill();
+    ctx.fillStyle = '#748397'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('0', pad.left, height - 3);
+    ctx.textAlign = 'right'; ctx.fillText(gpxFormatDistance(track.totalDistanceM), width - pad.right, height - 3);
+    const index = Math.max(0, Math.min(track.elevations.length - 1, Number(cursorIndex) || 0));
+    const value = track.elevations[index];
+    if (value !== null) {
+      const x = xAt(index), y = yAt(value);
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + plotH); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0e7490'; ctx.stroke();
+    }
+  }
+
+  window.loadGPXTracksIntoPlayer = function (geojson, sourceItem) {
+    gpxAnimReset();
+    gpxCollectTracks(geojson, sourceItem);
+  };
 
   function gpxAnimReset() {
     if (gpxAnimRaf) cancelAnimationFrame(gpxAnimRaf);

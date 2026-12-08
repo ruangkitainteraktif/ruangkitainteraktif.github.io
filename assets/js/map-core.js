@@ -4894,6 +4894,7 @@ const SAWAH_COLOR = '#87cf15';
     var cfg = {
       qlHotspot:     { type: 'sheet' },
       qlTransjakarta:{ type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleTransjakarta === 'function') window.toggleTransjakarta(v); } },
+      qlGunungTrack: { type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleGunungTrackCatalog === 'function') window.toggleGunungTrackCatalog(v); } },
       qlPm25:        { target: 'toggleAirVisualPm25',         type: 'checkbox' },
       qlWind:        { target: 'toggleWindAnim',              type: 'checkbox' },
       qlHujan:     { type: 'toggle-fn',                    fn: toggleHujanLayer },
@@ -4929,6 +4930,7 @@ const SAWAH_COLOR = '#87cf15';
           else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
           else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
           else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
+          else if (btnId === 'qlGunungTrack') isOn = !!(window.SheetDrag && window.SheetDrag.isOpen('gunung-track') && !window.SheetDrag.isMinimized('gunung-track'));
           else if (c.fn === toggleGhrsstSstAnomali) isOn = !!(_ghrsstLayer && map.hasLayer(_ghrsstLayer));
           btn.classList.toggle('active', isOn);
         } else {
@@ -4955,6 +4957,7 @@ const SAWAH_COLOR = '#87cf15';
             else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
             else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
             else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
+            else if (btnId === 'qlGunungTrack') isOn = !!(window.SheetDrag && window.SheetDrag.isOpen('gunung-track') && !window.SheetDrag.isMinimized('gunung-track'));
             else if (c.fn === toggleGhrsstSstAnomali) isOn = !!(_ghrsstLayer && map.hasLayer(_ghrsstLayer));
             if (c.fn) c.fn(!isOn);
           } else {

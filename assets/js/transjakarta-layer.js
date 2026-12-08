@@ -43,7 +43,7 @@
   'use strict';
 
   var DASAR = 'https://services8.arcgis.com/mpSDBlkEzjS62WgX/ArcGIS/rest/services/TransJakarta_Network/FeatureServer/';
-  var DASAR_JALUR = 'https://services8.arcgis.com/mpSDBlkEzjS62WgX/arcgis/rest/services/Data_Jaringan_TransJakarta/FeatureServer/';
+  var DATA_JALUR_DASHBOARD = 'assets/data/transjakarta-dashboard-routes.geojson';
   var DASAR_JAKARTASATU = 'https://jakartasatu.jakarta.go.id/server/rest/services/JakartaSatu/Transjakarta/MapServer/';
   var DASAR_JANGKAUAN_TJ = 'https://services5.arcgis.com/h1YxcBX0SJlA4Mtf/arcgis/rest/services/JANGKAUAN_TRANSJAKARTA_KARINA/FeatureServer/';
   var DATA_TRANSPORTASI_JAKARTA = 'https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Transportasi_Umum_Jakarta_v2/FeatureServer/0/query';
@@ -809,36 +809,23 @@
 
   function muatData() {
     if (state.dimuat || state.gagal) return Promise.resolve();
-    var pJalurUtama = ambilJson(urlQueryJalur(['outFields=' + encodeURIComponent(FIELD_JALUR.join(','))]))
-      .then(function (d) {
-        if (d && d.error) throw new Error(d.error.message || 'ArcGIS error');
-        var fitur = featuresKeGeoJson(d).features;
-        fitur.forEach(function (f) { var p = f.properties || {}; p.KORIDOR = p.route_short_name; p.JURUSAN = p.route_long_name || p.route_desc; p['SHAPE.LEN'] = p.Shape__Length; p.__rangkumanRoute = true; });
-        return fitur;
-      }).catch(function (e) {
-        if (window.console) console.warn('[TransJakarta] sumber jalur utama gagal:', e);
-        return [];
-      });
-    var pJalurJakartaSatu = ambilJson(urlQueryJakartaSatu(ID_JALUR_JAKARTASATU, ['outFields=*']))
-      .then(function (d) {
-        if (d && d.error) throw new Error(d.error.message || 'JakartaSatu error');
-        var fitur = normalisasiJalurJakartaSatu(d);
-        if (!fitur.length) throw new Error('Layanan JakartaSatu tidak mengembalikan geometri koridor');
-        state.sumberJalurSekunder = 'JakartaSatu';
-        state.jalurSekunderFallback = false;
-        return fitur;
-      }).catch(function (e) {
-        if (window.console) console.warn('[TransJakarta] sumber jalur JakartaSatu gagal:', e);
-        return muatJalurKarina().catch(function (fallbackError) {
-          if (window.console) console.warn('[TransJakarta] sumber cadangan Karina gagal:', fallbackError);
-          return [];
+    var pJalur = ambilJson(DATA_JALUR_DASHBOARD).then(function (data) {
+        if (!data || !Array.isArray(data.features) || !data.features.length) throw new Error('Data jalur dashboard kosong');
+        var fitur = data.features.filter(function (f) { return f && f.geometry && f.properties; });
+        fitur.forEach(function (f) {
+          var p = f.properties;
+          p.KORIDOR = p.KORIDOR || p.Koridor || '';
+          p.JURUSAN = p.JURUSAN || p.NAMOBJ || '';
+          p.route_desc = p.route_desc || 'Bus TransJakarta';
+          p.__rangkumanRoute = true;
+          p.__sumberRute = 'ArcGIS Dashboard Aksesibilitas TransJakarta';
         });
-      });
-    var pJalur = Promise.all([pJalurUtama, pJalurJakartaSatu]).then(function (hasil) {
-        cacheJalur = { type: 'FeatureCollection', features: gabungDataJalur(hasil) };
+        cacheJalur = { type: 'FeatureCollection', features: fitur };
         if (!cacheJalur.features.length) throw new Error('Tidak ada data jalur dari kedua sumber');
         state.ringkas = rekapKoridor(cacheJalur);
-        state.ringkasJakartaSatu = rekapJalurJakartaSatu(hasil[1]);
+        state.ringkasJakartaSatu = [];
+        state.sumberJalurSekunder = 'Dashboard ArcGIS';
+        state.jalurSekunderFallback = false;
         state.totalKm = state.ringkas.reduce(function (a, b) { return a + b.panjangM; }, 0) / 1000;
       });
 
@@ -946,7 +933,7 @@ function popupJalur(p) {
   html += '<div class="agol-popup-field"><span class="agol-popup-field-label">Jenis layanan</span><span class="agol-popup-field-value">' + esc(jenisLayanan) + '</span></div>';
   html += '<div class="agol-popup-field"><span class="agol-popup-field-label">Panjang</span><span class="agol-popup-field-value">' + esc(km.toLocaleString('id-ID', { maximumFractionDigits: 1 })) + ' km</span></div>';
   html += '</div></div>';
-  html += '<div class="agol-popup-footer"><span>Sumber: ' + (p.__rangkumanRoute === false ? 'JakartaSatu' : 'Data_Jaringan_TransJakarta (GTFS)') + '</span></div>';
+  html += '<div class="agol-popup-footer"><span>Sumber: ' + esc(p.__sumberRute || 'ArcGIS Dashboard Aksesibilitas TransJakarta') + '</span></div>';
   html += '</div>';
   return html;
 }
@@ -2097,7 +2084,6 @@ function setLayerBangunanUsaha(aktif) {
       + '<div class="tj-ctrl">'
       + tombolLayer('antarmoda', visibleAntarmoda, state.antarmodaError ? 'gagal' : (state.antarmoda ? nomor(state.antarmoda) + ' simpul' : 'lihat'), '', 'KRL · MRT · LRT · Kereta Bandara')
       + tombolLayer('jalur', visibleJalur, ada + ' koridor', '', 'TransJakarta · Jalur Koridor')
-      + tombolLayer('jakartasatu-jalur', visibleJalurJakartaSatu, nomor(state.ringkasJakartaSatu.length) + ' koridor', '', 'TransJakarta · ' + state.sumberJalurSekunder)
       + '</div>'
       + '<section class="tj-info-tarif" aria-label="Tarif dan jam layanan TransJakarta">'
       + '<h4>Tarif &amp; jam layanan</h4>'
@@ -2137,12 +2123,7 @@ function setLayerBangunanUsaha(aktif) {
       + '<div class="tj-table-wrap"><table class="tj-table">'
       + '<thead><tr><th class="tj-th-koridor">Koridor</th><th class="tj-th-nama">Jenis layanan</th><th class="tj-th-km">Panjang</th></tr></thead>'
       + '<tbody>' + (baris || '<tr><td colspan="3" class="tj-empty-row">Tidak ada koridor yang cocok dengan filter.</td></tr>') + '</tbody></table></div>'
-      + '<h4 class="tj-table-title">Jalur Koridor ' + esc(state.sumberJalurSekunder) + '</h4>'
-      + (state.jalurSekunderFallback ? '<p class="tj-info-jangkauan-note">Layanan JakartaSatu sedang tidak merespons; daftar dan jalur memakai sumber cadangan Karina.</p>' : '')
-      + '<div class="tj-table-wrap"><table class="tj-table">'
-      + '<thead><tr><th class="tj-th-koridor">Koridor</th><th class="tj-th-nama">Jenis layanan</th><th class="tj-th-km">Panjang</th></tr></thead>'
-      + '<tbody>' + (barisJakartaSatu || '<tr><td colspan="3" class="tj-empty-row">Sumber koridor sekunder sedang tidak tersedia. Jalur utama tetap tercantum di atas.</td></tr>') + '</tbody></table></div>'
-      + '<div class="tj-sumber">Sumber jalur: Data_Jaringan_TransJakarta (GTFS) dan ' + esc(state.sumberJalurSekunder) + '. Data halte digabung dari TransJakarta Network dan JakartaSatu. Titik antarmoda: DPMPTSP DKI Jakarta.</div>';
+      + '<div class="tj-sumber">Sumber jalur koridor: <a href="https://www.arcgis.com/apps/dashboards/0dd76316c0b5471ea4d593b9a3a30f49" target="_blank" rel="noopener noreferrer">Dashboard Aksesibilitas TransJakarta</a>. Data halte dan jangkauan berasal dari layanan masing-masing.</div>';
     tampilkanStatusRealtime();
     if (!state.jangkauanTJ && !state.jangkauanTJError && !promiseJangkauanTJ) {
       muatDataJangkauanTransjakarta().then(function () { renderSheet(); }).catch(function (err) {

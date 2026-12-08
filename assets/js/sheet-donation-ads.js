@@ -8,6 +8,7 @@
     '#hotspot-sheet .hs-sheet-body',
     '#geopangan-sheet .gp-sheet-body',
     '#transjakarta-sheet .tj-sheet-body',
+    '#gunung-track-sheet .tj-sheet-body',
     '#transjogja-sheet .tj-sheet-body',
     '#geotoolsSheetBody',
     '#geodataSheetBody',
@@ -89,6 +90,18 @@
       });
     });
   }
+
+  /* Dynamic sheets can replace their body after opening; let them restore
+     the shared banner after rendering without duplicating its markup. */
+  window.RKEnsureSheetDonationBanner = function (content) {
+    if (!content) return null;
+    var banner = content.querySelector(':scope > .sheet-donation-banner');
+    if (!banner) {
+      banner = createDonationBanner();
+      content.insertBefore(banner, content.firstChild);
+    }
+    return banner;
+  };
   /* Unit fluid di antara kartu pada empat tab GeoTools.
 
 Penempatan memakai iterasi children panel, bukan selektor :scope, karena
