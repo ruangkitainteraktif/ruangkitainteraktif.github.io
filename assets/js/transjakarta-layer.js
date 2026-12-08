@@ -45,6 +45,7 @@
   var DASAR = 'https://services8.arcgis.com/mpSDBlkEzjS62WgX/ArcGIS/rest/services/TransJakarta_Network/FeatureServer/';
   var DASAR_JALUR = 'https://services8.arcgis.com/mpSDBlkEzjS62WgX/arcgis/rest/services/Data_Jaringan_TransJakarta/FeatureServer/';
   var DASAR_JAKARTASATU = 'https://jakartasatu.jakarta.go.id/server/rest/services/JakartaSatu/Transjakarta/MapServer/';
+  var DASAR_JANGKAUAN_TJ = 'https://services5.arcgis.com/h1YxcBX0SJlA4Mtf/arcgis/rest/services/JANGKAUAN_TRANSJAKARTA_KARINA/FeatureServer/';
   var DATA_TRANSPORTASI_JAKARTA = 'https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Transportasi_Umum_Jakarta_v2/FeatureServer/0/query';
   var DASAR_JALAN_JAKARTASATU = 'https://jakartasatu.jakarta.go.id/server/rest/services/JakartaSatu/Peta_Jalan/MapServer/';
   var ID_HALTE = 0;
@@ -113,14 +114,22 @@
   var layerJalur = null;
   var layerJalurJakartaSatu = null;
   var layerHalte = null;
+  var layerJangkauan500 = null;
+  var layerJangkauan1000 = null;
+  var layerBangunanUsaha = null;
   var layerAntarmoda = null;
   var cacheJalur = null;
   var cacheHalte = null;
   var cacheAntarmoda = null;
+  var cacheJangkauanTJ = null;
+  var promiseJangkauanTJ = null;
   var visibleJalur = false;
   var visibleJalurJakartaSatu = false;
   var visibleHalte = false;
   var visibleAntarmoda = false;
+  var visibleJangkauan500 = false;
+  var visibleJangkauan1000 = false;
+  var visibleBangunanUsaha = false;
   var visibleBusRealtime = false;
   var busRealtimeClient = null;
   var busRealtimeLayer = null;
@@ -153,8 +162,12 @@
     gagal: false,
     ringkas: [],
     ringkasJakartaSatu: [],
+    sumberJalurSekunder: 'JakartaSatu',
+    jalurSekunderFallback: false,
     totalKm: 0,
     halte: 0,
+    jangkauanTJ: null,
+    jangkauanTJError: '',
     antarmoda: 0,
     antarmodaError: '',
     filter: { q: '', kategori: 'all', jenis: {} }
@@ -435,6 +448,52 @@
    * Konversi dilakukan di sini, bukan lewat esri-leaflet, karena modul
    * ini memakai L.geoJSON untukcersuaikanwarnadan halo -- bukan
    * L.esri.featureLayer yang sudah mengonversi sendiri. */
+  function esriRingsKeGeoJson(rings) {
+    var polygons = [];
+    var holes = [];
+    function luasBertanda(ring) {
+      var luas = 0;
+      for (var i = 0; i < ring.length - 1; i++) {
+        luas += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+      }
+      return luas / 2;
+    }
+    function titikDiRing(titik, ring) {
+      var diDalam = false;
+      for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        var xi = ring[i][0], yi = ring[i][1];
+        var xj = ring[j][0], yj = ring[j][1];
+        var memotong = ((yi > titik[1]) !== (yj > titik[1]))
+          && (titik[0] < (xj - xi) * (titik[1] - yi) / ((yj - yi) || 1e-12) + xi);
+        if (memotong) diDalam = !diDalam;
+      }
+      return diDalam;
+    }
+    rings.forEach(function (ring) {
+      var luas = luasBertanda(ring);
+      /* ArcGIS menyimpan ring luar searah jarum jam dan lubang
+       * berlawanan arah. Pisahkan dulu agar pulau-pulau buffer tidak
+       * keliru dianggap sebagai lubang pada satu poligon besar. */
+      if (luas < 0) polygons.push({ coordinates: [ring], luas: Math.abs(luas) });
+      else holes.push(ring);
+    });
+    if (!polygons.length) {
+      polygons = rings.map(function (ring) { return { coordinates: [ring], luas: Math.abs(luasBertanda(ring)) }; });
+      holes = [];
+    }
+    holes.forEach(function (hole) {
+      var target = null;
+      polygons.forEach(function (polygon) {
+        if (polygon.luas < (target ? target.luas : Infinity) && titikDiRing(hole[0], polygon.coordinates[0])) target = polygon;
+      });
+      if (target) target.coordinates.push(hole);
+    });
+    var coordinates = polygons.map(function (polygon) { return polygon.coordinates; });
+    return coordinates.length === 1
+      ? { type: 'Polygon', coordinates: coordinates[0] }
+      : { type: 'MultiPolygon', coordinates: coordinates };
+  }
+
   function esriGeometryKeGeoJson(g) {
     if (!g) return null;
 
@@ -460,10 +519,7 @@
 
     /* Polygon / MultiPolygon, untuk kelengkapan. */
     if (g.rings && g.rings.length) {
-      if (g.rings.length === 1) {
-        return { type: 'Polygon', coordinates: g.rings };
-      }
-      return { type: 'MultiPolygon', coordinates: [g.rings] };
+      return esriRingsKeGeoJson(g.rings);
     }
 
     return null;
@@ -486,6 +542,54 @@
         return !!f.geometry;
       })
     };
+  }
+
+  function muatDataJangkauanTransjakarta() {
+    if (cacheJangkauanTJ) return Promise.resolve(cacheJangkauanTJ);
+    if (promiseJangkauanTJ) return promiseJangkauanTJ;
+    var opsi = 'where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&geometryPrecision=5&resultRecordCount=1000&f=json';
+    promiseJangkauanTJ = Promise.all([
+      ambilJson(DASAR_JANGKAUAN_TJ + '3/query?' + opsi),
+      ambilJson(DASAR_JANGKAUAN_TJ + '0/query?' + opsi),
+      ambilJson(DASAR_JANGKAUAN_TJ + '1/query?where=1%3D1&returnCountOnly=true&f=json'),
+      ambilJson(DASAR_JANGKAUAN_TJ + '2/query?where=1%3D1&returnCountOnly=true&f=json')
+    ]).then(function (hasil) {
+      if ((hasil[0] && hasil[0].error) || (hasil[1] && hasil[1].error)
+        || (hasil[2] && hasil[2].error) || (hasil[3] && hasil[3].error)) {
+        var err = (hasil[0] && hasil[0].error) || (hasil[1] && hasil[1].error)
+          || (hasil[2] && hasil[2].error) || (hasil[3] && hasil[3].error);
+        throw new Error(err.message || 'Data jangkauan TransJakarta gagal dimuat');
+      }
+      var jangkauan = featuresKeGeoJson(hasil[0]);
+      var usaha = featuresKeGeoJson(hasil[1]);
+      var data = { jangkauan: { 500: [], 1000: [] }, usaha: usaha };
+      var luas = { 500: 0, 1000: 0 };
+      jangkauan.features.forEach(function (fitur) {
+        var jarak = Number((fitur.properties || {}).distance);
+        if (jarak !== 500 && jarak !== 1000) return;
+        data.jangkauan[jarak].push(fitur);
+        luas[jarak] += Number((fitur.properties || {}).Shape__Area) || 0;
+      });
+      state.jangkauanTJ = {
+        luas500: luas[500],
+        luas1000: luas[1000],
+        area500Count: data.jangkauan[500].length,
+        area1000Count: data.jangkauan[1000].length,
+        usahaCount: usaha.features.length,
+        halteCount: Number(hasil[2].count) || 0,
+        ruasCount: Number(hasil[3].count) || 0
+      };
+      state.jangkauanTJError = '';
+      cacheJangkauanTJ = data;
+      return data;
+    }).then(function (data) {
+      promiseJangkauanTJ = null;
+      return data;
+    }, function (err) {
+      promiseJangkauanTJ = null;
+      throw err;
+    });
+    return promiseJangkauanTJ;
   }
 
   /* ── rekap per koridor ──
@@ -551,6 +655,35 @@
       p.__rangkumanRoute = false;
     });
     return hasil.features;
+  }
+
+  function normalisasiJalurKarina(data) {
+    var hasil = featuresKeGeoJson(data);
+    hasil.features.forEach(function (f) {
+      var p = f.properties || {};
+      var nama = String(p.name || p.NAME || p.NAMOBJ || '').trim();
+      var cocok = nama.match(/koridor\s+([0-9]+(?:\s*,\s*[0-9]+)*)/i);
+      if (!cocok) return;
+      p.KORIDOR = cocok[1].replace(/\s*,\s*/g, ', ');
+      p.JURUSAN = nama;
+      p.route_desc = 'Busway';
+      p['SHAPE.LEN'] = Number(p.Shape__Length || p.Shape_Leng || p.Shape_Le_1) || 0;
+      p.__rangkumanRoute = false;
+      p.__sumberRute = 'Jangkauan TransJakarta Karina';
+    });
+    return hasil.features.filter(function (f) { return !!(f.properties || {}).KORIDOR; });
+  }
+
+  function muatJalurKarina() {
+    var q = 'where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&geometryPrecision=5&resultRecordCount=1000&f=json';
+    return ambilJson(DASAR_JANGKAUAN_TJ + '2/query?' + q).then(function (data) {
+      if (data && data.error) throw new Error(data.error.message || 'Layer jalur Karina gagal dimuat');
+      var fitur = normalisasiJalurKarina(data);
+      if (!fitur.length) throw new Error('Layer jalur Karina tidak berisi geometri koridor yang dikenali');
+      state.sumberJalurSekunder = 'Karina';
+      state.jalurSekunderFallback = true;
+      return fitur;
+    });
   }
 
   function rekapJalurJakartaSatu(features) {
@@ -689,10 +822,17 @@
     var pJalurJakartaSatu = ambilJson(urlQueryJakartaSatu(ID_JALUR_JAKARTASATU, ['outFields=*']))
       .then(function (d) {
         if (d && d.error) throw new Error(d.error.message || 'JakartaSatu error');
-        return normalisasiJalurJakartaSatu(d);
+        var fitur = normalisasiJalurJakartaSatu(d);
+        if (!fitur.length) throw new Error('Layanan JakartaSatu tidak mengembalikan geometri koridor');
+        state.sumberJalurSekunder = 'JakartaSatu';
+        state.jalurSekunderFallback = false;
+        return fitur;
       }).catch(function (e) {
         if (window.console) console.warn('[TransJakarta] sumber jalur JakartaSatu gagal:', e);
-        return [];
+        return muatJalurKarina().catch(function (fallbackError) {
+          if (window.console) console.warn('[TransJakarta] sumber cadangan Karina gagal:', fallbackError);
+          return [];
+        });
       });
     var pJalur = Promise.all([pJalurUtama, pJalurJakartaSatu]).then(function (hasil) {
         cacheJalur = { type: 'FeatureCollection', features: gabungDataJalur(hasil) };
@@ -829,7 +969,7 @@ function popupJalurJakartaSatu(p) {
   html += '<div class="agol-popup-field"><span class="agol-popup-field-label">Rute</span><span class="agol-popup-field-value">' + esc(nama) + '</span></div>';
   if (km > 0) html += '<div class="agol-popup-field"><span class="agol-popup-field-label">Panjang</span><span class="agol-popup-field-value">' + esc(km.toLocaleString('id-ID', { maximumFractionDigits: 1 })) + ' km</span></div>';
   html += '</div></div>';
-  html += '<div class="agol-popup-footer"><span>Sumber: JakartaSatu · Jalur Transjakarta</span></div>';
+  html += '<div class="agol-popup-footer"><span>Sumber: ' + esc(p.__sumberRute || 'JakartaSatu · Jalur Transjakarta') + '</span></div>';
   html += '</div>';
   return html;
 }
@@ -1113,6 +1253,122 @@ function tampilkanHalte(v) {
     if (!map.hasLayer(layerHalte)) layerHalte.addTo(map);
   });
 }
+
+function formatAreaJangkauan(meterPersegi) {
+  return (Number(meterPersegi || 0) / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' km²';
+}
+
+function popupJangkauanTransjakarta(jarak, luas) {
+  var warna = jarak === 500 ? '#0f766e' : '#0284c7';
+  return '<div class="agol-popup" style="min-width:210px">'
+    + headerPopup(warna, '<div class="agol-popup-title">Jangkauan jalur ' + nomor(jarak) + ' m</div>')
+    + '<div class="agol-popup-body"><div class="agol-popup-fields">'
+    + '<div class="agol-popup-field"><span class="agol-popup-field-label">Jarak analisis</span><span class="agol-popup-field-value">' + nomor(jarak) + ' meter</span></div>'
+    + '<div class="agol-popup-field"><span class="agol-popup-field-label">Luas poligon</span><span class="agol-popup-field-value">' + esc(formatAreaJangkauan(luas)) + '</span></div>'
+    + '</div></div><div class="agol-popup-footer"><span>Sumber: Jangkauan TransJakarta Karina</span></div></div>';
+}
+
+function buatLayerJangkauanTransjakarta(jarak) {
+  var pane = jarak === 500 ? 'transjakartaJangkauan500Pane' : 'transjakartaJangkauan1000Pane';
+  if (!map.getPane(pane)) map.createPane(pane);
+  map.getPane(pane).style.zIndex = jarak === 500 ? '428' : '427';
+  return L.geoJSON(null, {
+    pane: pane,
+    style: function () {
+      return {
+        color: jarak === 500 ? '#0f766e' : '#0284c7',
+        weight: jarak === 500 ? 2 : 1.5,
+        opacity: .9,
+        fillColor: jarak === 500 ? '#14b8a6' : '#38bdf8',
+        fillOpacity: jarak === 500 ? .18 : .09,
+        dashArray: jarak === 500 ? null : '6 5'
+      };
+    },
+    onEachFeature: function (f, layer) {
+      layer.bindPopup(popupJangkauanTransjakarta(jarak, (f.properties || {}).Shape__Area), { maxWidth: 320, className: 'agol-leaflet-popup' });
+    }
+  });
+}
+
+function zoomKeJangkauanTransjakarta(layer) {
+  var bounds = layer && layer.getBounds ? layer.getBounds() : null;
+  if (!bounds || !bounds.isValid || !bounds.isValid()) return;
+  try { map.fitBounds(bounds, { padding: [48, 48], maxZoom: 12 }); } catch (e) { /* batas geometri tidak valid */ }
+}
+
+function buatLayerBangunanUsaha() {
+  if (!map.getPane('transjakartaUsahaPane')) map.createPane('transjakartaUsahaPane');
+  map.getPane('transjakartaUsahaPane').style.zIndex = '432';
+  return L.geoJSON(null, {
+    pane: 'transjakartaUsahaPane',
+    pointToLayer: function (f, latlng) {
+      return L.circleMarker(latlng, { pane: 'transjakartaUsahaPane', radius: 5, color: '#fff', weight: 1.4, fillColor: '#f97316', fillOpacity: .9 });
+    },
+    onEachFeature: function (f, layer) {
+      var kategori = (f.properties || {}).REMARK || 'Bangunan usaha';
+      var isi = '<div class="agol-popup" style="min-width:210px">'
+        + headerPopup('#c2410c', '<div class="agol-popup-title">Bangunan usaha</div>')
+        + '<div class="agol-popup-body"><div class="agol-popup-fields">'
+        + '<div class="agol-popup-field"><span class="agol-popup-field-label">Kategori</span><span class="agol-popup-field-value">' + esc(kategori) + '</span></div>'
+        + '</div></div><div class="agol-popup-footer"><span>Sumber: Jangkauan TransJakarta Karina</span></div></div>';
+      layer.bindPopup(isi, { maxWidth: 320, className: 'agol-leaflet-popup' });
+    }
+  });
+}
+
+function setLayerJangkauanTransjakarta(jarak, aktif) {
+  var dataKey = jarak === 500 ? '500' : '1000';
+  var layer = jarak === 500 ? layerJangkauan500 : layerJangkauan1000;
+  if (jarak === 500) visibleJangkauan500 = !!aktif;
+  else visibleJangkauan1000 = !!aktif;
+  if (!aktif) {
+    if (layer && map.hasLayer(layer)) map.removeLayer(layer);
+    renderSheet();
+    return;
+  }
+  if (!layer) {
+    layer = buatLayerJangkauanTransjakarta(jarak);
+    if (jarak === 500) layerJangkauan500 = layer;
+    else layerJangkauan1000 = layer;
+  }
+  renderSheet();
+  muatDataJangkauanTransjakarta().then(function (data) {
+    if (!(jarak === 500 ? visibleJangkauan500 : visibleJangkauan1000)) return;
+    layer.clearLayers();
+    layer.addData(data.jangkauan[dataKey]);
+    if (!map.hasLayer(layer)) layer.addTo(map);
+    zoomKeJangkauanTransjakarta(layer);
+    renderSheet();
+  }).catch(function (err) {
+    state.jangkauanTJError = err && err.message ? err.message : 'Data jangkauan tidak tersedia.';
+    if (jarak === 500) visibleJangkauan500 = false;
+    else visibleJangkauan1000 = false;
+    renderSheet();
+  });
+}
+
+function setLayerBangunanUsaha(aktif) {
+  visibleBangunanUsaha = !!aktif;
+  if (!aktif) {
+    if (layerBangunanUsaha && map.hasLayer(layerBangunanUsaha)) map.removeLayer(layerBangunanUsaha);
+    renderSheet();
+    return;
+  }
+  if (!layerBangunanUsaha) layerBangunanUsaha = buatLayerBangunanUsaha();
+  renderSheet();
+  muatDataJangkauanTransjakarta().then(function (data) {
+    if (!visibleBangunanUsaha) return;
+    layerBangunanUsaha.clearLayers();
+    layerBangunanUsaha.addData(data.usaha);
+    if (!map.hasLayer(layerBangunanUsaha)) layerBangunanUsaha.addTo(map);
+    renderSheet();
+  }).catch(function (err) {
+    state.jangkauanTJError = err && err.message ? err.message : 'Data bangunan usaha tidak tersedia.';
+    visibleBangunanUsaha = false;
+    renderSheet();
+  });
+}
+
   /* ── legend ── */
   function buatLegend() {
     if (typeof addUnifiedLegend !== 'function' || typeof createLegendWithToggle !== 'function') return;
@@ -1826,6 +2082,7 @@ function tampilkanHalte(v) {
     var ada = filtered.filter(function (r) { return r.panjangM > 0; }).length;
     var totalKm = filtered.reduce(function (sum, r) { return sum + r.panjangM; }, 0) / 1000;
     var km = esc(totalKm.toLocaleString('id-ID', { maximumFractionDigits: 0 }));
+    var ringkasanJangkauan = state.jangkauanTJ || {};
 
     body.innerHTML =
       '<div class="tj-stat">'
@@ -1837,22 +2094,10 @@ function tampilkanHalte(v) {
       + ' aria-label="Tampilkan halte TransJakarta">'
       + '<b>' + nomor(state.halte) + '</b><span>halte</span></button>'
       + '</div>'
-      + '<div class="tj-filter-box">'
-      + '<div class="tj-filter-row">'
-      + '<label class="tj-filter-label" for="tj-filter-search">Cari koridor</label>'
-      + '<input id="tj-filter-search" class="tj-filter-search" type="search" value="' + esc(state.filter.q || '') + '" placeholder="Cari kode atau nama koridor" aria-label="Cari koridor TransJakarta">'
-      + '</div>'
-      + '</div>'
       + '<div class="tj-ctrl">'
-      + tombolLayer('realtime', visibleBusRealtime, teksTombolRealtime(ringkasanRealtime()), '#0ea5e9', 'Armada bus · Posisi real-time')
       + tombolLayer('antarmoda', visibleAntarmoda, state.antarmodaError ? 'gagal' : (state.antarmoda ? nomor(state.antarmoda) + ' simpul' : 'lihat'), '', 'KRL · MRT · LRT · Kereta Bandara')
       + tombolLayer('jalur', visibleJalur, ada + ' koridor', '', 'TransJakarta · Jalur Koridor')
-      + tombolLayer('jakartasatu-jalur', visibleJalurJakartaSatu, nomor(state.ringkasJakartaSatu.length) + ' koridor', '', 'TransJakarta · JakartaSatu')
-      + '</div>'
-      + '<div class="tj-realtime-card" aria-live="polite">'
-      + '<div id="tj-realtime-status" class="tj-realtime-status is-' + esc(busRealtimeStatus) + '"></div>'
-      + '<div id="tj-realtime-detail" class="tj-realtime-detail"></div>'
-      + '<small>Sumber: <a href="https://github.com/stoikal/tj-tracker" target="_blank" rel="noopener noreferrer">dokumentasi proyek independen</a>. Feed MQTT ini belum terdokumentasi resmi; posisi dan ETA indikatif.</small>'
+      + tombolLayer('jakartasatu-jalur', visibleJalurJakartaSatu, nomor(state.ringkasJakartaSatu.length) + ' koridor', '', 'TransJakarta · ' + state.sumberJalurSekunder)
       + '</div>'
       + '<section class="tj-info-tarif" aria-label="Tarif dan jam layanan TransJakarta">'
       + '<h4>Tarif &amp; jam layanan</h4>'
@@ -1865,15 +2110,46 @@ function tampilkanHalte(v) {
       + '<p>Jam dapat berbeda menurut rute dan berubah saat ada penyesuaian layanan. Tarif khusus atau gratis bagi kelompok tertentu mengikuti ketentuan yang berlaku.</p>'
       + '<div class="tj-info-sumber">Sumber: <a href="https://transjakarta.co.id/about/company-profile" target="_blank" rel="noopener noreferrer">TransJakarta</a> · <a href="https://jdih.jakarta.go.id/dokumenPeraturanDirectory/0031/2025absPERGUB003133.pdf" target="_blank" rel="noopener noreferrer">Pergub DKI Jakarta No. 33/2025</a></div>'
       + '</section>'
+      + '<section class="tj-info-jangkauan" aria-label="Analisis jangkauan TransJakarta">'
+      + '<h4>Jangkauan &amp; aktivitas sekitar</h4>'
+      + '<div class="tj-info-jangkauan-grid">'
+      + '<div><b>' + (ringkasanJangkauan.luas500 != null ? esc(formatAreaJangkauan(ringkasanJangkauan.luas500)) : 'Memuat') + '</b><span>Buffer jaringan 500 m</span></div>'
+      + '<div><b>' + (ringkasanJangkauan.luas1000 != null ? esc(formatAreaJangkauan(ringkasanJangkauan.luas1000)) : 'Memuat') + '</b><span>Buffer jaringan 1 km</span></div>'
+      + '<div><b>' + (ringkasanJangkauan.ruasCount != null ? nomor(ringkasanJangkauan.ruasCount) : 'Memuat') + '</b><span>segmen jaringan</span></div>'
+      + '<div><b>' + (ringkasanJangkauan.halteCount != null ? nomor(ringkasanJangkauan.halteCount) : 'Memuat') + '</b><span>halte dalam dataset</span></div>'
+      + '<div><b>' + (ringkasanJangkauan.usahaCount != null ? nomor(ringkasanJangkauan.usahaCount) : 'Memuat') + '</b><span>titik bangunan usaha</span></div>'
+      + '</div>'
+      + '<div class="tj-info-jangkauan-layers">'
+      + tombolLayer('jangkauan-500', visibleJangkauan500, ringkasanJangkauan.area500Count != null ? nomor(ringkasanJangkauan.area500Count) + ' area' : 'lihat', '#14b8a6', 'Area 500 m')
+      + tombolLayer('jangkauan-1000', visibleJangkauan1000, ringkasanJangkauan.area1000Count != null ? nomor(ringkasanJangkauan.area1000Count) + ' area' : 'lihat', '#38bdf8', 'Area 1 km')
+      + tombolLayer('bangunan-usaha', visibleBangunanUsaha, ringkasanJangkauan.usahaCount != null ? nomor(ringkasanJangkauan.usahaCount) + ' titik' : 'lihat', '#f97316', 'Bangunan usaha')
+      + '</div>'
+      + (state.jangkauanTJError ? '<p class="tj-info-jangkauan-error">Data analisis jangkauan belum bisa dimuat. Coba aktifkan layer lagi.</p>' : '')
+      + '<p class="tj-info-jangkauan-note">Buffer mengukur jarak dari jaringan TransJakarta, bukan estimasi waktu tempuh. Luas dihitung dari poligon pada dataset.</p>'
+      + '<div class="tj-info-sumber">Sumber: <a href="https://services5.arcgis.com/h1YxcBX0SJlA4Mtf/arcgis/rest/services/JANGKAUAN_TRANSJAKARTA_KARINA/FeatureServer" target="_blank" rel="noopener noreferrer">Jangkauan TransJakarta Karina</a></div>'
+      + '</section>'
+      + '<div class="tj-filter-box">'
+      + '<div class="tj-filter-row">'
+      + '<label class="tj-filter-label" for="tj-filter-search">Cari koridor</label>'
+      + '<input id="tj-filter-search" class="tj-filter-search" type="search" value="' + esc(state.filter.q || '') + '" placeholder="Cari kode atau nama koridor" aria-label="Cari koridor TransJakarta">'
+      + '</div>'
+      + '</div>'
       + '<div class="tj-table-wrap"><table class="tj-table">'
       + '<thead><tr><th class="tj-th-koridor">Koridor</th><th class="tj-th-nama">Jenis layanan</th><th class="tj-th-km">Panjang</th></tr></thead>'
       + '<tbody>' + (baris || '<tr><td colspan="3" class="tj-empty-row">Tidak ada koridor yang cocok dengan filter.</td></tr>') + '</tbody></table></div>'
-      + '<h4 class="tj-table-title">Jalur Koridor JakartaSatu</h4>'
+      + '<h4 class="tj-table-title">Jalur Koridor ' + esc(state.sumberJalurSekunder) + '</h4>'
+      + (state.jalurSekunderFallback ? '<p class="tj-info-jangkauan-note">Layanan JakartaSatu sedang tidak merespons; daftar dan jalur memakai sumber cadangan Karina.</p>' : '')
       + '<div class="tj-table-wrap"><table class="tj-table">'
       + '<thead><tr><th class="tj-th-koridor">Koridor</th><th class="tj-th-nama">Jenis layanan</th><th class="tj-th-km">Panjang</th></tr></thead>'
-      + '<tbody>' + (barisJakartaSatu || '<tr><td colspan="3" class="tj-empty-row">Data koridor JakartaSatu tidak tersedia.</td></tr>') + '</tbody></table></div>'
-      + '<div class="tj-sumber">Sumber jalur: Data_Jaringan_TransJakarta (GTFS) dan JakartaSatu. Data halte digabung dari TransJakarta Network dan JakartaSatu. Titik antarmoda: DPMPTSP DKI Jakarta.</div>';
+      + '<tbody>' + (barisJakartaSatu || '<tr><td colspan="3" class="tj-empty-row">Sumber koridor sekunder sedang tidak tersedia. Jalur utama tetap tercantum di atas.</td></tr>') + '</tbody></table></div>'
+      + '<div class="tj-sumber">Sumber jalur: Data_Jaringan_TransJakarta (GTFS) dan ' + esc(state.sumberJalurSekunder) + '. Data halte digabung dari TransJakarta Network dan JakartaSatu. Titik antarmoda: DPMPTSP DKI Jakarta.</div>';
     tampilkanStatusRealtime();
+    if (!state.jangkauanTJ && !state.jangkauanTJError && !promiseJangkauanTJ) {
+      muatDataJangkauanTransjakarta().then(function () { renderSheet(); }).catch(function (err) {
+        state.jangkauanTJError = err && err.message ? err.message : 'Data jangkauan tidak tersedia.';
+        renderSheet();
+      });
+    }
   }
 
   /* Klik baris = zoom ke koridor itu. Dipakai bersama klik+tap karena
@@ -1891,7 +2167,9 @@ function tampilkanHalte(v) {
       else if (key === 'jakartasatu-jalur') setJalurJakartaSatu(!visibleJalurJakartaSatu);
       else if (key === 'antarmoda') tampilkanAntarmoda(!visibleAntarmoda);
       else if (key === 'halte') setHalte(!visibleHalte);
-      else if (key === 'realtime') setRealtimeBus(!visibleBusRealtime);
+      else if (key === 'jangkauan-500') setLayerJangkauanTransjakarta(500, !visibleJangkauan500);
+      else if (key === 'jangkauan-1000') setLayerJangkauanTransjakarta(1000, !visibleJangkauan1000);
+      else if (key === 'bangunan-usaha') setLayerBangunanUsaha(!visibleBangunanUsaha);
       else return false;
       return true;
     }
@@ -2171,12 +2449,15 @@ function tampilkanHalte(v) {
     if (v) {
       moduleActive = true;
       userTutupSheet = false;
-      setJalur(false);
-      setJalurJakartaSatu(true);
+      setJalurJakartaSatu(false);
+      setJalur(true);
       setHalte(false);
     } else {
       moduleActive = false;
       setRealtimeBus(false);
+      setLayerJangkauanTransjakarta(500, false);
+      setLayerJangkauanTransjakarta(1000, false);
+      setLayerBangunanUsaha(false);
       setJalur(false);
       setJalurJakartaSatu(false);
       tampilkanAntarmoda(false);

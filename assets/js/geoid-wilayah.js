@@ -2,28 +2,29 @@ const WILAYAH_API_BASE = 'https://wilayah.web.id/api';
 const WILAYAH_LOCAL_DATA_URL = 'assets/data/kode_wilayah.json';
 
 const GEOID_PROXY_LIST = [
-  function (url) { return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url); }
+  function (url) { return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url); },
+  function (url) { return 'https://corsproxy.io/?url=' + encodeURIComponent(url); },
+  function (url) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url); }
 ];
 
 async function geoidFetchWithProxy(url, timeoutMs) {
   var ms = timeoutMs || 15000;
-  try {
-    var c = new AbortController();
-    var t = setTimeout(function () { c.abort(); }, ms);
-    var res = await fetch(url, { signal: c.signal });
-    clearTimeout(t);
-    if (res.ok) return res;
-  } catch (e) { /* CORS blocked, try proxies */ }
-  for (var i = 0; i < GEOID_PROXY_LIST.length; i++) {
+  var urls = [url].concat(GEOID_PROXY_LIST.map(function (proxy) { return proxy(url); }));
+  var failures = [];
+  for (var i = 0; i < urls.length; i++) {
+    var controller = new AbortController();
+    var timer = setTimeout(function (c) { return function () { c.abort(); }; }(controller), ms);
     try {
-      var c2 = new AbortController();
-      var t2 = setTimeout(function () { c2.abort(); }, ms);
-      var res2 = await fetch(GEOID_PROXY_LIST[i](url), { cache: 'no-store', signal: c2.signal });
-      clearTimeout(t2);
-      if (res2.ok) return res2;
-    } catch (e) { /* try next */ }
+      var response = await fetch(urls[i], { cache: 'no-store', signal: controller.signal });
+      if (response.ok) return response;
+      failures.push('HTTP ' + response.status);
+    } catch (error) {
+      failures.push(error && error.name === 'AbortError' ? 'timeout' : (error && error.message || 'network error'));
+    } finally {
+      clearTimeout(timer);
+    }
   }
-  throw new Error('Semua proxy gagal untuk: ' + url);
+  throw new Error('Cuaca BMKG tidak dapat dimuat (' + failures.join('; ') + ')');
 }
 
 const GEOID_PROVINCE_FALLBACK = [
