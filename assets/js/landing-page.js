@@ -95,6 +95,7 @@
     var locationRequestPending = false;
 
     function setWeatherError(message) {
+      weatherButton.dataset.weather = 'unknown';
       weatherValue.textContent = '--';
       weatherButton.setAttribute('aria-label', 'Cuaca tidak tersedia. Tekan untuk mencoba lagi.');
       weatherStatus.textContent = message;
@@ -104,6 +105,7 @@
     function loadWeatherForPosition(position) {
       if (weatherLoaded || weatherLoading) return;
       weatherLoading = true;
+      weatherButton.dataset.weather = 'loading';
       weatherButton.disabled = true;
       weatherValue.textContent = '…';
       weatherStatus.textContent = 'Mengambil cuaca…';
@@ -126,6 +128,13 @@
         var temp = Number(current.t);
         var tempLabel = Number.isFinite(temp) ? Math.round(temp) + '°C' : '--°C';
         var weatherText = current.weather_desc || 'Cuaca hari ini';
+        var condition = weatherText.toLocaleLowerCase('id');
+        var weatherKind = /petir|badai|guntur/.test(condition) ? 'storm'
+          : /hujan/.test(condition) ? 'rain'
+          : /kabut|asap/.test(condition) ? 'fog'
+          : /berawan|awan/.test(condition) ? 'cloudy'
+          : /cerah|panas/.test(condition) ? 'clear' : 'cloudy';
+        weatherButton.dataset.weather = weatherKind;
         var location = result.lokasi || {};
         var desaName = location.desa || adm4.desa || '';
         weatherValue.textContent = tempLabel;
@@ -151,6 +160,7 @@
       }
       if (weatherLoading) return;
       weatherButton.disabled = true;
+      weatherButton.dataset.weather = 'loading';
       locationRequestPending = true;
       weatherValue.textContent = '…';
       weatherStatus.textContent = 'Menunggu izin lokasi…';

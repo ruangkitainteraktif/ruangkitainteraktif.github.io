@@ -298,6 +298,22 @@
 @media (max-width: 480px) {
   .rk-weather-widget { max-width: min(62vw,230px); }
 }
+.rk-weather-widget { gap: 5px; letter-spacing: -.015em; }
+.rk-weather-widget-label, .rk-weather-widget strong, .rk-weather-widget-status { line-height: 1.15; }
+.rk-weather-widget-status { max-width: min(170px,18vw); letter-spacing: -.02em; }
+.rk-weather-widget[data-weather="clear"] { color: #9a6512; border-color: rgba(196,137,35,.3); background: #fff8e8; }
+.rk-weather-widget[data-weather="cloudy"] { color: #536c79; border-color: rgba(83,108,121,.25); background: #f1f5f6; }
+.rk-weather-widget[data-weather="rain"] { color: #28728a; border-color: rgba(40,114,138,.28); background: #edf7fa; }
+.rk-weather-widget[data-weather="storm"] { color: #655989; border-color: rgba(101,89,137,.28); background: #f3f0fa; }
+.rk-weather-widget[data-weather="fog"] { color: #627575; border-color: rgba(98,117,117,.24); background: #f2f5f3; }
+.rk-weather-widget[data-weather="clear"] strong, .rk-weather-widget[data-weather="cloudy"] strong, .rk-weather-widget[data-weather="rain"] strong, .rk-weather-widget[data-weather="storm"] strong, .rk-weather-widget[data-weather="fog"] strong { color: currentColor; }
+@media (max-width: 760px) {
+  .rk-weather-widget { width: auto; max-width: min(62vw,280px); flex-wrap: nowrap; }
+  .rk-weather-widget-status { width: auto; max-width: min(28vw,136px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+}
+@media (max-width: 480px) {
+  .rk-weather-widget-status { max-width: min(24vw,100px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .rk-location-map { animation: none !important; }
 }

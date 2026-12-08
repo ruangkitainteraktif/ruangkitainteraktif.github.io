@@ -8,6 +8,7 @@
     { id: 'iklim', label: 'Iklim', sources: [] },
     { id: 'bencana', label: 'Bencana', sources: [
       { label: 'Hotspot karhutla · SIPONGI', kind: 'sipongi', radius: 25 },
+      { label: 'Gunung api terdekat · PVMBG/MAGMA', kind: 'volcano', radius: 200, url: 'assets/data/gunung.json' },
       { label: 'Gempa terbaru · BMKG', kind: 'bmkg', radius: 200, url: 'https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json' },
       { label: 'Gempa M5+ · BMKG', kind: 'bmkg', radius: 200, url: 'https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json' },
       { label: 'Gempa dirasakan · BMKG', kind: 'bmkg', radius: 200, url: 'https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json' },
@@ -54,6 +55,7 @@
   var current = null, addressRequest = Promise.resolve(null);
   var boundaryCache = Object.create(null), boundaryLayer = null, activeBoundaryKey = '';
   var bmkgLocationsPromise = null;
+  var volcanoDataPromise = null;
   var nearbyCctv = [], cctvMarkerLayer = null, cctvMarkersVisible = false, nearbyCctvLoading = false;
   var cctvGeoJsonPromise = null;
   var insightState = {};
@@ -102,6 +104,7 @@
         row('◈', 'Tutupan lahan', insightState.landcover && insightState.landcover.value || 'Memuat…', 'Sentinel‑2 · resolusi 10 m', 'green') +
       '</div>' +
       '<div class="gi-summary-risk"><h3>Risiko wilayah</h3>' +
+        row('&#127755;', 'Gunung api', insightState.volcano && insightState.volcano.value || 'Memuat…', insightState.volcano && insightState.volcano.detail || 'Status PVMBG/MAGMA · radius 200 km', 'orange') +
         row('&#128293;', 'Hotspot SIPONGI', insightState.hotspot && insightState.hotspot.value || 'Memuat…', insightState.hotspot && insightState.hotspot.detail || 'Titik panas 24 jam · radius 25 km', 'orange') +
         row('⌁', 'Gempa bumi', insightState.gempa && insightState.gempa.value || 'Memuat…', insightState.gempa && insightState.gempa.detail || 'Katalog gempa dirasakan BMKG · radius 200 km', 'orange') +
         row('⌂', 'Banjir', insightState.banjir && insightState.banjir.value || 'Memuat…', insightState.banjir && insightState.banjir.detail || 'Indeks bahaya BNPB', 'blue') +
@@ -173,6 +176,7 @@
 
   function loadPointHazards(point, token) {
     loadSipongiInsight(point, token);
+    loadVolcanoInsight(point, token);
     var quakeCategory = categories.find(function (category) { return category.id === 'bencana'; });
     var quakeSource = quakeCategory && quakeCategory.sources.find(function (source) { return source.label.indexOf('Gempa dirasakan') === 0; });
     if (quakeSource) {
@@ -391,6 +395,67 @@
       }).finally(function () { if (timer) clearTimeout(timer); });
   }
 
+  function loadVolcanoData() {
+    if (!volcanoDataPromise) {
+      volcanoDataPromise = withTimeout('assets/data/gunung.json', 10000).then(function (data) {
+        if (!Array.isArray(data)) throw new Error('Format data gunung api tidak valid.');
+        return data;
+      }).catch(function (error) {
+        volcanoDataPromise = null;
+        throw error;
+      });
+    }
+    return volcanoDataPromise;
+  }
+
+  function nearbyVolcanoes(point, data, radius) {
+    return data.map(function (volcano) {
+      var lat = Number(volcano.ga_lat_gapi), lon = Number(volcano.ga_lon_gapi);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      var distance = pointDistanceKm(point.lat, point.lng, lat, lon);
+      return distance <= radius ? { volcano: volcano, distance: distance } : null;
+    }).filter(Boolean).sort(function (a, b) { return a.distance - b.distance; });
+  }
+
+  function volcanoStatus(volcano) {
+    return ({ 1: 'Normal', 2: 'Waspada', 3: 'Siaga', 4: 'Awas' })[Number(volcano.ga_status)] || 'Tidak diketahui';
+  }
+
+  function loadVolcanoInsight(point, token) {
+    loadVolcanoData().then(function (data) {
+      if (token !== requestId) return;
+      var nearby = nearbyVolcanoes(point, data, 200);
+      var nearest = nearby[0];
+      var detail = nearest
+        ? nearest.volcano.ga_nama_gapi + ' · ' + nearest.distance.toFixed(1) + ' km · ' + volcanoStatus(nearest.volcano)
+        : 'Tidak ada gunung api dalam radius 200 km';
+      setInsight('volcano', nearby.length ? nearby.length + ' dalam 200 km' : 'Tidak ditemukan', detail);
+    }).catch(function () {
+      if (token === requestId) setInsight('volcano', 'Gagal dimuat', 'Data gunung api lokal tidak dapat dibaca');
+    });
+  }
+
+  function renderNearbyVolcanoes(source, point, data) {
+    var nearby = nearbyVolcanoes(point, data, source.radius);
+    var html = '<article class="gi-result"><h3>' + esc(source.label) + '</h3>';
+    if (!nearby.length) {
+      return html + '<p class="gi-muted">Tidak ada gunung api dalam radius ' + source.radius + ' km dari titik ini.</p>'
+        + '<span class="gi-source">Sumber: PVMBG/MAGMA · data lokal</span></article>';
+    }
+    html += '<p class="gi-muted">' + nearby.length + ' gunung api dalam radius ' + source.radius + ' km · menampilkan ' + Math.min(nearby.length, 5) + ' terdekat.</p>';
+    nearby.slice(0, 5).forEach(function (item) {
+      var v = item.volcano;
+      var area = [v.ga_kab_gapi, v.ga_prov_gapi].filter(Boolean).join(', ') || 'Wilayah tidak tersedia';
+      html += '<div class="gi-feature"><div class="gi-row"><span>Gunung api</span><b>' + esc(v.ga_nama_gapi || 'Tanpa nama') + '</b></div>'
+        + '<div class="gi-row"><span>Status</span><b>' + esc(volcanoStatus(v)) + '</b></div>'
+        + '<div class="gi-row"><span>Wilayah</span><b>' + esc(area) + '</b></div>'
+        + '<div class="gi-row"><span>Jarak dari pin</span><b>' + item.distance.toFixed(1) + ' km</b></div>'
+        + (v.has_vona ? '<div class="gi-row"><span>Peringatan VONA</span><b>Aktif</b></div>' : '')
+        + '</div>';
+    });
+    return html + '<span class="gi-source">Sumber: PVMBG/MAGMA · data lokal</span></article>';
+  }
+
   function getFields(attributes) {
     return Object.keys(attributes || {}).filter(function (key) {
       return !/^(objectid|fid|shape|globalid|shape_|created_user|last_edited)/i.test(key)
@@ -490,6 +555,13 @@
           return renderSipongiNearby(source, nearby);
         }).catch(function () {
           return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-muted">Data hotspot SIPONGI belum dapat dimuat.</p><span class="gi-source">Sumber: <a href="https://sipongi.menlhk.go.id/" target="_blank" rel="noopener noreferrer">SIPONGI · Kementerian Kehutanan</a></span></article>';
+        });
+      }
+      if (source.kind === 'volcano') {
+        return loadVolcanoData().then(function (data) {
+          return renderNearbyVolcanoes(source, point, data);
+        }).catch(function () {
+          return '<article class="gi-result"><h3>' + esc(source.label) + '</h3><p class="gi-muted">Data gunung api belum dapat dimuat.</p><span class="gi-source">Sumber: PVMBG/MAGMA · data lokal</span></article>';
         });
       }
       var url = source.kind ? source.url : queryUrl(source, point.lat, point.lng);
@@ -614,7 +686,18 @@
     if (!admin) throw new Error('Nama wilayah dari geocode belum cocok dengan kode wilayah untuk tingkat ini.');
     var cacheKey = level + ':' + admin.kode;
     if (boundaryCache[cacheKey]) return { key: cacheKey, name: admin.nama, collection: boundaryCache[cacheKey] };
-    var response = await withTimeout(boundaryQueryUrl(level, admin.kode), 20000);
+    var queryUrl = boundaryQueryUrl(level, admin.kode);
+    var response;
+    try {
+      response = await withTimeout(queryUrl, 12000);
+    } catch (directError) {
+      var proxyUrl = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(queryUrl);
+      try {
+        response = await withTimeout(proxyUrl, 20000);
+      } catch (proxyError) {
+        throw new Error('Layanan batas BIG RBI belum dapat dijangkau. Coba lagi beberapa saat.');
+      }
+    }
     var features = response && response.features || [];
     if (!features.length) throw new Error('Polygon batas wilayah tidak ditemukan pada BIG RBI.');
     if (!window.L || !L.esri || !L.esri.Util || typeof L.esri.Util.arcgisToGeoJSON !== 'function') {
@@ -696,7 +779,7 @@
       }).addTo(map);
       activeBoundaryKey = result.key;
       var bounds = boundaryLayer.getBounds();
-      if (bounds.isValid()) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
+      if (bounds.isValid()) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 17 });
       button.textContent = 'Sembunyikan';
       button.setAttribute('aria-pressed', 'true');
       if (status) status.textContent = 'Batas ' + result.name + ' ditampilkan di peta.';
@@ -743,14 +826,25 @@
         return response.json();
       }).then(function (rows) {
         if (token !== requestId) return;
-        var district = normalizePlace(address.City || address.District);
-        var regency = normalizePlace(address.Subregion);
+        var districtNames = [address.City, address.District].map(normalizePlace).filter(Boolean);
+        var regencyNames = [address.Subregion, address.City, address.District].map(normalizePlace).filter(Boolean);
         var village = normalizePlace(address.Neighborhood);
-        var districtRows = rows.filter(function (row) {
-          return normalizePlace(row.p) === province
-            && (!regency || normalizePlace(row.b) === regency)
-            && district && normalizePlace(row.c) === district;
+        var provinceRows = rows.filter(function (row) {
+          return normalizePlace(row.p) === province;
         });
+        var districtRows = provinceRows.filter(function (row) {
+          return districtNames.indexOf(normalizePlace(row.c)) !== -1;
+        });
+        var isRegencyAggregate = false;
+        if (!districtRows.length) {
+          var regencyRows = provinceRows.filter(function (row) {
+            return regencyNames.indexOf(normalizePlace(row.b)) !== -1;
+          });
+          if (regencyRows.length) {
+            districtRows = regencyRows;
+            isRegencyAggregate = true;
+          }
+        }
         var exactVillage = districtRows.find(function (row) { return village && normalizePlace(row.d) === village; });
         var selected = exactVillage ? [exactVillage] : districtRows;
         if (!selected.length) {
@@ -763,9 +857,9 @@
         var area = sum('lw');
         var density = area ? Math.round(total / area) : null;
         var unit = exactVillage || selected[0];
-        setInsight('penduduk', total.toLocaleString('id-ID') + ' jiwa', (density == null ? 'Data kepadatan tidak tersedia' : density.toLocaleString('id-ID') + ' jiwa/km²') + ' · ' + (exactVillage ? unit.d : unit.c));
+        setInsight('penduduk', total.toLocaleString('id-ID') + ' jiwa', (density == null ? 'Data kepadatan tidak tersedia' : density.toLocaleString('id-ID') + ' jiwa/km²') + ' · ' + (exactVillage ? unit.d : isRegencyAggregate ? unit.b : unit.c));
         var fields = [
-          ['Desa / kelurahan', exactVillage ? exactVillage.d : 'Agregat ' + selected.length + ' desa/kelurahan'],
+          ['Desa / kelurahan', exactVillage ? exactVillage.d : isRegencyAggregate ? 'Agregat kabupaten/kota' : 'Agregat ' + selected.length + ' desa/kelurahan'],
           ['Kecamatan', unit.c], ['Kabupaten / kota', unit.b], ['Provinsi', unit.p],
           ['Jumlah penduduk', total], ['Laki-laki', sum('pd')], ['Perempuan', sum('wn')],
           ['Kepala keluarga', sum('kk')], ['Kepadatan (jiwa/km\u00b2)', density]
@@ -776,7 +870,7 @@
           if (typeof value === 'number') value = value.toLocaleString('id-ID');
           html += '<div class="gi-row"><span>' + esc(row[0]) + '</span><b>' + esc(value == null || value === '' ? 'Tidak tersedia' : value) + '</b></div>';
         });
-        html += '<p class="gi-muted gi-population-source-note">' + (exactVillage ? 'Data tingkat desa/kelurahan.' : 'Desa tidak cocok; angka dijumlahkan sebagai agregat kecamatan.') + ' Dataset lokal Dukcapil, DKB 2024 Semester 1.</p><span class="gi-source">Sumber: dataset Dukcapil lokal</span></article>';
+        html += '<p class="gi-muted gi-population-source-note">' + (exactVillage ? 'Data tingkat desa/kelurahan.' : isRegencyAggregate ? 'Nama kecamatan tidak cocok; angka dijumlahkan sebagai agregat kabupaten/kota.' : 'Desa tidak cocok; angka dijumlahkan sebagai agregat kecamatan.') + ' Dataset lokal Dukcapil, DKB 2024 Semester 1.</p><span class="gi-source">Sumber: dataset Dukcapil lokal</span></article>';
         host.innerHTML = html;
       });
     }).catch(function () {
@@ -1001,7 +1095,12 @@
       var map = window.map || window._map;
       if (!map || typeof map.flyTo !== 'function') return;
       if (typeof map.invalidateSize === 'function') map.invalidateSize({ pan: true });
-      map.flyTo([current.lat, current.lng], Math.max(map.getZoom(), 13), { duration: 0.8 });
+      if (typeof map.once === 'function' && window.SheetDrag && typeof window.SheetDrag.pusatkanUlangDiAreaTerlihat === 'function') {
+        map.once('moveend', function () {
+          if (token === requestId) window.SheetDrag.pusatkanUlangDiAreaTerlihat(map);
+        });
+      }
+      map.flyTo([current.lat, current.lng], Math.max(map.getZoom(), 18), { duration: 0.8 });
     }, 380);
     document.getElementById('gi-coordinates').textContent = current.lat.toFixed(6) + ', ' + current.lng.toFixed(6);
     var metaCoordinates = document.getElementById('gi-meta-coordinates');

@@ -52,7 +52,7 @@
     var sheet = handle ? handle.closest(SELECTOR_SHEET_DESKTOP) : (e.target.closest && e.target.closest(SELECTOR_SHEET_DESKTOP));
     if (!sheet) return;
     var rect = sheet.getBoundingClientRect();
-    var panelKiri = sheet.id === 'catalog-popup-sheet' || sheet.id === 'attr-table-sheet' || sheet.id === 'legendSidebar';
+    var panelKiri = false;
     var tepiResize = panelKiri ? rect.right - e.clientX : e.clientX - rect.left;
     if (!handle && (tepiResize < 0 || tepiResize > 12)) return;
     if (sheet.classList.contains('sheet-minimized') || sheet.classList.contains('gs-sheet-minimized') || sheet.classList.contains('geodata-sheet-minimized') || sheet.classList.contains('attr-table-sheet-minimized') || sheet.classList.contains('ais-sheet-minimized') || sheet.classList.contains('dm-sidebar-minimized') || sheet.classList.contains('lg-sidebar-minimized') || sheet.classList.contains('pa-min')) return;
@@ -255,11 +255,9 @@
     var e = elDari(cfg);
     if (!e) return;
 
-    /* Mutexclusion: di bawah 768px hanya satu sheet boleh mengembang.
-       Sheet lain jadi chip, bukan ditutup, supaya hasilKerja user tidak
-       hilang. Di desktop tidak ada aturan ini karena sheet menjadi panel
-       sisi kanan yang memang boleh berdiri sendiri. */
-    if (mobile() && !(opsi && opsi.jaga)) {
+    /* Satu sheet mengembang pada semua ukuran layar. Sheet lain jadi chip
+       supaya panel tidak menumpuk dan isi yang sedang dikerjakan tetap ada. */
+    if (!(opsi && opsi.jaga)) {
       for (var i = 0; i < URUT.length; i++) {
         var lain = URUT[i];
         if (lain === id) continue;
@@ -428,17 +426,13 @@
   function lebarSheetSisi() {
     var kiri = 0;
     var kanan = 0;
-    /* Tabel atribut didock ke kanan pada desktop (app.css), sama seperti
-       sheet lain di sisi kanan. */
-    var idKiri = { 'catalog-popup': true, lg: true };
     for (var i = 0; i < URUT.length; i++) {
       var id = URUT[i];
       if (!isOpen(id) || isMinimized(id)) continue;
       var sheet = elDari(DAFTAR[id]);
       if (!sheet) continue;
       var width = sheet.getBoundingClientRect().width || 0;
-      if (idKiri[id]) kiri = Math.max(kiri, width);
-      else kanan = Math.max(kanan, width);
+      kanan = Math.max(kanan, width);
     }
     return { kiri: kiri, kanan: kanan };
   }
@@ -448,7 +442,6 @@
     if (!mapEl) return;
     var leftEdge = 0;
     var rightEdge = window.innerWidth;
-    var idKiri = { 'catalog-popup': true, lg: true };
     var chips = [];
     for (var i = 0; i < URUT.length; i++) {
       var id = URUT[i];
@@ -458,8 +451,7 @@
       if (isMinimized(id)) { chips.push(sheet); continue; }
       var rect = sheet.getBoundingClientRect();
       if (rect.width <= 0) continue;
-      if (idKiri[id]) leftEdge = Math.max(leftEdge, rect.right);
-      else rightEdge = Math.min(rightEdge, rect.left);
+      rightEdge = Math.min(rightEdge, rect.left);
     }
     if (rightEdge <= leftEdge) return;
     var center = (leftEdge + rightEdge) / 2;
@@ -539,6 +531,18 @@
       m.panBy([0, delta], { animate: false });
     }
     _mobileSheetPanY = targetPanY;
+  }
+
+  /* FlyTo memusatkan koordinat di seluruh viewport Leaflet. Setelah animasi
+     selesai, terapkan lagi offset sheet supaya titik berada di area peta
+     yang benar-benar terlihat. Reset pencatat offset karena flyTo menghapus
+     pergeseran sebelumnya. */
+  function pusatkanUlangDiAreaTerlihat(m) {
+    if (!m || typeof m.panBy !== 'function') return;
+    _desktopSheetPanX = 0;
+    _mobileSheetPanY = 0;
+    sinkronkanPusatPetaDesktop(m);
+    sinkronkanPusatPetaMobile(m);
   }
 
   function sinkronkanPeta() {
@@ -893,6 +897,7 @@
     adaYangTerbuka: adaYangTerbuka,
     flyToBoundsInVisibleMap: flyToBoundsInVisibleMap,
     sinkronkanPeta: sinkronkanPeta,
+    pusatkanUlangDiAreaTerlihat: pusatkanUlangDiAreaTerlihat,
     isMobile: mobile,
     _daftar: DAFTAR
   };

@@ -1481,13 +1481,13 @@ L.control.scale({
      aktif — mode bawaan 'untilPanOrZoom' berhenti memusat setelah satu
      geser/zoom (marker keluar frame saat berjalan). keepCurrentZoomLevel
      true agar tiap fix hanya memusat tanpa mengubah zoom (anti-kedip);
-     zoom awal tetap 16 saat tombol diklik pertama kali. */
+     zoom awal tetap 18 saat tombol diklik pertama kali. */
   L.control.locate({
     position: 'bottomright',
     flyTo: true,
     setView: 'always',
     keepCurrentZoomLevel: true,
-    initialZoomLevel: 16,
+    initialZoomLevel: 18,
     showPopup: false,
     strings: {
       title: 'Tampilkan lokasi saya',
@@ -1496,7 +1496,7 @@ L.control.scale({
     },
     locateOptions: {
       enableHighAccuracy: true,
-      maxZoom: 16,
+      maxZoom: 18,
       timeout: 12000,
       maximumAge: 0
     },
