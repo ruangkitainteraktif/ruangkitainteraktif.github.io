@@ -18396,13 +18396,19 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 }
 
 .gpx-anim-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.gpx-anim-map-overlay #gpxAnimControls > .alat-card-head {
+  background: var(--bg-card);
+  border-bottom-color: var(--border-color);
+}
 .gpx-anim-panel-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; padding: 0; flex: 0 0 28px;
-  border: 1px solid var(--border-color); border-radius: 7px;
-  background: var(--bg-primary); color: var(--text-secondary); cursor: pointer;
+  border: 0; border-radius: 50%;
+  background: var(--bg-tertiary); color: var(--text-tertiary); cursor: pointer;
+  transition: background .15s, color .15s;
 }
-.gpx-anim-panel-btn:hover { color: var(--accent); border-color: var(--accent); }
+.gpx-anim-panel-btn:hover { background: var(--border-color); color: var(--text-primary); }
+.gpx-anim-panel-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .gpx-anim-panel-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .gpx-anim-map-overlay.gpx-anim-minimized .alat-card-body { display: none; }
 .gpx-anim-map-overlay.gpx-anim-minimized .gpx-anim-sheet-handle { display: none; }
