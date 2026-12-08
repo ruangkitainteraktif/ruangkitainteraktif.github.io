@@ -17553,7 +17553,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     position: fixed !important;
     top: auto !important;
     right: auto !important;
-    bottom: 68px !important;
+    bottom: 116px !important;
     left: calc((100vw + var(--left-sheet-width, 0px) - var(--right-sheet-width, 0px)) / 2) !important;
     box-sizing: border-box !important;
     width: min(220px, calc(100vw - 24px)) !important;
@@ -18353,13 +18353,15 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   .geointel-category-select { flex-basis: 112px; width: 112px; max-width: 38vw; }
 }
 
-/* Pada ponsel, player GPX/KML diberi ruang dari tepi agar tampak melayang. */
+.gpx-anim-sheet-handle { display: none; }
+
+/* Pada ponsel, player GPX/KML menempel ke tepi sebagai bottom sheet. */
 @media (max-width: 768px) {
   .gpx-anim-map-overlay {
     top: auto !important;
-    right: 12px !important;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 12px !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
     width: auto !important;
     max-width: none !important;
     z-index: 1002 !important;
@@ -18368,6 +18370,29 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     margin-top: 0 !important;
     box-shadow: 0 10px 32px rgba(15, 23, 42, 0.24);
   }
+  #gpxAnimControls {
+    height: var(--gpx-player-height, auto);
+    max-height: 86dvh;
+    min-height: 150px;
+  }
+  #gpxAnimControls > .alat-card-body { flex: 1 1 auto; }
+  .gpx-anim-sheet-handle {
+    display: flex;
+    flex: 0 0 22px;
+    align-items: center;
+    justify-content: center;
+    margin: -2px 0 2px;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .gpx-anim-sheet-handle span {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: #94a3b8;
+  }
+  #gpxAnimControls.gpx-player-resizing { transition: none !important; }
 }
 
 .gpx-anim-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
@@ -18380,6 +18405,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gpx-anim-panel-btn:hover { color: var(--accent); border-color: var(--accent); }
 .gpx-anim-panel-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .gpx-anim-map-overlay.gpx-anim-minimized .alat-card-body { display: none; }
+.gpx-anim-map-overlay.gpx-anim-minimized .gpx-anim-sheet-handle { display: none; }
 .gpx-anim-map-overlay.gpx-anim-minimized .alat-card-head { border-bottom: 0; padding-top: 7px; padding-bottom: 7px; }
 .gpx-anim-map-overlay.gpx-anim-minimized .alat-card-head small { display: none; }
 
@@ -18387,10 +18413,15 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   .gpx-anim-map-overlay.gpx-anim-minimized {
     top: auto !important;
     right: auto !important;
-    bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: 68px !important;
     left: 50% !important;
-    width: min(260px, calc(100% - 20px)) !important;
+    width: min(220px, calc(100vw - 48px)) !important;
     transform: translateX(-50%) !important;
+  }
+  .gpx-anim-map-overlay.gpx-anim-minimized #gpxAnimControls {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
   }
 }
 

@@ -1192,7 +1192,37 @@
       overlay.classList.remove('gpx-anim-minimized');
       overlay.style.display = 'none';
     }
+    if (ctrl) ctrl.style.removeProperty('--gpx-player-height');
   }
+
+  (function initGpxPlayerSheetDrag() {
+    const ctrl = document.getElementById('gpxAnimControls');
+    const handle = ctrl && ctrl.querySelector('.gpx-anim-sheet-handle');
+    if (!ctrl || !handle) return;
+    let drag = null;
+    handle.addEventListener('pointerdown', function (event) {
+      if (window.innerWidth > 768 || event.button !== 0) return;
+      drag = { id: event.pointerId, y: event.clientY, height: ctrl.getBoundingClientRect().height };
+      ctrl.classList.add('gpx-player-resizing');
+      try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    });
+    handle.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      const height = Math.max(150, Math.min(window.innerHeight * 0.86, drag.height + drag.y - event.clientY));
+      ctrl.style.setProperty('--gpx-player-height', Math.round(height) + 'px');
+      event.preventDefault();
+    });
+    function endDrag(event) {
+      if (!drag || (event && event.pointerId !== drag.id)) return;
+      drag = null;
+      ctrl.classList.remove('gpx-player-resizing');
+      try { if (event) handle.releasePointerCapture(event.pointerId); } catch (_) {}
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('lostpointercapture', endDrag);
+  })();
 
   function gpxAnimSeek(pct) {
     const sel = document.getElementById('gpxTrackSelect');
