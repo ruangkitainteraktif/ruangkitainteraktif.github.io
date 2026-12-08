@@ -730,12 +730,14 @@
     const sel = document.getElementById('gpxTrackSelect');
     const ctrl = document.getElementById('gpxAnimControls');
     const mapOverlay = document.getElementById('gpxAnimMapOverlay');
-    sel.innerHTML = '';
+    sel.replaceChildren();
     if (mapOverlay) {
       mapOverlay.style.display = '';
       mapOverlay.classList.remove('gpx-anim-minimized');
     }
     if (!gpxTracks.length) {
+      sel.appendChild(new Option('Tidak ada jalur di file ini', ''));
+      sel.disabled = true;
       // KML polygon/point tetap mendapat kontrol tutup agar layer sumbernya
       // dapat dibersihkan meskipun tidak ada jalur yang bisa dianimasikan.
       ctrl.style.display = '';
@@ -743,6 +745,7 @@
       if (body) body.style.display = 'none';
       return;
     }
+    sel.disabled = false;
     const body = ctrl.querySelector('.alat-card-body');
     if (body) body.style.display = '';
     // Tutup sidebar terlebih dahulu, kemudian tampilkan panel animasi di atas peta.
