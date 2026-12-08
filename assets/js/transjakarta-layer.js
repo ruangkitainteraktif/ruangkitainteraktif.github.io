@@ -55,8 +55,6 @@
   var PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
 
   var FIELD_JALUR = ['route_short_name', 'route_long_name', 'route_desc', 'route_type', 'route_type_text', 'route_color', 'route_text_color', 'Shape__Length'];
-  var FIELD_HALTE = ['stop_name', 'stop_desc', 'stop_code', 'Type', 'route_info', 'wheelchair_boarding', 'platform_code'];
-
   var WARNA_DEFAULT = '#94a3b8';
 
   /* Z pane. Peta dibuat dengan preferCanvas:true (map-core.js), jadi
@@ -128,6 +126,7 @@
   var promiseJangkauanTJ = null;
   var visibleJalur = false;
   var visibleJalurGTFS = false;
+  var selectedGTFSRouteId = null;
   var visibleJalurJakartaSatu = false;
   var visibleHalte = false;
   var visibleAntarmoda = false;
@@ -170,12 +169,14 @@
     sumberJalurSekunder: 'JakartaSatu',
     jalurSekunderFallback: false,
     totalKm: 0,
-    halte: 0,
+    halte: null,
+    halteError: false,
     jangkauanTJ: null,
     jangkauanTJError: '',
     antarmoda: 0,
     antarmodaError: '',
     gtfsError: '',
+    ringkasGTFS: [],
     filter: { q: '', kategori: 'all', jenis: {} }
   };
 
@@ -341,7 +342,8 @@
     var kode = kunciKoridor(p.KORIDOR);
     var tipe = normalizeLayanan(p.route_type_text || p.route_desc || p.Type || 'Layanan umum');
     var sorot = koridorDisorot ? kode === koridorDisorot : !!(jenisDisorot && tipe === jenisDisorot);
-    var aktif = sorot || !!(selectedKode != null ? (kode === selectedKode) : (kode === koridorTerpilih));
+    var gtfsDipilih = p.__sumberRute === 'TransJakarta Network (GTFS)' && String(p.route_id || '') === String(selectedGTFSRouteId || '');
+    var aktif = gtfsDipilih || sorot || !!(selectedKode != null ? (kode === selectedKode) : (kode === koridorTerpilih));
     return {
       color: aktif ? '#f97316' : warnaFiturJalur(f),
       weight: aktif ? 5.2 : 3.5,
@@ -356,7 +358,8 @@
     var kode = kunciKoridor(p.KORIDOR);
     var tipe = normalizeLayanan(p.route_type_text || p.route_desc || p.Type || 'Layanan umum');
     var sorot = koridorDisorot ? kode === koridorDisorot : !!(jenisDisorot && tipe === jenisDisorot);
-    var aktif = sorot || !!(selectedKode != null ? (kode === selectedKode) : (kode === koridorTerpilih));
+    var gtfsDipilih = p.__sumberRute === 'TransJakarta Network (GTFS)' && String(p.route_id || '') === String(selectedGTFSRouteId || '');
+    var aktif = gtfsDipilih || sorot || !!(selectedKode != null ? (kode === selectedKode) : (kode === koridorTerpilih));
     return {
       color: aktif ? '#fff7ed' : haloKoridor(kode),
       weight: aktif ? 10 : 7,
@@ -633,10 +636,11 @@
     var hasil = featuresKeGeoJson(data);
     hasil.features.forEach(function (f) {
       var p = f.properties || {};
+      p.stop_name = p.stop_name || p.NAMOBJ || p.NAMA_HALTE || p.NAME || p.NAMA || '';
       p.NAMA = p.stop_name;
-      p.JENIS = p.Type;
-      p.KORIDOR = p.route_info;
-      p.ALAMAT = p.stop_desc;
+      p.JENIS = p.Type || p.type || p.JENIS || 'Halte';
+      p.KORIDOR = p.route_info || p.KORIDOR || p.Koridor || '';
+      p.ALAMAT = p.stop_desc || p.ALAMAT || p.alamat || '';
     });
     return hasil.features;
   }
@@ -683,6 +687,33 @@
     return hasil.features;
   }
 
+  function rekapJalurGTFS(features) {
+    var kelompok = Object.create(null);
+    (features || []).forEach(function (f) {
+      var p = f.properties || {};
+      var id = String(p.route_id || p.KORIDOR || p.OBJECTID || '').trim();
+      if (!id) return;
+      if (!kelompok[id]) {
+        kelompok[id] = {
+          idRute: id,
+          kode: String(p.route_short_name || p.KORIDOR || id),
+          nama: String(p.route_long_name || p.JURUSAN || p.route_desc || ('Rute ' + id)),
+          tipe: String(p.route_type_text || p.route_desc || 'Bus'),
+          panjangM: 0,
+          ruas: [],
+          fitur: []
+        };
+      }
+      var item = kelompok[id];
+      item.panjangM += Number(p['SHAPE.LEN']) || 0;
+      if (p.JURUSAN && item.ruas.indexOf(String(p.JURUSAN)) === -1) item.ruas.push(String(p.JURUSAN));
+      item.fitur.push(f);
+    });
+    return Object.keys(kelompok).map(function (id) { return kelompok[id]; }).sort(function (a, b) {
+      return a.kode.localeCompare(b.kode, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id');
+    });
+  }
+
   function muatJalurGTFS() {
     if (cacheJalurGTFS) return Promise.resolve(cacheJalurGTFS);
     if (promiseJalurGTFS) return promiseJalurGTFS;
@@ -697,6 +728,7 @@
           var geojson = { type: 'FeatureCollection', features: normalisasiJalurGTFS({ features: fitur }) };
           if (!geojson.features.length) throw new Error('Data GTFS tidak berisi jalur dengan geometri');
           cacheJalurGTFS = geojson;
+          state.ringkasGTFS = rekapJalurGTFS(geojson.features);
           return geojson;
         });
     }
@@ -716,6 +748,8 @@
       if (layerJalurGTFS) {
         if (map.hasLayer(layerJalurGTFS.halo)) map.removeLayer(layerJalurGTFS.halo);
         if (map.hasLayer(layerJalurGTFS.utama)) map.removeLayer(layerJalurGTFS.utama);
+        layerJalurGTFS.halo.clearLayers();
+        layerJalurGTFS.utama.clearLayers();
       }
       state.gtfsError = '';
       renderSheet();
@@ -726,17 +760,32 @@
     renderSheet();
     muatJalurGTFS().then(function (data) {
       if (!visibleJalurGTFS) return;
-      layerJalurGTFS.halo.clearLayers();
-      layerJalurGTFS.utama.clearLayers();
-      layerJalurGTFS.halo.addData(data);
-      layerJalurGTFS.utama.addData(data);
-      if (!map.hasLayer(layerJalurGTFS.halo)) layerJalurGTFS.halo.addTo(map);
-      if (!map.hasLayer(layerJalurGTFS.utama)) layerJalurGTFS.utama.addTo(map);
+      renderLayerGTFS();
       renderSheet();
     }).catch(function (err) {
       state.gtfsError = err && err.message ? err.message : 'Data GTFS tidak bisa dimuat.';
       renderSheet();
     });
+  }
+
+  function renderLayerGTFS() {
+    if (!layerJalurGTFS) return;
+    layerJalurGTFS.halo.clearLayers();
+    layerJalurGTFS.utama.clearLayers();
+    if (!visibleJalurGTFS || !cacheJalurGTFS || !selectedGTFSRouteId) {
+      if (map.hasLayer(layerJalurGTFS.halo)) map.removeLayer(layerJalurGTFS.halo);
+      if (map.hasLayer(layerJalurGTFS.utama)) map.removeLayer(layerJalurGTFS.utama);
+      return;
+    }
+    var fitur = cacheJalurGTFS.features.filter(function (f) {
+      return String((f.properties || {}).route_id || '') === String(selectedGTFSRouteId);
+    });
+    if (!fitur.length) return;
+    var data = { type: 'FeatureCollection', features: fitur };
+    layerJalurGTFS.halo.addData(data);
+    layerJalurGTFS.utama.addData(data);
+    if (!map.hasLayer(layerJalurGTFS.halo)) layerJalurGTFS.halo.addTo(map);
+    if (!map.hasLayer(layerJalurGTFS.utama)) layerJalurGTFS.utama.addTo(map);
   }
 
   function normalisasiJalurKarina(data) {
@@ -912,11 +961,13 @@
         state.totalKm = state.ringkas.reduce(function (a, b) { return a + b.panjangM; }, 0) / 1000;
       });
 
-    var pHalteUtama = ambilJson(urlQuery(ID_HALTE, ['outFields=' + encodeURIComponent(FIELD_HALTE.join(','))]))
+    var sumberHalteGagal = 0;
+    var pHalteUtama = ambilJson(urlQuery(ID_HALTE, ['outFields=*']))
       .then(function (d) {
         if (d && d.error) throw new Error(d.error.message || 'ArcGIS error');
         return normalisasiHalteUtama(d);
       }).catch(function (e) {
+        sumberHalteGagal++;
         if (window.console) console.warn('[TransJakarta] sumber halte utama gagal:', e);
         return [];
       });
@@ -925,12 +976,14 @@
         if (d && d.error) throw new Error(d.error.message || 'JakartaSatu error');
         return normalisasiHalteJakartaSatu(d);
       }).catch(function (e) {
+        sumberHalteGagal++;
         if (window.console) console.warn('[TransJakarta] sumber halte JakartaSatu gagal:', e);
         return [];
       });
     var pHalte = Promise.all([pHalteUtama, pHalteJakartaSatu]).then(function (hasil) {
       cacheHalte = { type: 'FeatureCollection', features: gabungDataHalte(hasil) };
       state.halte = cacheHalte.features.length;
+      state.halteError = sumberHalteGagal === 2;
     });
 
     /* Koridor ditampilkan segera setelah GeoJSON siap. Pemuatan halte
@@ -1200,6 +1253,14 @@ function buatLayerJalur() {
     onEachFeature: function (f, l) {
       l.bindPopup(popupJalur(f.properties || {}), { maxWidth: 320, className: 'agol-leaflet-popup' });
       l.on('click', function () {
+        var props = f.properties || {};
+        if (props.__sumberRute === 'TransJakarta Network (GTFS)') {
+          selectedGTFSRouteId = String(props.route_id || '');
+          renderLayerGTFS();
+          zoomKeRuteGTFS(selectedGTFSRouteId);
+          renderSheet();
+          return;
+        }
         var kode = kunciKoridor((f.properties || {}).KORIDOR);
         if (kode) pilihKoridor(kode, { zoom: true });
       });
@@ -1904,12 +1965,15 @@ function setLayerBangunanUsaha(aktif) {
     var tipe = r.tipe && r.tipe !== '-' ? r.tipe : 'TransJakarta';
     var kodeKoridor = r.kode && r.kode !== 'Rute' ? String(r.kode) : '-';
     var koridor = r.nama || ('Koridor ' + kodeKoridor);
-    var dipilih = kunciKoridor(r.kode) === koridorTerpilih;
+    var dipilih = sumber === 'gtfs'
+      ? String(r.idRute || '') === String(selectedGTFSRouteId || '')
+      : kunciKoridor(r.kode) === koridorTerpilih;
     return '<tr class="tj-row' + (dipilih ? ' is-selected' : '') + '" data-koridor="' + esc(r.kode) + '"'
+      + (sumber === 'gtfs' ? ' data-tj-route-id="' + esc(r.idRute || '') + '"' : '')
       + (sumber ? ' data-tj-sumber="' + esc(sumber) + '"' : '') + ' tabindex="0">'
       + '<td class="tj-td-koridor"><span class="tj-koridor-toggle">'
       + '<span><b>' + esc(kodeKoridor) + '</b><small>' + esc(koridor) + '</small></span></span></td>'
-      + '<td class="tj-td-nama"><b>' + esc(tipe) + '</b><small>' + esc(ruas || '-') + '</small></td>'
+      + '<td class="tj-td-nama"><b>' + esc(tipe + (sumber === 'gtfs' ? ' · GTFS' : '')) + '</b><small>' + esc(ruas || '-') + '</small></td>'
       + '<td class="tj-td-km">' + esc(km.toLocaleString('id-ID', { maximumFractionDigits: 1 })) + '</td>'
       + '</tr>';
   }
@@ -2158,26 +2222,33 @@ function setLayerBangunanUsaha(aktif) {
       var urutJenis = String(a.tipe || '').localeCompare(String(b.tipe || ''), 'id', { sensitivity: 'base' });
       return urutJenis || String(a.nama || a.kode || '').localeCompare(String(b.nama || b.kode || ''), 'id', { sensitivity: 'base', numeric: true });
     });
+    var filteredGTFS = state.ringkasGTFS.filter(cocokFilterKoridor).sort(function (a, b) {
+      var urutJenis = String(a.tipe || '').localeCompare(String(b.tipe || ''), 'id', { sensitivity: 'base' });
+      return urutJenis || String(a.nama || a.kode || '').localeCompare(String(b.nama || b.kode || ''), 'id', { sensitivity: 'base', numeric: true });
+    });
     var baris = filtered.map(barisKoridor).join('');
     var barisJakartaSatu = filteredJakartaSatu.map(function (r) { return barisKoridor(r, 'jakartasatu'); }).join('');
+    var barisGTFS = filteredGTFS.map(function (r) { return barisKoridor(r, 'gtfs'); }).join('');
     var ada = filtered.filter(function (r) { return r.panjangM > 0; }).length;
     var totalKm = filtered.reduce(function (sum, r) { return sum + r.panjangM; }, 0) / 1000;
     var km = esc(totalKm.toLocaleString('id-ID', { maximumFractionDigits: 0 }));
     var ringkasanJangkauan = state.jangkauanTJ || {};
 
     body.innerHTML =
-      '<div class="tj-stat">'
+      '<div class="tj-stat tj-stat-has-gtfs" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
       + '<div class="tj-stat-item"><b>' + nomor(ada) + '</b><span>koridor</span></div>'
       + '<div class="tj-stat-item"><b>' + km + '</b><span>km total</span></div>'
-      + '<button type="button" class="tj-stat-item tj-cardHalte' + (visibleHalte ? ' is-on' : '') + '"'
-      + ' data-tj-layer="halte"'
-      + ' aria-pressed="' + (visibleHalte ? 'true' : 'false') + '"'
-      + ' aria-label="Tampilkan halte TransJakarta">'
-      + '<b>' + nomor(state.halte) + '</b><span>halte</span></button>'
+      + '<div class="tj-stat-item"><b>' + (state.halte === null || state.halteError ? '—' : nomor(state.halte)) + '</b><span>' + (state.halteError ? 'data gagal' : (state.halte === null ? 'memuat halte' : 'halte')) + '</span></div>'
+      + '<button type="button" class="tj-stat-item tj-cardGTFS' + (visibleJalurGTFS ? ' is-on' : '') + '"'
+      + ' data-tj-layer="gtfs"'
+      + ' aria-pressed="' + (visibleJalurGTFS ? 'true' : 'false') + '"'
+      + ' aria-label="Tampilkan jalur GTFS TransJakarta">'
+      + '<b>' + (cacheJalurGTFS ? nomor(state.ringkasGTFS.length) : '—') + '</b><span>rute GTFS</span></button>'
       + '</div>'
       + '<div class="tj-ctrl">'
       + tombolLayer('antarmoda', visibleAntarmoda, state.antarmodaError ? 'gagal' : (state.antarmoda ? nomor(state.antarmoda) + ' simpul' : 'lihat'), '', 'KRL · MRT · LRT · Kereta Bandara')
       + tombolLayer('jalur', visibleJalur, ada + ' koridor', '', 'TransJakarta · Jalur Koridor')
+      + tombolLayer('halte', visibleHalte, state.halteError ? 'gagal' : (state.halte === null ? 'memuat' : nomor(state.halte) + ' titik'), '#0e7490', 'Titik halte TransJakarta')
       + tombolLayer('gtfs', visibleJalurGTFS, state.gtfsError ? 'gagal' : (cacheJalurGTFS ? nomor(cacheJalurGTFS.features.length) + ' jalur' : 'lihat'), '#0ea5e9', 'Rute GTFS · Bus & feeder')
       + '</div>'
       + (state.gtfsError ? '<p class="tj-info-jangkauan-error">' + esc(state.gtfsError) + '</p>' : '')
@@ -2218,7 +2289,7 @@ function setLayerBangunanUsaha(aktif) {
       + '</div>'
       + '<div class="tj-table-wrap"><table class="tj-table">'
       + '<thead><tr><th class="tj-th-koridor">Koridor</th><th class="tj-th-nama">Jenis layanan</th><th class="tj-th-km">Panjang</th></tr></thead>'
-      + '<tbody>' + (baris || '<tr><td colspan="3" class="tj-empty-row">Tidak ada koridor yang cocok dengan filter.</td></tr>') + '</tbody></table></div>'
+      + '<tbody>' + (baris + barisGTFS || '<tr><td colspan="3" class="tj-empty-row">Tidak ada koridor yang cocok dengan filter.</td></tr>') + '</tbody></table></div>'
       + '<div class="tj-sumber">Sumber jalur koridor: <a href="https://www.arcgis.com/apps/dashboards/0dd76316c0b5471ea4d593b9a3a30f49" target="_blank" rel="noopener noreferrer">Dashboard Aksesibilitas TransJakarta</a>. Jalur tambahan GTFS dimuat hanya saat sakelarnya diaktifkan.</div>';
     tampilkanStatusRealtime();
     if (!state.jangkauanTJ && !state.jangkauanTJError && !promiseJangkauanTJ) {
@@ -2256,20 +2327,35 @@ function setLayerBangunanUsaha(aktif) {
       var tr = e.target.closest ? e.target.closest('.tj-row') : null;
       if (!tr) return;
       var kode = tr.dataset.koridor;
+      var sumberGTFS = tr.dataset.tjSumber === 'gtfs';
       var sumberJakartaSatu = tr.dataset.tjSumber === 'jakartasatu';
-      if (sumberJakartaSatu) {
+      if (sumberGTFS) {
+        /* Layer dashboard/JakartaSatu bisa tetap aktif dari quicklayer.
+         * Matikan keduanya saat pengguna memilih rute GTFS supaya peta
+         * hanya menonjolkan satu rute yang sedang dipilih. */
+        if (visibleJalur) setJalur(false);
+        if (visibleJalurJakartaSatu) setJalurJakartaSatu(false);
+        selectedGTFSRouteId = tr.dataset.tjRouteId || null;
+        if (!visibleJalurGTFS) setJalurGTFS(true);
+        renderLayerGTFS();
+        zoomKeRuteGTFS(tr.dataset.tjRouteId);
+      } else if (sumberJakartaSatu) {
         if (!visibleJalurJakartaSatu) setJalurJakartaSatu(true);
       } else if (!visibleJalur) {
         setJalur(true);
       }
-      pilihKoridor(kode, { zoom: false });
-      zoomKeKoridor(kode);
+      if (!sumberGTFS) {
+        pilihKoridor(kode, { zoom: false });
+        zoomKeKoridor(kode);
+      }
       if (layerRuteJalan && map.hasLayer(layerRuteJalan)) map.removeLayer(layerRuteJalan);
       layerRuteJalan = null;
-      var daftarKoridor = sumberJakartaSatu ? state.ringkasJakartaSatu : state.ringkas;
-      routingKoridor = daftarKoridor.filter(function (r) { return kunciKoridor(r.kode) === kunciKoridor(kode); })[0]
+      var daftarKoridor = sumberGTFS ? state.ringkasGTFS : (sumberJakartaSatu ? state.ringkasJakartaSatu : state.ringkas);
+      routingKoridor = daftarKoridor.filter(function (r) {
+        return sumberGTFS ? String(r.idRute) === String(tr.dataset.tjRouteId) : kunciKoridor(r.kode) === kunciKoridor(kode);
+      })[0]
         || { kode: kode, nama: 'Koridor ' + kode, tipe: 'Layanan TransJakarta', panjangM: 0, ruas: [] };
-      routingKoridor.sumber = sumberJakartaSatu ? 'jakartasatu' : 'gtfs';
+      routingKoridor.sumber = sumberGTFS ? 'gtfs' : (sumberJakartaSatu ? 'jakartasatu' : 'gtfs');
       var el = sheetEl();
       if (el) {
         el.classList.add('tj-routing-mode');
@@ -2437,6 +2523,17 @@ function setLayerBangunanUsaha(aktif) {
       sementaraHalte = true;
       tampilkanHalte(true);
     }
+  }
+
+  function zoomKeRuteGTFS(idRute) {
+    if (!cacheJalurGTFS) return;
+    var fitur = cacheJalurGTFS.features.filter(function (f) {
+      return String((f.properties || {}).route_id || '') === String(idRute || '');
+    });
+    if (!fitur.length) return;
+    try {
+      map.fitBounds(L.geoJSON({ type: 'FeatureCollection', features: fitur }).getBounds(), { padding: [40, 40], maxZoom: 15 });
+    } catch (e) { /* geometri rusak */ }
   }
 
   /* Sakelar dalam sheet hanya mengatur visibilitas sublayer. Layer utama
