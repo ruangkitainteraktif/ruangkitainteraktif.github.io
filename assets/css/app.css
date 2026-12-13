@@ -19179,6 +19179,7 @@ body:is(
 .wofi-layer-option { display: grid; grid-template-columns: 16px 10px minmax(0, 1fr); align-items: center; gap: 9px; min-height: 48px; padding: 7px 10px; border-radius: 10px; background: var(--bg-secondary); }
 .wofi-ahmadyani-swatch { background: #0e7490; }
 .wofi-yogya-swatch { background: #7c3aed; }
+.wofi-soetta-swatch { background: #ea580c; }
 .ahmadyani-cmax-swatch { background: linear-gradient(90deg, #00ffff 0%, #0000ff 34%, #00d000 58%, #ffef00 75%, #ff2600 90%, #db00ff 100%); }
 .ahmadyani-data-section[hidden],
 .wofi-juanda-data-section[hidden],

@@ -4413,6 +4413,9 @@ const SAWAH_COLOR = '#87cf15';
   var YOGYA_RADAR_CENTER = { lat: -7.72, lon: 110.36 };
   var YOGYA_RADAR_RANGE_KM = 240;
   var YOGYA_RADAR_FRAME_MINUTES = 10;
+  var SOETTA_CMAX_URL = 'https://stamet-soetta.bmkg.go.id/image/radarimage/JAK-20261213-1148_20261213-1154210241024-1.png';
+  var SOETTA_RADAR_CENTER = { lat: -6.1714, lon: 106.6467 };
+  var SOETTA_RADAR_RANGE_KM = 200;
   var ahmadyaniData = null;
   var ahmadyaniCmaxLayer = null;
   var ahmadyaniPendingCmaxLayer = null;
@@ -4426,6 +4429,10 @@ const SAWAH_COLOR = '#87cf15';
   var yogyaRadarUrl = '';
   var yogyaRefreshTimer = null;
   var yogyaRequestToken = 0;
+  var soettaSourceActive = false;
+  var soettaRadarLayer = null;
+  var soettaPendingLayer = null;
+  var soettaRenderToken = 0;
   var wofiLayer = null;
   var wofiPendingLayer = null;
   var wofiPendingTimer = null;
@@ -4452,7 +4459,8 @@ const SAWAH_COLOR = '#87cf15';
     var centers = {
       jatim: { center: [-7.75, 112.5], zoom: 7 },
       jateng: { center: [-7.25, 110.15], zoom: 7.5 },
-      diy: { center: [-7.85, 110.4], zoom: 8.5 }
+      diy: { center: [-7.85, 110.4], zoom: 8.5 },
+      banten: { center: [-6.45, 106.25], zoom: 8 }
     };
     var target = centers[province];
     if (target) map.flyTo(target.center, target.zoom, { duration: 0.9 });
@@ -4473,6 +4481,15 @@ const SAWAH_COLOR = '#87cf15';
     return L.latLngBounds(
       [YOGYA_RADAR_CENTER.lat - latDelta, YOGYA_RADAR_CENTER.lon - lonDelta],
       [YOGYA_RADAR_CENTER.lat + latDelta, YOGYA_RADAR_CENTER.lon + lonDelta]
+    );
+  }
+
+  function soettaRadarBounds() {
+    var latDelta = SOETTA_RADAR_RANGE_KM / 111.32;
+    var lonDelta = SOETTA_RADAR_RANGE_KM / (111.32 * Math.cos(SOETTA_RADAR_CENTER.lat * Math.PI / 180));
+    return L.latLngBounds(
+      [SOETTA_RADAR_CENTER.lat - latDelta, SOETTA_RADAR_CENTER.lon - lonDelta],
+      [SOETTA_RADAR_CENTER.lat + latDelta, SOETTA_RADAR_CENTER.lon + lonDelta]
     );
   }
 
@@ -4582,7 +4599,10 @@ const SAWAH_COLOR = '#87cf15';
   function setAhmadyaniSource(active, preserveOtherRadar) {
     active = !!active;
     if (ahmadyaniSourceActive === active) return;
-    if (active) setYogyaSource(false, true);
+    if (active) {
+      setSoettaSource(false, true);
+      setYogyaSource(false, true);
+    }
     ahmadyaniSourceActive = active;
     var sourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
     var sourceLabel = document.querySelector('.wofi-control-source');
@@ -4719,9 +4739,13 @@ const SAWAH_COLOR = '#87cf15';
   function setYogyaSource(active, preserveOtherRadar) {
     active = !!active;
     if (yogyaSourceActive === active) return;
-    if (active) setAhmadyaniSource(false, true);
+    if (active) {
+      setSoettaSource(false, true);
+      setAhmadyaniSource(false, true);
+    }
     yogyaSourceActive = active;
     var sourceToggle = document.getElementById('wofiYogyaSourceToggle');
+    var soettaToggle = document.getElementById('wofiSoettaSourceToggle');
     var ahmadToggle = document.getElementById('wofiAhmadyaniSourceToggle');
     var sourceLabel = document.querySelector('.wofi-control-source');
     var radarToggle = document.getElementById('wofiRadarToggle');
@@ -4732,6 +4756,7 @@ const SAWAH_COLOR = '#87cf15';
     var yogyaDataSection = document.getElementById('wofiYogyaDataSection');
     if (sourceToggle) sourceToggle.checked = active;
     if (ahmadToggle) ahmadToggle.checked = false;
+    if (soettaToggle) soettaToggle.checked = false;
     if (sourceLabel && active) sourceLabel.textContent = 'BMKG Yogyakarta';
     if (juandaDataSection) juandaDataSection.hidden = active;
     if (juandaAnimation) juandaAnimation.hidden = active;
@@ -4759,6 +4784,124 @@ const SAWAH_COLOR = '#87cf15';
       yogyaRadarUrl = '';
       if (sourceLabel) sourceLabel.textContent = ahmadyaniSourceActive ? 'BMKG Ahmad Yani' : 'BMKG Juanda';
       if (!preserveOtherRadar && !ahmadyaniSourceActive) {
+        if (radarToggle) radarToggle.checked = true;
+        if (juandaDataSection) juandaDataSection.hidden = false;
+        if (juandaAnimation) juandaAnimation.hidden = false;
+        setWofiRadar(true);
+      }
+    }
+  }
+
+  function soettaFrameTimestamp() {
+    var match = SOETTA_CMAX_URL.match(/JAK-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})_/);
+    if (!match) return null;
+    var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5])));
+    return wofiTimestampParts(wofiCanonicalVersion(date));
+  }
+
+  function setSoettaStatus(message, isError) {
+    var status = document.getElementById('wofiSoettaUpdateStatus');
+    if (!status) return;
+    status.textContent = message;
+    status.parentElement.classList.toggle('is-error', !!isError);
+  }
+
+  function renderSoettaRadar() {
+    if (!soettaSourceActive) {
+      soettaRenderToken += 1;
+      if (soettaPendingLayer && map.hasLayer(soettaPendingLayer)) map.removeLayer(soettaPendingLayer);
+      soettaPendingLayer = null;
+      if (soettaRadarLayer && map.hasLayer(soettaRadarLayer)) map.removeLayer(soettaRadarLayer);
+      soettaRadarLayer = null;
+      return;
+    }
+    var timestamp = document.getElementById('wofiSoettaTimestamp');
+    var parts = soettaFrameTimestamp();
+    renderWofiTimestamp(timestamp, parts);
+    if (soettaRadarLayer && map.hasLayer(soettaRadarLayer)) return;
+    var token = ++soettaRenderToken;
+    if (soettaPendingLayer && map.hasLayer(soettaPendingLayer)) map.removeLayer(soettaPendingLayer);
+    setSoettaStatus('Memuat citra...', false);
+    var next = L.imageOverlay(SOETTA_CMAX_URL + '?v=' + encodeURIComponent(Date.now()), soettaRadarBounds(), {
+      opacity: .78,
+      interactive: true,
+      alt: 'Citra radar CMAX BMKG Soekarno-Hatta'
+    });
+    soettaPendingLayer = next;
+    next.once('load', function () {
+      if (soettaPendingLayer === next) soettaPendingLayer = null;
+      if (!soettaSourceActive || token !== soettaRenderToken) {
+        if (map.hasLayer(next)) map.removeLayer(next);
+        return;
+      }
+      soettaRadarLayer = next;
+      setSoettaStatus('Citra berhasil dimuat', false);
+    });
+    next.once('error', function () {
+      if (soettaPendingLayer === next) soettaPendingLayer = null;
+      if (map.hasLayer(next)) map.removeLayer(next);
+      if (token !== soettaRenderToken) return;
+      if (soettaRadarLayer === next) soettaRadarLayer = null;
+      setSoettaStatus('Citra radar tidak dapat dimuat', true);
+    });
+    next.on('click', function (event) {
+      var popup = document.createElement('div');
+      popup.className = 'agol-popup';
+      var title = document.createElement('strong');
+      title.textContent = 'Radar CMAX · Soekarno-Hatta';
+      popup.appendChild(title);
+      var fields = document.createElement('div');
+      fields.className = 'agol-popup-fields';
+      [['Waktu data (WIB)', parts ? parts.date + ' ' + parts.time : 'Tidak tersedia'],
+        ['Lintang', event.latlng.lat.toFixed(4) + '°'], ['Bujur', event.latlng.lng.toFixed(4) + '°']].forEach(function (item) {
+        var row = document.createElement('div'); row.className = 'agol-popup-field';
+        var label = document.createElement('span'); label.className = 'agol-popup-field-label'; label.textContent = item[0];
+        var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = item[1];
+        row.appendChild(label); row.appendChild(value); fields.appendChild(row);
+      });
+      popup.appendChild(fields);
+      var note = document.createElement('small'); note.textContent = 'Sumber: BMKG Stasiun Meteorologi Soekarno-Hatta'; popup.appendChild(note);
+      L.popup({ maxWidth: 320 }).setLatLng(event.latlng).setContent(popup).openOn(map);
+    });
+    next.addTo(map);
+  }
+
+  function setSoettaSource(active, preserveOtherRadar) {
+    active = !!active;
+    if (soettaSourceActive === active) return;
+    if (active) {
+      setYogyaSource(false, true);
+      setAhmadyaniSource(false, true);
+    }
+    soettaSourceActive = active;
+    var sourceToggle = document.getElementById('wofiSoettaSourceToggle');
+    var sourceLabel = document.querySelector('.wofi-control-source');
+    var radarToggle = document.getElementById('wofiRadarToggle');
+    var peaksToggle = document.getElementById('wofiPeaksToggle');
+    var juandaDataSection = document.getElementById('wofiJuandaDataSection');
+    var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
+    var ahmadDataSection = document.getElementById('wofiAhmadyaniDataSection');
+    var yogyaDataSection = document.getElementById('wofiYogyaDataSection');
+    var soettaDataSection = document.getElementById('wofiSoettaDataSection');
+    if (sourceToggle) sourceToggle.checked = active;
+    if (sourceLabel && active) sourceLabel.textContent = 'BMKG Soekarno-Hatta';
+    if (juandaDataSection) juandaDataSection.hidden = active;
+    if (juandaAnimation) juandaAnimation.hidden = active;
+    if (ahmadDataSection) ahmadDataSection.hidden = !ahmadyaniSourceActive;
+    if (yogyaDataSection) yogyaDataSection.hidden = yogyaSourceActive;
+    if (soettaDataSection) soettaDataSection.hidden = !active;
+    if (active) {
+      if (radarToggle) radarToggle.checked = false;
+      if (peaksToggle) peaksToggle.checked = false;
+      setWofiPlayback(false);
+      setWofiPeaks(false);
+      setWofiRadar(false);
+      flyToRadarProvince('banten');
+      renderSoettaRadar();
+    } else {
+      renderSoettaRadar();
+      if (sourceLabel) sourceLabel.textContent = ahmadyaniSourceActive ? 'BMKG Ahmad Yani' : yogyaSourceActive ? 'BMKG Yogyakarta' : 'BMKG Juanda';
+      if (!preserveOtherRadar && !ahmadyaniSourceActive && !yogyaSourceActive) {
         if (radarToggle) radarToggle.checked = true;
         if (juandaDataSection) juandaDataSection.hidden = false;
         if (juandaAnimation) juandaAnimation.hidden = false;
@@ -4947,6 +5090,7 @@ const SAWAH_COLOR = '#87cf15';
     var peaksToggle = document.getElementById('wofiPeaksToggle');
     var ahmadyaniSourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
     var yogyaSourceToggle = document.getElementById('wofiYogyaSourceToggle');
+    var soettaSourceToggle = document.getElementById('wofiSoettaSourceToggle');
     var delayInput = document.getElementById('wofiFrameDelay');
     if (!panel || panel.dataset.initialized) return;
     updateWofiTimestamp();
@@ -5031,6 +5175,7 @@ const SAWAH_COLOR = '#87cf15';
     wofiFrameSlider.addEventListener('input', function () { setWofiStep(Number(wofiFrameSlider.value)); });
     radarToggle.addEventListener('change', function () {
       if (radarToggle.checked) {
+        setSoettaSource(false, true);
         setAhmadyaniSource(false, true);
         setYogyaSource(false, true);
         var sourceLabel = document.querySelector('.wofi-control-source');
@@ -5045,6 +5190,7 @@ const SAWAH_COLOR = '#87cf15';
     peaksToggle.addEventListener('change', function () { setWofiPeaks(peaksToggle.checked); });
     if (ahmadyaniSourceToggle) ahmadyaniSourceToggle.addEventListener('change', function () { setAhmadyaniSource(ahmadyaniSourceToggle.checked); });
     if (yogyaSourceToggle) yogyaSourceToggle.addEventListener('change', function () { setYogyaSource(yogyaSourceToggle.checked); });
+    if (soettaSourceToggle) soettaSourceToggle.addEventListener('change', function () { setSoettaSource(soettaSourceToggle.checked); });
     delayInput.addEventListener('change', function () {
       wofiFrameDelay = Number(delayInput.value) || 400;
       if (wofiPlaybackTimer) window.clearTimeout(wofiPlaybackTimer);
@@ -5434,6 +5580,7 @@ const SAWAH_COLOR = '#87cf15';
       }
     }
     if (show) {
+      setSoettaSource(false, true);
       setAhmadyaniSource(false, true);
       setYogyaSource(false, true);
       var sourceLabel = document.querySelector('.wofi-control-source');
@@ -5448,6 +5595,7 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPeaks(false);
       updateWofiTimestamp();
     } else {
+      setSoettaSource(false, true);
       setAhmadyaniSource(false, true);
       setYogyaSource(false, true);
       if (radarToggle) radarToggle.checked = false;
