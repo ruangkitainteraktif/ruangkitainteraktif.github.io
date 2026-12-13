@@ -4464,12 +4464,39 @@ const SAWAH_COLOR = '#87cf15';
     if (target) map.flyTo(target.center, target.zoom, { duration: 0.9 });
   }
 
+  var radarSheetCenterTimer = null;
+  function recenterRadarAfterSheet(province) {
+    if (radarSheetCenterTimer) window.clearTimeout(radarSheetCenterTimer);
+    // Sheet mengubah ukuran map melalui transisi CSS. Hitung ulang ukuran
+    // Leaflet setelah transisi, lalu pusatkan radar pada area map yang tersisa.
+    radarSheetCenterTimer = window.setTimeout(function () {
+      radarSheetCenterTimer = null;
+      if (typeof map.invalidateSize === 'function') map.invalidateSize({ pan: false });
+      var bounds = province === 'jateng' ? ahmadyaniCmaxBounds()
+        : province === 'diy' ? yogyaRadarBounds()
+        : province === 'banten' ? soettaRadarBounds()
+        : juandaRadarBounds();
+      map.fitBounds(bounds, { padding: [20, 20], animate: true, duration: 0.7 });
+    }, 360);
+  }
+
   function ahmadyaniCmaxBounds() {
     var latDelta = AHMADYANI_RADAR_RANGE_KM / 111.32;
     var lonDelta = AHMADYANI_RADAR_RANGE_KM / (111.32 * Math.cos(AHMADYANI_RADAR_CENTER.lat * Math.PI / 180));
     return L.latLngBounds(
       [AHMADYANI_RADAR_CENTER.lat - latDelta, AHMADYANI_RADAR_CENTER.lon - lonDelta],
       [AHMADYANI_RADAR_CENTER.lat + latDelta, AHMADYANI_RADAR_CENTER.lon + lonDelta]
+    );
+  }
+
+  function juandaRadarBounds() {
+    var center = { lat: -7.38, lon: 112.78 };
+    var rangeKm = 240;
+    var latDelta = rangeKm / 111.32;
+    var lonDelta = rangeKm / (111.32 * Math.cos(center.lat * Math.PI / 180));
+    return L.latLngBounds(
+      [center.lat - latDelta, center.lon - lonDelta],
+      [center.lat + latDelta, center.lon + lonDelta]
     );
   }
 
@@ -4620,7 +4647,7 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPlayback(false);
       setWofiPeaks(false);
       setWofiRadar(false);
-      flyToRadarProvince('jateng');
+      recenterRadarAfterSheet('jateng');
       renderAhmadyaniLayers();
       refreshAhmadyaniData();
       if (ahmadyaniRefreshTimer) window.clearInterval(ahmadyaniRefreshTimer);
@@ -4692,7 +4719,7 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPlayback(false);
       setWofiPeaks(false);
       setWofiRadar(false);
-      flyToRadarProvince('diy');
+      recenterRadarAfterSheet('diy');
       imageRadarPlayers.yogya.frameMode = false;
       imageRadarPlayers.yogya.index = 9;
       refreshYogyaRadar();
@@ -4762,7 +4789,7 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPlayback(false);
       setWofiPeaks(false);
       setWofiRadar(false);
-      flyToRadarProvince('banten');
+      recenterRadarAfterSheet('banten');
       imageRadarPlayers.soetta.frameMode = false;
       imageRadarPlayers.soetta.index = 9;
       setImageRadarPlayerPlaying('soetta', false);
@@ -4927,7 +4954,10 @@ const SAWAH_COLOR = '#87cf15';
       if (state.pending === next) state.pending = null;
       if (map.hasLayer(next)) map.removeLayer(next);
       if (token !== state.token || !config.active()) return;
-      if (name === 'yogya' && !state.frameMode && state.index > 0) {
+      // Arsip radar Yogyakarta tidak selalu memiliki citra tepat pada setiap
+      // kelipatan 10 menit. Saat satu frame kosong, lanjutkan ke frame lebih
+      // lama yang tersedia, termasuk saat pengguna menggeser slider.
+      if (name === 'yogya' && state.index > 0) {
         setImageRadarPlayerFrame(name, state.index - 1, false);
         return;
       }
@@ -5586,7 +5616,7 @@ const SAWAH_COLOR = '#87cf15';
 
   function setWofiRadar(show) {
     if (show) {
-      flyToRadarProvince('jatim');
+      recenterRadarAfterSheet('jatim');
       if (!wofiLayer) {
         wofiLayer = createWofiFrameLayer(wofiStep, 0.75);
         wofiDisplayedStep = wofiStep;
