@@ -194,8 +194,8 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
     wrap.setAttribute('aria-label', 'Iklan');
     wrap.innerHTML = '<!-- Ruang Kita -->' +
       '<ins class="adsbygoogle" style="display:block"' +
-      ' data-ad-format="fluid"' +
-      ' data-ad-layout-key="-fb+5w+4e-db+86"' +
+      ' data-ad-format="auto"' +
+      ' data-full-width-responsive="true"' +
       ' data-ad-client="ca-pub-7501816933195235"' +
       ' data-ad-slot="5975101505"></ins>';
     return wrap;
