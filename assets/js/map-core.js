@@ -4561,7 +4561,9 @@ const SAWAH_COLOR = '#87cf15';
   var YOGYA_RADAR_CENTER = { lat: -7.72, lon: 110.36 };
   var YOGYA_RADAR_RANGE_KM = 240;
   var YOGYA_RADAR_FRAME_MINUTES = 10;
-  var SOETTA_CMAX_URL = 'https://stamet-soetta.bmkg.go.id/image/radarimage/JAK-20261213-1148_20261213-1154210241024-1.png';
+  var SOETTA_CMAX_ORIGIN = 'https://stamet-soetta.bmkg.go.id/image/radarimage/';
+  // Waktu pembuatan citra pada nama file contoh berjarak 6 menit 21 detik dari waktu valid.
+  var SOETTA_CMAX_IMAGE_SUFFIX = '0241024-1.png';
   var SOETTA_RADAR_CENTER = { lat: -6.1714, lon: 106.6467 };
   var SOETTA_RADAR_RANGE_KM = 200;
   var ahmadyaniData = null;
@@ -5034,16 +5036,15 @@ const SAWAH_COLOR = '#87cf15';
       var hm = frameTime.toISOString().slice(11, 16).replace(':', '');
       url = YOGYA_RADAR_ORIGIN + 'cache/radar/YOG/CMAX/' + date + '/YOG-' + date + '-' + hm + '.png';
     } else {
-      var pattern = /JAK-(\d{8})-(\d{4})_(\d{8})-(\d{6})(\d+)-1\.png$/;
-      var match = SOETTA_CMAX_URL.match(pattern);
-      if (!match) return null;
-      var validTime = new Date(Date.UTC(+match[1].slice(0, 4), +match[1].slice(4, 6) - 1, +match[1].slice(6, 8), +match[2].slice(0, 2), +match[2].slice(2, 4)) - (9 - step) * config.intervalMinutes * 60000);
-      var imageTime = new Date(Date.UTC(+match[3].slice(0, 4), +match[3].slice(4, 6) - 1, +match[3].slice(6, 8), +match[4].slice(0, 2), +match[4].slice(2, 4), +match[4].slice(4, 6)) - (9 - step) * config.intervalMinutes * 60000);
+      frameTime = new Date();
+      frameTime.setUTCSeconds(0, 0);
+      frameTime.setUTCMinutes(Math.floor(frameTime.getUTCMinutes() / config.intervalMinutes) * config.intervalMinutes);
+      frameTime = new Date(frameTime.getTime() - (10 - step) * config.intervalMinutes * 60000);
+      var imageTime = new Date(frameTime.getTime() + 381000);
       function compactDate(value) { return value.getUTCFullYear() + String(value.getUTCMonth() + 1).padStart(2, '0') + String(value.getUTCDate()).padStart(2, '0'); }
       function compactTime(value) { return String(value.getUTCHours()).padStart(2, '0') + String(value.getUTCMinutes()).padStart(2, '0'); }
       function compactSeconds(value) { return compactTime(value) + String(value.getUTCSeconds()).padStart(2, '0'); }
-      url = SOETTA_CMAX_URL.replace(pattern, 'JAK-' + compactDate(validTime) + '-' + compactTime(validTime) + '_' + compactDate(imageTime) + '-' + compactSeconds(imageTime) + match[5] + '-1.png');
-      frameTime = validTime;
+      url = SOETTA_CMAX_ORIGIN + 'JAK-' + compactDate(frameTime) + '-' + compactTime(frameTime) + '_' + compactDate(imageTime) + '-' + compactSeconds(imageTime) + SOETTA_CMAX_IMAGE_SUFFIX;
     }
     return { url: url, time: frameTime.getTime(), parts: wofiTimestampParts(wofiCanonicalVersion(frameTime)) };
   }
@@ -5105,7 +5106,7 @@ const SAWAH_COLOR = '#87cf15';
       // Arsip radar Yogyakarta tidak selalu memiliki citra tepat pada setiap
       // kelipatan 10 menit. Saat satu frame kosong, lanjutkan ke frame lebih
       // lama yang tersedia, termasuk saat pengguna menggeser slider.
-      if (name === 'yogya' && state.index > 0) {
+      if ((name === 'yogya' || name === 'soetta') && state.index > 0) {
         setImageRadarPlayerFrame(name, state.index - 1, false);
         return;
       }
