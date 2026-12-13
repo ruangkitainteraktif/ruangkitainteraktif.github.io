@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261213-ahmadyani-dynamic-overlay-v1">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261213-wofi-time-display-v2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -679,29 +679,25 @@
           <div class="wofi-update-card">
             <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiUpdateStatus">Memeriksa data...</span></span></div>
             <strong class="wofi-update-time" id="wofiTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
-            <div class="wofi-update-source"><span>Radar CMAX</span><span>BMKG Juanda</span></div>
+            <div class="wofi-update-source"><span>Radar SMR · Juanda</span><span>BMKG Juanda</span></div>
             <p>Waktu Indonesia Barat (WIB). Data diperiksa otomatis setiap menit.</p>
-          </div>
-        </section>
-        <section class="wofi-section" aria-label="Layer yang ditampilkan">
-          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
-          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
-          <div class="wofi-layer-options">
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle" checked><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar CMAX</strong><small>Intensitas hujan</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks</strong><small>Puncak awan hujan</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Sel badai dan struktur awan · Semarang</small></span></label>
           </div>
         </section>
         <section class="wofi-section ahmadyani-data-section" id="wofiAhmadyaniDataSection" aria-label="Waktu data radar Ahmad Yani" hidden>
           <div class="wofi-update-card">
             <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiAhmadyaniUpdateStatus">Memuat data...</span></span></div>
             <strong class="wofi-update-time" id="wofiAhmadyaniTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
-            <div class="wofi-update-source"><span id="wofiAhmadyaniCounts">CTR · — &nbsp; SSA · —</span><span>BMKG Ahmad Yani</span></div>
+            <div class="wofi-update-source"><span id="wofiAhmadyaniCounts">Reflektivitas CMAX</span><span>BMKG Ahmad Yani</span></div>
             <p>Waktu dari data BMKG Semarang (WIB). Diperiksa otomatis setiap menit.</p>
           </div>
-          <div class="wofi-layer-options ahmadyani-layer-options">
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniCtrToggle" checked><span class="wofi-layer-swatch ahmadyani-ctr-swatch"></span><span><strong>Cell Tracking (CTR)</strong><small>Sel badai, arah, dan intensitas</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSsaToggle" checked><span class="wofi-layer-swatch ahmadyani-ssa-swatch"></span><span><strong>Storm Structure (SSA)</strong><small>Struktur dan ukuran badai</small></span></label>
+        </section>
+        <section class="wofi-section" aria-label="Layer yang ditampilkan">
+          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
+          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
+          <div class="wofi-layer-options">
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle" checked><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks</strong><small>Puncak awan hujan</small></span></label>
           </div>
         </section>
         <section class="wofi-section wofi-animation-section" id="wofiJuandaAnimationSection" aria-label="Kontrol animasi radar">
@@ -4492,7 +4488,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261213-wofi-controls-v6"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261213-wofi-frame-time-v8"></script>
+  <script src="assets/js/map-core.js?v=20261213-wofi-time-display-v2"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>

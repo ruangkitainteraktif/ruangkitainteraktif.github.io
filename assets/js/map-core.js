@@ -4405,9 +4405,14 @@ const SAWAH_COLOR = '#87cf15';
   var WOFI_STATUS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   var WOFI_VERSION = '2026-12-13-091121';
   var AHMADYANI_DATA_URL = 'https://stamet-ahmadyani.bmkg.go.id/radar/data/data-update.json';
+  var AHMADYANI_ORIGIN = 'https://stamet-ahmadyani.bmkg.go.id/';
+  var AHMADYANI_CMAX_FALLBACK = 'https://stamet-ahmadyani.bmkg.go.id/data/radar/CMAX/2026121311400300dBZ.cmax.png?v=1797162687609';
+  var AHMADYANI_RADAR_CENTER = { lat: -6.97683, lon: 110.37780 };
+  var AHMADYANI_RADAR_RANGE_KM = 240;
   var ahmadyaniData = null;
-  var ahmadyaniCtrLayer = null;
-  var ahmadyaniSsaLayer = null;
+  var ahmadyaniCmaxLayer = null;
+  var ahmadyaniPendingCmaxLayer = null;
+  var ahmadyaniCmaxUrl = '';
   var ahmadyaniRefreshTimer = null;
   var ahmadyaniRefreshRequest = null;
   var ahmadyaniSourceActive = false;
@@ -4433,85 +4438,71 @@ const SAWAH_COLOR = '#87cf15';
   var wofiFrameSlider = null;
   var wofiFrameLabel = null;
 
-  function ahmadyaniPolygonCoordinates(value) {
-    if (!Array.isArray(value) || !value.length) return null;
-    var rings = value;
-    if (Array.isArray(value[0]) && value[0].length >= 2 && typeof value[0][0] === 'number') rings = [value];
-    if (!Array.isArray(rings[0]) || !Array.isArray(rings[0][0])) return null;
-    var valid = rings.map(function (ring) {
-      return ring.filter(function (point) {
-        return Array.isArray(point) && point.length >= 2 && isFinite(Number(point[0])) && isFinite(Number(point[1])) && Math.abs(Number(point[0])) <= 180 && Math.abs(Number(point[1])) <= 90;
-      }).map(function (point) { return [Number(point[0]), Number(point[1])]; });
-    }).filter(function (ring) { return ring.length >= 3; });
-    if (!valid.length) return null;
-    valid.forEach(function (ring) {
-      var first = ring[0], last = ring[ring.length - 1];
-      if (first[0] !== last[0] || first[1] !== last[1]) ring.push(first.slice());
-    });
-    return valid;
+  function ahmadyaniCmaxBounds() {
+    var latDelta = AHMADYANI_RADAR_RANGE_KM / 111.32;
+    var lonDelta = AHMADYANI_RADAR_RANGE_KM / (111.32 * Math.cos(AHMADYANI_RADAR_CENTER.lat * Math.PI / 180));
+    return L.latLngBounds(
+      [AHMADYANI_RADAR_CENTER.lat - latDelta, AHMADYANI_RADAR_CENTER.lon - lonDelta],
+      [AHMADYANI_RADAR_CENTER.lat + latDelta, AHMADYANI_RADAR_CENTER.lon + lonDelta]
+    );
   }
 
-  function ahmadyaniFeatureCollection(rows, kind) {
-    if (!Array.isArray(rows)) return { type: 'FeatureCollection', features: [] };
-    return {
-      type: 'FeatureCollection',
-      features: rows.map(function (row) {
-        var coordinates = ahmadyaniPolygonCoordinates(row && (row.polygon || row.coordinates));
-        if (!coordinates) return null;
-        return { type: 'Feature', properties: Object.assign({ _kind: kind }, row), geometry: { type: 'Polygon', coordinates: coordinates } };
-      }).filter(Boolean)
-    };
-  }
-
-  function ahmadyaniPopup(feature, kind) {
-    var props = feature && feature.properties || {};
-    var popup = document.createElement('div');
-    popup.className = 'agol-popup';
-    var title = document.createElement('strong');
-    title.textContent = kind === 'ctr' ? 'Cell Tracking · Ahmad Yani' : 'Storm Structure · Ahmad Yani';
-    popup.appendChild(title);
-    var values = kind === 'ctr' ? [
-      ['Status', props.type], ['Waktu (UTC)', props.datetime], ['Ukuran', props.size], ['Arah', props.hordir],
-      ['Kecepatan', props.horspeed], ['Reflektivitas maksimum', props.max_z], ['Tingkat peringatan', props.alertlevel]
-    ] : [
-      ['Volume', props.vol], ['Massa', props.mass], ['Tinggi dasar (km)', props.minheight],
-      ['Tinggi puncak (km)', props.maxheight], ['Reflektivitas maksimum', props.max_z]
-    ];
-    values.forEach(function (item) {
-      if (item[1] == null || item[1] === '') return;
-      var row = document.createElement('div');
-      row.className = 'agol-popup-field';
-      var key = document.createElement('span'); key.className = 'agol-popup-field-label'; key.textContent = item[0];
-      var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = String(item[1]);
-      row.appendChild(key); row.appendChild(value); popup.appendChild(row);
-    });
-    var footer = document.createElement('small');
-    footer.textContent = 'Sumber: BMKG Stasiun Meteorologi Ahmad Yani';
-    popup.appendChild(footer);
-    return popup;
+  function ahmadyaniResolveCmaxUrl(path) {
+    if (!path) return AHMADYANI_CMAX_FALLBACK;
+    var url = new URL(path, AHMADYANI_ORIGIN);
+    if (ahmadyaniData && ahmadyaniData.raw_timestamp) url.searchParams.set('v', String(ahmadyaniData.raw_timestamp));
+    return url.href;
   }
 
   function renderAhmadyaniLayers() {
-    if (ahmadyaniCtrLayer && map.hasLayer(ahmadyaniCtrLayer)) map.removeLayer(ahmadyaniCtrLayer);
-    if (ahmadyaniSsaLayer && map.hasLayer(ahmadyaniSsaLayer)) map.removeLayer(ahmadyaniSsaLayer);
-    if (!ahmadyaniData) return;
-    var ctrToggle = document.getElementById('wofiAhmadyaniCtrToggle');
-    var ssaToggle = document.getElementById('wofiAhmadyaniSsaToggle');
-    var ctr = ahmadyaniFeatureCollection(ahmadyaniData.ctr_cells, 'ctr');
-    var ssa = ahmadyaniFeatureCollection(ahmadyaniData.ssa_storms, 'ssa');
-    ahmadyaniCtrLayer = L.geoJSON(ctr, {
-      style: function (feature) {
-        var current = String(feature.properties.type || '').toLowerCase() === 'current';
-        return { color: current ? '#f97316' : '#64748b', weight: current ? 2.5 : 1.5, opacity: .95, fillColor: current ? '#fb923c' : '#94a3b8', fillOpacity: current ? .2 : .1, dashArray: current ? null : '5 4' };
-      },
-      onEachFeature: function (feature, layer) { layer.bindPopup(ahmadyaniPopup(feature, 'ctr')); }
+    if (!ahmadyaniSourceActive) {
+      if (ahmadyaniCmaxLayer && map.hasLayer(ahmadyaniCmaxLayer)) map.removeLayer(ahmadyaniCmaxLayer);
+      if (ahmadyaniPendingCmaxLayer && map.hasLayer(ahmadyaniPendingCmaxLayer)) map.removeLayer(ahmadyaniPendingCmaxLayer);
+      ahmadyaniCmaxLayer = ahmadyaniPendingCmaxLayer = null;
+      return;
+    }
+    var url = ahmadyaniResolveCmaxUrl(ahmadyaniData && ahmadyaniData.cmax);
+    if (url === ahmadyaniCmaxUrl && ahmadyaniCmaxLayer && map.hasLayer(ahmadyaniCmaxLayer)) return;
+    if (ahmadyaniPendingCmaxLayer && map.hasLayer(ahmadyaniPendingCmaxLayer)) map.removeLayer(ahmadyaniPendingCmaxLayer);
+    var previous = ahmadyaniCmaxLayer;
+    var next = L.imageOverlay(url, ahmadyaniCmaxBounds(), {
+      opacity: previous ? 0 : .78,
+      interactive: true,
+      alt: 'Citra reflektivitas radar CMAX BMKG Ahmad Yani'
     });
-    ahmadyaniSsaLayer = L.geoJSON(ssa, {
-      style: { color: '#a855f7', weight: 2, opacity: .95, fillColor: '#c084fc', fillOpacity: .17 },
-      onEachFeature: function (feature, layer) { layer.bindPopup(ahmadyaniPopup(feature, 'ssa')); }
+    ahmadyaniPendingCmaxLayer = next;
+    next.once('load', function () {
+      if (!ahmadyaniSourceActive || ahmadyaniPendingCmaxLayer !== next) return;
+      ahmadyaniPendingCmaxLayer = null;
+      ahmadyaniCmaxLayer = next;
+      ahmadyaniCmaxUrl = url;
+      next.setOpacity(.78);
+      if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      setAhmadyaniStatus('Dicek otomatis tiap menit', false);
     });
-    if (ahmadyaniSourceActive && ctrToggle && ctrToggle.checked) ahmadyaniCtrLayer.addTo(map);
-    if (ahmadyaniSourceActive && ssaToggle && ssaToggle.checked) ahmadyaniSsaLayer.addTo(map);
+    next.on('error', function () {
+      if (ahmadyaniPendingCmaxLayer === next) setAhmadyaniStatus('Citra CMAX gagal dimuat', true);
+    });
+    next.on('click', function (event) {
+      var popup = document.createElement('div');
+      popup.className = 'agol-popup';
+      var title = document.createElement('strong');
+      title.textContent = 'Reflektivitas CMAX · Ahmad Yani';
+      popup.appendChild(title);
+      var fields = document.createElement('div');
+      fields.className = 'agol-popup-fields';
+      [['Waktu data (WIB)', ahmadyaniData && ahmadyaniData.tanggal || 'Tidak tersedia'],
+        ['Lintang', event.latlng.lat.toFixed(4) + '°'], ['Bujur', event.latlng.lng.toFixed(4) + '°']].forEach(function (item) {
+        var row = document.createElement('div'); row.className = 'agol-popup-field';
+        var label = document.createElement('span'); label.className = 'agol-popup-field-label'; label.textContent = item[0];
+        var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = item[1];
+        row.appendChild(label); row.appendChild(value); fields.appendChild(row);
+      });
+      popup.appendChild(fields);
+      var note = document.createElement('small'); note.textContent = 'Sumber: BMKG Stasiun Meteorologi Ahmad Yani'; popup.appendChild(note);
+      L.popup({ maxWidth: 320 }).setLatLng(event.latlng).setContent(popup).openOn(map);
+    });
+    next.addTo(map);
   }
 
   function setAhmadyaniStatus(message, isError) {
@@ -4524,25 +4515,30 @@ const SAWAH_COLOR = '#87cf15';
   function updateAhmadyaniSummary(data) {
     var timestamp = document.getElementById('wofiAhmadyaniTimestamp');
     var counts = document.getElementById('wofiAhmadyaniCounts');
-    if (timestamp) timestamp.textContent = data.tanggal || 'Waktu data tidak tersedia';
-    if (counts) counts.textContent = 'CTR · ' + (Array.isArray(data.ctr_cells) ? data.ctr_cells.length : 0) + '   SSA · ' + (Array.isArray(data.ssa_storms) ? data.ssa_storms.length : 0);
+    if (timestamp) {
+      var parsed = wofiParseVersion(data.tanggal) || wofiParseVersion(data.raw_timestamp);
+      var parts = parsed && wofiTimestampParts(parsed.version);
+      renderWofiTimestamp(timestamp, parts);
+    }
+    if (counts) counts.textContent = 'Reflektivitas CMAX';
   }
 
   function refreshAhmadyaniData() {
     if (!ahmadyaniSourceActive || ahmadyaniRefreshRequest) return ahmadyaniRefreshRequest;
     var url = AHMADYANI_DATA_URL + '?v=' + Date.now();
+    var requestController = new AbortController();
+    ahmadyaniRefreshRequest = requestController;
     setAhmadyaniStatus('Memeriksa data...', false);
     function request(requestUrl) {
-      return fetch(requestUrl, { cache: 'no-store', signal: ahmadyaniRefreshRequest.signal }).then(function (response) {
+      return fetch(requestUrl, { cache: 'no-store', signal: requestController.signal }).then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
       });
     }
-    ahmadyaniRefreshRequest = new AbortController();
-    ahmadyaniRefreshRequest.promise = request(url).catch(function () {
+    var refreshPromise = request(url).catch(function () {
       return request(WOFI_STATUS_PROXY + encodeURIComponent(url));
     }).then(function (data) {
-      if (!data || !Array.isArray(data.ctr_cells) || !Array.isArray(data.ssa_storms)) throw new Error('Format data tidak dikenal');
+      if (!data || typeof data.cmax !== 'string') throw new Error('URL citra CMAX tidak ditemukan');
       ahmadyaniData = data;
       updateAhmadyaniSummary(data);
       renderAhmadyaniLayers();
@@ -4550,8 +4546,8 @@ const SAWAH_COLOR = '#87cf15';
     }).catch(function (error) {
       if (error && error.name === 'AbortError') return;
       setAhmadyaniStatus('Pembaruan belum tersambung', true);
-    }).then(function () { ahmadyaniRefreshRequest = null; });
-    return ahmadyaniRefreshRequest.promise;
+    }).then(function () { if (ahmadyaniRefreshRequest === requestController) ahmadyaniRefreshRequest = null; });
+    return refreshPromise;
   }
 
   function setAhmadyaniSource(active) {
@@ -4559,12 +4555,14 @@ const SAWAH_COLOR = '#87cf15';
     if (ahmadyaniSourceActive === active) return;
     ahmadyaniSourceActive = active;
     var sourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
+    var sourceLabel = document.querySelector('.wofi-control-source');
     var radarToggle = document.getElementById('wofiRadarToggle');
     var peaksToggle = document.getElementById('wofiPeaksToggle');
     var juandaData = document.getElementById('wofiJuandaDataSection');
     var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
     var ahmadyaniDataSection = document.getElementById('wofiAhmadyaniDataSection');
     if (sourceToggle) sourceToggle.checked = active;
+    if (sourceLabel) sourceLabel.textContent = active ? 'BMKG Ahmad Yani' : 'BMKG Juanda';
     if (juandaData) juandaData.hidden = active;
     if (juandaAnimation) juandaAnimation.hidden = active;
     if (ahmadyaniDataSection) ahmadyaniDataSection.hidden = !active;
@@ -4574,6 +4572,8 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPlayback(false);
       setWofiPeaks(false);
       setWofiRadar(false);
+      map.fitBounds([[-8.4, 108.5], [-6.0, 111.5]], { padding: [24, 24], maxZoom: 8 });
+      renderAhmadyaniLayers();
       refreshAhmadyaniData();
       if (ahmadyaniRefreshTimer) window.clearInterval(ahmadyaniRefreshTimer);
       ahmadyaniRefreshTimer = window.setInterval(refreshAhmadyaniData, 60000);
@@ -4581,8 +4581,10 @@ const SAWAH_COLOR = '#87cf15';
       if (ahmadyaniRefreshTimer) window.clearInterval(ahmadyaniRefreshTimer);
       ahmadyaniRefreshTimer = null;
       if (ahmadyaniRefreshRequest) { ahmadyaniRefreshRequest.abort(); ahmadyaniRefreshRequest = null; }
-      if (ahmadyaniCtrLayer && map.hasLayer(ahmadyaniCtrLayer)) map.removeLayer(ahmadyaniCtrLayer);
-      if (ahmadyaniSsaLayer && map.hasLayer(ahmadyaniSsaLayer)) map.removeLayer(ahmadyaniSsaLayer);
+      if (ahmadyaniCmaxLayer && map.hasLayer(ahmadyaniCmaxLayer)) map.removeLayer(ahmadyaniCmaxLayer);
+      if (ahmadyaniPendingCmaxLayer && map.hasLayer(ahmadyaniPendingCmaxLayer)) map.removeLayer(ahmadyaniPendingCmaxLayer);
+      ahmadyaniCmaxLayer = ahmadyaniPendingCmaxLayer = null;
+      ahmadyaniCmaxUrl = '';
       if (radarToggle) radarToggle.checked = true;
       setWofiRadar(true);
     }
@@ -4594,7 +4596,7 @@ const SAWAH_COLOR = '#87cf15';
     var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6])));
     if (!isFinite(date.getTime())) return null;
     var formatter = new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
       hourCycle: 'h23', timeZone: 'Asia/Jakarta'
     });
     var parts = formatter.formatToParts(date).reduce(function (result, part) {
@@ -4602,16 +4604,33 @@ const SAWAH_COLOR = '#87cf15';
       return result;
     }, {});
     return {
-      date: parts.day + ' ' + parts.month + ' ' + parts.year,
+      date: parts.weekday + ' ' + parts.day + ' ' + parts.month + ' ' + parts.year,
       time: parts.hour + ':' + parts.minute + ' WIB'
     };
+  }
+
+  function renderWofiTimestamp(display, parts) {
+    if (!display) return;
+    display.replaceChildren();
+    if (!parts) {
+      display.textContent = 'Waktu data tidak tersedia';
+      return;
+    }
+    var date = document.createElement('span');
+    date.className = 'wofi-update-date';
+    date.textContent = parts.date;
+    var time = document.createElement('span');
+    time.className = 'wofi-update-clock';
+    time.textContent = parts.time;
+    display.appendChild(date);
+    display.appendChild(time);
   }
 
   function updateWofiTimestamp() {
     var display = document.getElementById('wofiTimestamp');
     if (!display) return;
     var parts = wofiTimestampParts(WOFI_VERSION);
-    display.textContent = parts ? parts.date + ' · ' + parts.time : 'Waktu data tidak tersedia';
+    renderWofiTimestamp(display, parts);
     display.title = 'Waktu pembaruan CMAX BMKG Juanda (WIB)';
   }
 
@@ -4653,11 +4672,41 @@ const SAWAH_COLOR = '#87cf15';
       var epochDate = new Date(raw.length <= 10 ? epoch * 1000 : epoch);
       return isFinite(epochDate.getTime()) ? { version: wofiCanonicalVersion(epochDate), time: epochDate.getTime() } : null;
     }
-    var iso = raw.match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?/);
-    if (!iso) return null;
-    var isoValue = iso[1] + 'T' + iso[2] + ':' + iso[3] + ':' + (iso[4] || '00') + (iso[5] || 'Z');
-    var isoDate = new Date(isoValue);
-    return isFinite(isoDate.getTime()) ? { version: wofiCanonicalVersion(isoDate), time: isoDate.getTime() } : null;
+    var compactDigits = raw.match(/(?:^|\D)(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(?:\D|$)/);
+    if (compactDigits) {
+      var digitDate = new Date(Date.UTC(+compactDigits[1], +compactDigits[2] - 1, +compactDigits[3], +compactDigits[4], +compactDigits[5], +(compactDigits[6] || 0)));
+      return isFinite(digitDate.getTime()) ? { version: wofiCanonicalVersion(digitDate), time: digitDate.getTime() } : null;
+    }
+    var iso = raw.match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2}|WIB|WITA|WIT|UTC|GMT)?/i);
+    if (iso) {
+      var zone = (iso[5] || '').toUpperCase();
+      var offset = zone === 'WIB' ? 7 : zone === 'WITA' ? 8 : zone === 'WIT' ? 9 : 0;
+      if (/^[+-]/.test(zone)) {
+        var zoneDigits = zone.match(/([+-])(\d{2}):?(\d{2})/);
+        offset = zoneDigits ? (zoneDigits[1] === '+' ? 1 : -1) * (Number(zoneDigits[2]) + Number(zoneDigits[3]) / 60) : 0;
+      }
+      var isoParts = iso[1].split('-').map(Number);
+      var isoTime = Date.UTC(isoParts[0], isoParts[1] - 1, isoParts[2], Number(iso[2]), Number(iso[3]), Number(iso[4] || 0)) - offset * 3600000;
+      var isoDate = new Date(isoTime);
+      return isFinite(isoDate.getTime()) ? { version: wofiCanonicalVersion(isoDate), time: isoDate.getTime() } : null;
+    }
+    var monthNames = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
+    var human = raw.match(/(?:\w+[, ]+)?(\d{1,2})\s+([a-z]{3,})\s+(\d{4})[, ]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(WIB|WITA|WIT|UTC|GMT)?/i);
+    if (human) {
+      var monthKey = human[2].slice(0, 3).toLowerCase();
+      if (monthNames[monthKey] != null) {
+        var humanOffset = human[7] === 'WIB' ? 7 : human[7] === 'WITA' ? 8 : human[7] === 'WIT' ? 9 : 0;
+        var humanDate = new Date(Date.UTC(Number(human[3]), monthNames[monthKey], Number(human[1]), Number(human[4]), Number(human[5]), Number(human[6] || 0)) - humanOffset * 3600000);
+        return isFinite(humanDate.getTime()) ? { version: wofiCanonicalVersion(humanDate), time: humanDate.getTime() } : null;
+      }
+    }
+    var numericDate = raw.match(/(?:^|\D)(\d{1,2})[/-](\d{1,2})[/-](\d{4})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(WIB|WITA|WIT|UTC|GMT)?/i);
+    if (numericDate) {
+      var numericOffset = numericDate[7] === 'WIB' ? 7 : numericDate[7] === 'WITA' ? 8 : numericDate[7] === 'WIT' ? 9 : 0;
+      var parsedNumericDate = new Date(Date.UTC(Number(numericDate[3]), Number(numericDate[2]) - 1, Number(numericDate[1]), Number(numericDate[4]), Number(numericDate[5]), Number(numericDate[6] || 0)) - numericOffset * 3600000);
+      return isFinite(parsedNumericDate.getTime()) ? { version: wofiCanonicalVersion(parsedNumericDate), time: parsedNumericDate.getTime() } : null;
+    }
+    return null;
   }
 
   function wofiLatestVersion(data) {
@@ -4668,8 +4717,12 @@ const SAWAH_COLOR = '#87cf15';
         var parsed = wofiParseVersion(value);
         if (parsed) {
           var name = String(key || '').toLowerCase();
-          var priority = /radar|cmax|product/.test(name) ? 5 : /version|latest|current/.test(name) ? 4 : /updated|timestamp|generated|valid|datetime|date|time/.test(name) ? 2 : 1;
+          // Status endpoints often expose both a product version and a separate
+          // updated-at field. Prefer the actual update timestamp when both exist.
+          var priority = /updated|timestamp|generated|valid|datetime|(^|[_-])date([_-]|$)|(^|[_-])time([_-]|$)/.test(name) ? 7 : /radar|cmax/.test(name) ? 6 : /version|latest|current/.test(name) ? 4 : /product/.test(name) ? 3 : 1;
           candidates.push({ parsed: parsed, priority: priority });
+        } else if (typeof value === 'string' && /^[\s]*[\[{]/.test(value)) {
+          try { visit(JSON.parse(value), key, depth + 1); } catch (_) {}
         }
         return;
       }
@@ -4683,9 +4736,9 @@ const SAWAH_COLOR = '#87cf15';
         var datePart = value.date || value.data_date || value.updated_date;
         var timePart = value.time || value.data_time || value.updated_time;
         if (typeof datePart === 'string' && typeof timePart === 'string') {
-          var normalizedTime = timePart.trim().replace(/\s*(WIB|UTC|GMT)$/i, '');
-          var zone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalizedTime) ? '' : 'Z';
-          var combined = wofiParseVersion(datePart + 'T' + normalizedTime + zone);
+          var normalizedTime = timePart.trim();
+          var zone = /(?:Z|[+-]\d{2}:?\d{2}|WIB|WITA|WIT|UTC|GMT)$/i.test(normalizedTime) ? '' : 'Z';
+          var combined = wofiParseVersion(datePart + ' ' + normalizedTime + zone);
           if (combined) candidates.push({ parsed: combined, priority: 4 });
         }
       }
@@ -4715,6 +4768,7 @@ const SAWAH_COLOR = '#87cf15';
     var panel = document.getElementById('wofiControlPanel');
     var radarToggle = document.getElementById('wofiRadarToggle');
     var peaksToggle = document.getElementById('wofiPeaksToggle');
+    var ahmadyaniSourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
     var delayInput = document.getElementById('wofiFrameDelay');
     if (!panel || panel.dataset.initialized) return;
     updateWofiTimestamp();
@@ -4799,6 +4853,7 @@ const SAWAH_COLOR = '#87cf15';
     wofiFrameSlider.addEventListener('input', function () { setWofiStep(Number(wofiFrameSlider.value)); });
     radarToggle.addEventListener('change', function () { setWofiRadar(radarToggle.checked); });
     peaksToggle.addEventListener('change', function () { setWofiPeaks(peaksToggle.checked); });
+    if (ahmadyaniSourceToggle) ahmadyaniSourceToggle.addEventListener('change', function () { setAhmadyaniSource(ahmadyaniSourceToggle.checked); });
     delayInput.addEventListener('change', function () {
       wofiFrameDelay = Number(delayInput.value) || 400;
       if (wofiPlaybackTimer) window.clearTimeout(wofiPlaybackTimer);
@@ -4943,8 +4998,12 @@ const SAWAH_COLOR = '#87cf15';
     wofiStatusTimer = null;
     if (!enabled) return;
     refreshWofiVersion();
-    wofiStatusTimer = window.setInterval(refreshWofiVersion, 60000);
+    wofiStatusTimer = window.setInterval(refreshWofiVersion, 30000);
   }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && wofiLayer && map.hasLayer(wofiLayer)) refreshWofiVersion();
+  });
 
   function normalizeWofiEchoTopData(data) {
     if (data && (data.type === 'FeatureCollection' || data.type === 'Feature')) return data;
@@ -5189,6 +5248,7 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPeaks(false);
       updateWofiTimestamp();
     } else {
+      setAhmadyaniSource(false);
       if (radarToggle) radarToggle.checked = false;
       if (peaksToggle) peaksToggle.checked = false;
       setWofiPlayback(false);
