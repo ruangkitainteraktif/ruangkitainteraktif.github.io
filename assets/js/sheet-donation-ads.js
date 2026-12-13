@@ -89,6 +89,15 @@
         }
       });
     });
+
+    /* Panel Radar menempatkan banner dukungan di atas card metrik. */
+    var wofiBody = document.querySelector('#wofiControlPanel .wofi-sheet-body');
+    var wofiMetrics = wofiBody && wofiBody.querySelector('.wofi-data-section');
+    if (wofiBody && wofiMetrics && !wofiBody.querySelector(':scope > .wofi-donation-banner')) {
+      var wofiBanner = createDonationBanner();
+      wofiBanner.classList.add('wofi-donation-banner');
+      wofiBody.insertBefore(wofiBanner, wofiMetrics);
+    }
   }
 
   /* Dynamic sheets can replace their body after opening; let them restore
@@ -158,7 +167,8 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
   var SHEET_AD_PLACEMENTS = [
     { key: 'display', anchor: '#geodataSheetBody', className: 'geodata-menu-adsense', position: 'beforeend' },
     { key: 'layer-active', anchor: '#activeLayersSidebarBody', className: 'active-layers-menu-adsense', position: 'beforeend' },
-    { key: 'geointel-metadata', anchor: '#gi-sheet-body .geointel-metadata', className: 'geointel-metadata-adsense', position: 'beforebegin' }
+    { key: 'geointel-metadata', anchor: '#gi-sheet-body .geointel-metadata', className: 'geointel-metadata-adsense', position: 'beforebegin' },
+    { key: 'wofi-player', anchor: '#wofiPlayer', className: 'wofi-player-adsense', position: 'afterend' }
   ];
 
   function addSheetAds() {

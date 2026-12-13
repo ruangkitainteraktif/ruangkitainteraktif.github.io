@@ -2070,7 +2070,7 @@
       try {
         var c = new AbortController();
         var t = setTimeout(function () { c.abort(); }, 10000);
-        var res = await fetch('assets/data/cctv_updated.geojson', { signal: c.signal });
+        var res = await fetch('assets/data/cctv/cctv_updated.geojson', { signal: c.signal });
         clearTimeout(t);
         if (!res.ok) return [];
         var gj = await res.json();

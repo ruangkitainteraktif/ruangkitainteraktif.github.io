@@ -175,11 +175,8 @@
   window.toggleCoordGrid = toggleCoordGrid;
   window.isCoordGridActive = function () { return _active; };
 
-  /* Default aktif: nyalakan sendiri begitu map tersedia. map-core.js dimuat
-   * sebelum skrip ini sehingga map biasanya sudah ada — interval hanya sebagai
-   * pengaman bila urutan muat berubah. Pengguna masih bisa mematikan lewat
-   * tombol di sheet Alat (Gambar & Ukur); status tidak disimpan — muat ulang
-   * selalu kembali aktif (memang itulah "default"). */
+  /* Grid tampil saat peta dibuka. Garis dan label tetap non-interaktif,
+   * sehingga gerakan pointer selalu diteruskan ke peta. */
   function autoEnable() {
     if (getMap()) { toggleCoordGrid(true); return; }
     var tries = 0;

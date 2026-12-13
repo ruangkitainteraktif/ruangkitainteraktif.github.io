@@ -4400,6 +4400,803 @@ const SAWAH_COLOR = '#87cf15';
     }
   }
 
+  var WOFI_API_KEY = 'bmkg_live_76d8ec408e1d181882cb062c41c38a73323955be50e8f3b8846d615c37f80b47';
+  var WOFI_TILE_URL = 'https://meteojuanda.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png';
+  var WOFI_STATUS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
+  var WOFI_VERSION = '2026-12-13-091121';
+  var AHMADYANI_DATA_URL = 'https://stamet-ahmadyani.bmkg.go.id/radar/data/data-update.json';
+  var ahmadyaniData = null;
+  var ahmadyaniCtrLayer = null;
+  var ahmadyaniSsaLayer = null;
+  var ahmadyaniRefreshTimer = null;
+  var ahmadyaniRefreshRequest = null;
+  var ahmadyaniSourceActive = false;
+  var wofiLayer = null;
+  var wofiPendingLayer = null;
+  var wofiPendingTimer = null;
+  var wofiDisplayedStep = null;
+  var wofiEchoTopLayer = null;
+  var wofiEchoTopRequest = null;
+  var wofiStep = 9;
+  var wofiFrameDelay = 400;
+  /* CMAX biasanya dipublikasikan dalam siklus 10 menit; status server dapat
+     mengganti nilai ini jika menyertakan metadata interval frame. */
+  var wofiFrameIntervalMinutes = 10;
+  var wofiPanelOpen = false;
+  var wofiPeaksEnabled = false;
+  var wofiPlaybackTimer = null;
+  var wofiPlaybackPlaying = false;
+  var wofiTileErrorReported = false;
+  var wofiStatusTimer = null;
+  var wofiStatusRequest = null;
+  var wofiPlaybackButton = null;
+  var wofiFrameSlider = null;
+  var wofiFrameLabel = null;
+
+  function ahmadyaniPolygonCoordinates(value) {
+    if (!Array.isArray(value) || !value.length) return null;
+    var rings = value;
+    if (Array.isArray(value[0]) && value[0].length >= 2 && typeof value[0][0] === 'number') rings = [value];
+    if (!Array.isArray(rings[0]) || !Array.isArray(rings[0][0])) return null;
+    var valid = rings.map(function (ring) {
+      return ring.filter(function (point) {
+        return Array.isArray(point) && point.length >= 2 && isFinite(Number(point[0])) && isFinite(Number(point[1])) && Math.abs(Number(point[0])) <= 180 && Math.abs(Number(point[1])) <= 90;
+      }).map(function (point) { return [Number(point[0]), Number(point[1])]; });
+    }).filter(function (ring) { return ring.length >= 3; });
+    if (!valid.length) return null;
+    valid.forEach(function (ring) {
+      var first = ring[0], last = ring[ring.length - 1];
+      if (first[0] !== last[0] || first[1] !== last[1]) ring.push(first.slice());
+    });
+    return valid;
+  }
+
+  function ahmadyaniFeatureCollection(rows, kind) {
+    if (!Array.isArray(rows)) return { type: 'FeatureCollection', features: [] };
+    return {
+      type: 'FeatureCollection',
+      features: rows.map(function (row) {
+        var coordinates = ahmadyaniPolygonCoordinates(row && (row.polygon || row.coordinates));
+        if (!coordinates) return null;
+        return { type: 'Feature', properties: Object.assign({ _kind: kind }, row), geometry: { type: 'Polygon', coordinates: coordinates } };
+      }).filter(Boolean)
+    };
+  }
+
+  function ahmadyaniPopup(feature, kind) {
+    var props = feature && feature.properties || {};
+    var popup = document.createElement('div');
+    popup.className = 'agol-popup';
+    var title = document.createElement('strong');
+    title.textContent = kind === 'ctr' ? 'Cell Tracking · Ahmad Yani' : 'Storm Structure · Ahmad Yani';
+    popup.appendChild(title);
+    var values = kind === 'ctr' ? [
+      ['Status', props.type], ['Waktu (UTC)', props.datetime], ['Ukuran', props.size], ['Arah', props.hordir],
+      ['Kecepatan', props.horspeed], ['Reflektivitas maksimum', props.max_z], ['Tingkat peringatan', props.alertlevel]
+    ] : [
+      ['Volume', props.vol], ['Massa', props.mass], ['Tinggi dasar (km)', props.minheight],
+      ['Tinggi puncak (km)', props.maxheight], ['Reflektivitas maksimum', props.max_z]
+    ];
+    values.forEach(function (item) {
+      if (item[1] == null || item[1] === '') return;
+      var row = document.createElement('div');
+      row.className = 'agol-popup-field';
+      var key = document.createElement('span'); key.className = 'agol-popup-field-label'; key.textContent = item[0];
+      var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = String(item[1]);
+      row.appendChild(key); row.appendChild(value); popup.appendChild(row);
+    });
+    var footer = document.createElement('small');
+    footer.textContent = 'Sumber: BMKG Stasiun Meteorologi Ahmad Yani';
+    popup.appendChild(footer);
+    return popup;
+  }
+
+  function renderAhmadyaniLayers() {
+    if (ahmadyaniCtrLayer && map.hasLayer(ahmadyaniCtrLayer)) map.removeLayer(ahmadyaniCtrLayer);
+    if (ahmadyaniSsaLayer && map.hasLayer(ahmadyaniSsaLayer)) map.removeLayer(ahmadyaniSsaLayer);
+    if (!ahmadyaniData) return;
+    var ctrToggle = document.getElementById('wofiAhmadyaniCtrToggle');
+    var ssaToggle = document.getElementById('wofiAhmadyaniSsaToggle');
+    var ctr = ahmadyaniFeatureCollection(ahmadyaniData.ctr_cells, 'ctr');
+    var ssa = ahmadyaniFeatureCollection(ahmadyaniData.ssa_storms, 'ssa');
+    ahmadyaniCtrLayer = L.geoJSON(ctr, {
+      style: function (feature) {
+        var current = String(feature.properties.type || '').toLowerCase() === 'current';
+        return { color: current ? '#f97316' : '#64748b', weight: current ? 2.5 : 1.5, opacity: .95, fillColor: current ? '#fb923c' : '#94a3b8', fillOpacity: current ? .2 : .1, dashArray: current ? null : '5 4' };
+      },
+      onEachFeature: function (feature, layer) { layer.bindPopup(ahmadyaniPopup(feature, 'ctr')); }
+    });
+    ahmadyaniSsaLayer = L.geoJSON(ssa, {
+      style: { color: '#a855f7', weight: 2, opacity: .95, fillColor: '#c084fc', fillOpacity: .17 },
+      onEachFeature: function (feature, layer) { layer.bindPopup(ahmadyaniPopup(feature, 'ssa')); }
+    });
+    if (ahmadyaniSourceActive && ctrToggle && ctrToggle.checked) ahmadyaniCtrLayer.addTo(map);
+    if (ahmadyaniSourceActive && ssaToggle && ssaToggle.checked) ahmadyaniSsaLayer.addTo(map);
+  }
+
+  function setAhmadyaniStatus(message, isError) {
+    var status = document.getElementById('wofiAhmadyaniUpdateStatus');
+    if (!status) return;
+    status.textContent = message;
+    status.parentElement.classList.toggle('is-error', !!isError);
+  }
+
+  function updateAhmadyaniSummary(data) {
+    var timestamp = document.getElementById('wofiAhmadyaniTimestamp');
+    var counts = document.getElementById('wofiAhmadyaniCounts');
+    if (timestamp) timestamp.textContent = data.tanggal || 'Waktu data tidak tersedia';
+    if (counts) counts.textContent = 'CTR · ' + (Array.isArray(data.ctr_cells) ? data.ctr_cells.length : 0) + '   SSA · ' + (Array.isArray(data.ssa_storms) ? data.ssa_storms.length : 0);
+  }
+
+  function refreshAhmadyaniData() {
+    if (!ahmadyaniSourceActive || ahmadyaniRefreshRequest) return ahmadyaniRefreshRequest;
+    var url = AHMADYANI_DATA_URL + '?v=' + Date.now();
+    setAhmadyaniStatus('Memeriksa data...', false);
+    function request(requestUrl) {
+      return fetch(requestUrl, { cache: 'no-store', signal: ahmadyaniRefreshRequest.signal }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      });
+    }
+    ahmadyaniRefreshRequest = new AbortController();
+    ahmadyaniRefreshRequest.promise = request(url).catch(function () {
+      return request(WOFI_STATUS_PROXY + encodeURIComponent(url));
+    }).then(function (data) {
+      if (!data || !Array.isArray(data.ctr_cells) || !Array.isArray(data.ssa_storms)) throw new Error('Format data tidak dikenal');
+      ahmadyaniData = data;
+      updateAhmadyaniSummary(data);
+      renderAhmadyaniLayers();
+      setAhmadyaniStatus('Dicek otomatis tiap menit', false);
+    }).catch(function (error) {
+      if (error && error.name === 'AbortError') return;
+      setAhmadyaniStatus('Pembaruan belum tersambung', true);
+    }).then(function () { ahmadyaniRefreshRequest = null; });
+    return ahmadyaniRefreshRequest.promise;
+  }
+
+  function setAhmadyaniSource(active) {
+    active = !!active;
+    if (ahmadyaniSourceActive === active) return;
+    ahmadyaniSourceActive = active;
+    var sourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
+    var radarToggle = document.getElementById('wofiRadarToggle');
+    var peaksToggle = document.getElementById('wofiPeaksToggle');
+    var juandaData = document.getElementById('wofiJuandaDataSection');
+    var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
+    var ahmadyaniDataSection = document.getElementById('wofiAhmadyaniDataSection');
+    if (sourceToggle) sourceToggle.checked = active;
+    if (juandaData) juandaData.hidden = active;
+    if (juandaAnimation) juandaAnimation.hidden = active;
+    if (ahmadyaniDataSection) ahmadyaniDataSection.hidden = !active;
+    if (active) {
+      if (radarToggle) radarToggle.checked = false;
+      if (peaksToggle) peaksToggle.checked = false;
+      setWofiPlayback(false);
+      setWofiPeaks(false);
+      setWofiRadar(false);
+      refreshAhmadyaniData();
+      if (ahmadyaniRefreshTimer) window.clearInterval(ahmadyaniRefreshTimer);
+      ahmadyaniRefreshTimer = window.setInterval(refreshAhmadyaniData, 60000);
+    } else {
+      if (ahmadyaniRefreshTimer) window.clearInterval(ahmadyaniRefreshTimer);
+      ahmadyaniRefreshTimer = null;
+      if (ahmadyaniRefreshRequest) { ahmadyaniRefreshRequest.abort(); ahmadyaniRefreshRequest = null; }
+      if (ahmadyaniCtrLayer && map.hasLayer(ahmadyaniCtrLayer)) map.removeLayer(ahmadyaniCtrLayer);
+      if (ahmadyaniSsaLayer && map.hasLayer(ahmadyaniSsaLayer)) map.removeLayer(ahmadyaniSsaLayer);
+      if (radarToggle) radarToggle.checked = true;
+      setWofiRadar(true);
+    }
+  }
+
+  function wofiTimestampParts(version) {
+    var match = String(version || '').match(/(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})(\d{2})/);
+    if (!match) return null;
+    var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6])));
+    if (!isFinite(date.getTime())) return null;
+    var formatter = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      hourCycle: 'h23', timeZone: 'Asia/Jakarta'
+    });
+    var parts = formatter.formatToParts(date).reduce(function (result, part) {
+      if (part.type !== 'literal') result[part.type] = part.value;
+      return result;
+    }, {});
+    return {
+      date: parts.day + ' ' + parts.month + ' ' + parts.year,
+      time: parts.hour + ':' + parts.minute + ' WIB'
+    };
+  }
+
+  function updateWofiTimestamp() {
+    var display = document.getElementById('wofiTimestamp');
+    if (!display) return;
+    var parts = wofiTimestampParts(WOFI_VERSION);
+    display.textContent = parts ? parts.date + ' · ' + parts.time : 'Waktu data tidak tersedia';
+    display.title = 'Waktu pembaruan CMAX BMKG Juanda (WIB)';
+  }
+
+  function updateWofiFrameTimestamp() {
+    var display = document.getElementById('wofiFrameTimestamp');
+    if (!display) return;
+    var latest = wofiParseVersion(WOFI_VERSION);
+    if (!latest) { display.textContent = 'Waktu frame tidak tersedia'; return; }
+    var frameTime = new Date(latest.time - (9 - wofiStep) * wofiFrameIntervalMinutes * 60000);
+    var formatter = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      hourCycle: 'h23', timeZone: 'Asia/Jakarta'
+    });
+    display.textContent = 'Waktu frame: ' + formatter.format(frameTime) + ' WIB' +
+      (wofiStep === 9 ? '' : ' · perkiraan');
+  }
+
+  function wofiCanonicalVersion(date) {
+    function pad(value) { return String(value).padStart(2, '0'); }
+    return date.getUTCFullYear() + '-' + pad(date.getUTCMonth() + 1) + '-' + pad(date.getUTCDate()) + '-' +
+      pad(date.getUTCHours()) + pad(date.getUTCMinutes()) + pad(date.getUTCSeconds());
+  }
+
+  function wofiParseVersion(value) {
+    if (typeof value === 'number' && isFinite(value)) {
+      if (value < 1000000000 || value > 9999999999999) return null;
+      var numberDate = new Date(value < 100000000000 ? value * 1000 : value);
+      return isFinite(numberDate.getTime()) ? { version: wofiCanonicalVersion(numberDate), time: numberDate.getTime() } : null;
+    }
+    if (typeof value !== 'string') return null;
+    var raw = value.trim();
+    var compact = raw.match(/(?:^|\D)(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})(\d{2})(?:\D|$)/);
+    if (compact) {
+      var compactDate = new Date(Date.UTC(+compact[1], +compact[2] - 1, +compact[3], +compact[4], +compact[5], +compact[6]));
+      return isFinite(compactDate.getTime()) ? { version: wofiCanonicalVersion(compactDate), time: compactDate.getTime() } : null;
+    }
+    if (/^\d{10,13}$/.test(raw)) {
+      var epoch = Number(raw);
+      var epochDate = new Date(raw.length <= 10 ? epoch * 1000 : epoch);
+      return isFinite(epochDate.getTime()) ? { version: wofiCanonicalVersion(epochDate), time: epochDate.getTime() } : null;
+    }
+    var iso = raw.match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?/);
+    if (!iso) return null;
+    var isoValue = iso[1] + 'T' + iso[2] + ':' + iso[3] + ':' + (iso[4] || '00') + (iso[5] || 'Z');
+    var isoDate = new Date(isoValue);
+    return isFinite(isoDate.getTime()) ? { version: wofiCanonicalVersion(isoDate), time: isoDate.getTime() } : null;
+  }
+
+  function wofiLatestVersion(data) {
+    var candidates = [];
+    function visit(value, key, depth) {
+      if (depth > 6 || value == null) return;
+      if (typeof value === 'string' || typeof value === 'number') {
+        var parsed = wofiParseVersion(value);
+        if (parsed) {
+          var name = String(key || '').toLowerCase();
+          var priority = /radar|cmax|product/.test(name) ? 5 : /version|latest|current/.test(name) ? 4 : /updated|timestamp|generated|valid|datetime|date|time/.test(name) ? 2 : 1;
+          candidates.push({ parsed: parsed, priority: priority });
+        }
+        return;
+      }
+      if (typeof value === 'object' && !Array.isArray(value)) {
+        Object.keys(value).forEach(function (name) {
+          if (/frame.?interval|step.?minutes|interval.?minutes/i.test(name)) {
+            var interval = Number(value[name]);
+            if (isFinite(interval) && interval > 0 && interval <= 60) wofiFrameIntervalMinutes = interval;
+          }
+        });
+        var datePart = value.date || value.data_date || value.updated_date;
+        var timePart = value.time || value.data_time || value.updated_time;
+        if (typeof datePart === 'string' && typeof timePart === 'string') {
+          var normalizedTime = timePart.trim().replace(/\s*(WIB|UTC|GMT)$/i, '');
+          var zone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalizedTime) ? '' : 'Z';
+          var combined = wofiParseVersion(datePart + 'T' + normalizedTime + zone);
+          if (combined) candidates.push({ parsed: combined, priority: 4 });
+        }
+      }
+      if (Array.isArray(value)) {
+        value.slice(0, 100).forEach(function (item) { visit(item, key, depth + 1); });
+        return;
+      }
+      if (typeof value === 'object') Object.keys(value).forEach(function (name) { visit(value[name], name, depth + 1); });
+    }
+    visit(data, '', 0);
+    if (!candidates.length) return null;
+    candidates.sort(function (a, b) { return b.priority - a.priority || b.parsed.time - a.parsed.time; });
+    return candidates[0].parsed.version;
+  }
+
+  function setWofiUpdateStatus(message, isError) {
+    var status = document.getElementById('wofiUpdateStatus');
+    if (!status) return;
+    status.textContent = message;
+    status.parentElement.classList.toggle('is-error', !!isError);
+  }
+
+  function initWofiControlPanel() {
+    wofiPlaybackButton = document.getElementById('wofiPlay');
+    wofiFrameSlider = document.getElementById('wofiFrameSlider');
+    wofiFrameLabel = document.getElementById('wofiFrameLabel');
+    var panel = document.getElementById('wofiControlPanel');
+    var radarToggle = document.getElementById('wofiRadarToggle');
+    var peaksToggle = document.getElementById('wofiPeaksToggle');
+    var delayInput = document.getElementById('wofiFrameDelay');
+    if (!panel || panel.dataset.initialized) return;
+    updateWofiTimestamp();
+    updateWofiFrameTimestamp();
+    if (window.SheetDrag) {
+      try {
+        window.SheetDrag.register('wofi', {
+          el: 'wofiControlPanel',
+          openClass: 'sheet-open',
+          minClass: 'sheet-minimized',
+          bodyOpen: 'wofi-sheet-open',
+          bodyMin: 'wofi-sheet-minimized',
+          header: '.wofi-sheet-head',
+          minButton: '#wofiMinimize',
+          customDrag: true,
+          labelMin: 'Minimalkan panel Radar',
+          labelOpen: 'Buka panel Radar'
+        });
+      } catch (error) {
+        console.error('[Radar] Gagal mendaftarkan panel sheet:', error);
+      }
+    }
+    var wofiActions = {
+      wofiMinimize: function (button) {
+        if (window.SheetDrag) window.SheetDrag.toggleMinimize('wofi');
+        else panel.classList.toggle('sheet-minimized');
+      var minimized = panel.classList.contains('sheet-minimized');
+      button.textContent = minimized ? '+' : '−';
+      button.setAttribute('aria-label', minimized ? 'Buka panel Radar' : 'Minimalkan panel Radar');
+      button.title = minimized ? 'Buka panel' : 'Minimalkan panel';
+      },
+      wofiClose: function () { toggleWofiLayer(false); },
+      wofiPrevious: function () { setWofiStep(wofiStep - 1); },
+      wofiPlay: function () { setWofiPlayback(!wofiPlaybackPlaying); },
+      wofiNext: function () { setWofiStep(wofiStep + 1); }
+    };
+    /* Tangkap aksi sebelum listener capture milik map atau sheet. */
+    document.addEventListener('click', function (event) {
+      var target = event.target && (event.target.nodeType === 1 ? event.target : event.target.parentElement);
+      var button = target && target.closest && target.closest('#wofiControlPanel button');
+      if (!button || !wofiActions[button.id]) return;
+      event.preventDefault();
+      event.stopPropagation();
+      wofiActions[button.id](button);
+    }, true);
+
+    var dragHeader = panel.querySelector('.wofi-sheet-head');
+    var radarDrag = null;
+    if (dragHeader) {
+      dragHeader.addEventListener('pointerdown', function (event) {
+        if (!window.SheetDrag || !window.SheetDrag.isMobile() || event.button !== 0) return;
+        var target = event.target && (event.target.nodeType === 1 ? event.target : event.target.parentElement);
+        if (target && target.closest && target.closest('button,a,input,select,textarea,label,[data-no-sheet-drag]')) return;
+        if (!panel.classList.contains('sheet-open')) return;
+        radarDrag = { id: event.pointerId, y: event.clientY, height: panel.getBoundingClientRect().height, moved: false };
+        try { dragHeader.setPointerCapture(event.pointerId); } catch (_) {}
+      });
+      window.addEventListener('pointermove', function (event) {
+        if (!radarDrag || radarDrag.id !== event.pointerId) return;
+        var delta = event.clientY - radarDrag.y;
+        if (Math.abs(delta) < 4 && !radarDrag.moved) return;
+        radarDrag.moved = true;
+        var height = Math.max(120, Math.min(window.innerHeight * 0.92, radarDrag.height - delta));
+        panel.style.setProperty('--sheet-h', height + 'px');
+        if (event.cancelable) event.preventDefault();
+      }, { passive: false });
+      function finishRadarDrag(event) {
+        if (!radarDrag || (event && radarDrag.id !== event.pointerId)) return;
+        var drag = radarDrag;
+        radarDrag = null;
+        if (!drag.moved) return;
+        if (panel.getBoundingClientRect().height < window.innerHeight * 0.19 && window.SheetDrag) {
+          window.SheetDrag.minimize('wofi');
+          var minButton = document.getElementById('wofiMinimize');
+          if (minButton) { minButton.textContent = '+'; minButton.setAttribute('aria-label', 'Buka panel Radar'); }
+        }
+        if (window.SheetDrag) window.SheetDrag.sinkronkanPeta();
+      }
+      window.addEventListener('pointerup', finishRadarDrag);
+      window.addEventListener('pointercancel', finishRadarDrag);
+    }
+    wofiFrameSlider.addEventListener('input', function () { setWofiStep(Number(wofiFrameSlider.value)); });
+    radarToggle.addEventListener('change', function () { setWofiRadar(radarToggle.checked); });
+    peaksToggle.addEventListener('change', function () { setWofiPeaks(peaksToggle.checked); });
+    delayInput.addEventListener('change', function () {
+      wofiFrameDelay = Number(delayInput.value) || 400;
+      if (wofiPlaybackTimer) window.clearTimeout(wofiPlaybackTimer);
+      wofiPlaybackTimer = null;
+      scheduleWofiNextFrame();
+    });
+    if (window.L && L.DomEvent) {
+      L.DomEvent.disableClickPropagation(panel);
+      L.DomEvent.disableScrollPropagation(panel);
+    }
+    panel.dataset.initialized = 'true';
+    setWofiStep(wofiStep);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initWofiControlPanel);
+  else initWofiControlPanel();
+
+  function wofiTileUrl(step) {
+    return WOFI_TILE_URL + '?palette=nexrad&step=' + step + '&v=' + encodeURIComponent(WOFI_VERSION) + '&api_key=' + WOFI_API_KEY;
+  }
+
+  function createWofiFrameLayer(step, opacity) {
+    var layer = L.tileLayer(wofiTileUrl(step), {
+      tileSize: 256, opacity: opacity, minZoom: 3, maxNativeZoom: 9, maxZoom: 22,
+      className: 'wofi-frame-layer', keepBuffer: 2, updateWhenIdle: false,
+      attribution: 'Radar: BMKG / MeteoJuanda'
+    });
+    layer.on('tileerror', function () {
+      if (wofiTileErrorReported) return;
+      wofiTileErrorReported = true;
+      if (typeof window.showToast === 'function') window.showToast('Tile radar gagal dimuat. Periksa koneksi atau akses API.', 'error');
+    });
+    return layer;
+  }
+
+  function setWofiStep(step, forceReload) {
+    if (wofiPlaybackTimer) {
+      window.clearTimeout(wofiPlaybackTimer);
+      wofiPlaybackTimer = null;
+    }
+    wofiStep = ((step % 10) + 10) % 10;
+    if (wofiFrameSlider) wofiFrameSlider.value = String(wofiStep);
+    if (wofiFrameLabel) wofiFrameLabel.textContent = 'Frame ' + (wofiStep + 1) + ' / 10';
+    updateWofiFrameTimestamp();
+    if (!wofiLayer || !map.hasLayer(wofiLayer)) return;
+    if (!forceReload && wofiDisplayedStep === wofiStep && !wofiPendingLayer) {
+      scheduleWofiNextFrame();
+      return;
+    }
+
+    if (wofiPendingLayer) {
+      map.removeLayer(wofiPendingLayer);
+      wofiPendingLayer = null;
+    }
+    if (wofiPendingTimer) { window.clearTimeout(wofiPendingTimer); wofiPendingTimer = null; }
+    var nextStep = wofiStep;
+    var nextLayer = createWofiFrameLayer(nextStep, 0);
+    wofiPendingLayer = nextLayer;
+    function commitWofiFrame() {
+      if (wofiPendingLayer !== nextLayer || !map.hasLayer(nextLayer)) return;
+      if (wofiPendingTimer) { window.clearTimeout(wofiPendingTimer); wofiPendingTimer = null; }
+      var previousLayer = wofiLayer;
+      wofiPendingLayer = null;
+      wofiLayer = nextLayer;
+      wofiDisplayedStep = nextStep;
+      nextLayer.setOpacity(0.75);
+      if (previousLayer && map.hasLayer(previousLayer)) {
+        previousLayer.setOpacity(0);
+        window.setTimeout(function () {
+          if (map.hasLayer(previousLayer)) map.removeLayer(previousLayer);
+        }, 300);
+      }
+      scheduleWofiNextFrame();
+    }
+    nextLayer.once('load', commitWofiFrame);
+    nextLayer.addTo(map);
+    /* Jika sebuah frame kosong atau tile endpoint lambat, jangan biarkan
+       player terkunci selamanya pada frame tersebut. */
+    wofiPendingTimer = window.setTimeout(commitWofiFrame, 2200);
+  }
+
+  function scheduleWofiNextFrame() {
+    if (!wofiPlaybackPlaying || wofiPlaybackTimer || wofiPendingLayer || !wofiLayer || !map.hasLayer(wofiLayer)) return;
+    wofiPlaybackTimer = window.setTimeout(function () {
+      wofiPlaybackTimer = null;
+      setWofiStep(wofiStep + 1);
+    }, wofiFrameDelay);
+  }
+
+  function setWofiPlayback(playing) {
+    if (wofiPlaybackTimer) window.clearTimeout(wofiPlaybackTimer);
+    wofiPlaybackTimer = null;
+    wofiPlaybackPlaying = !!(playing && wofiLayer && map.hasLayer(wofiLayer));
+    scheduleWofiNextFrame();
+    if (wofiPlaybackButton) {
+      wofiPlaybackButton.textContent = wofiPlaybackPlaying ? '\u275a\u275a' : '\u25b6';
+      wofiPlaybackButton.setAttribute('aria-label', wofiPlaybackPlaying ? 'Jeda animasi radar' : 'Putar animasi radar');
+      wofiPlaybackButton.setAttribute('aria-pressed', wofiPlaybackPlaying ? 'true' : 'false');
+      wofiPlaybackButton.classList.toggle('is-playing', wofiPlaybackPlaying);
+    }
+  }
+
+  function refreshWofiVersion() {
+    if (wofiStatusRequest) return wofiStatusRequest;
+    var url = 'https://meteojuanda.id/wmts/api/status?v=' + Date.now() + '&api_key=' + WOFI_API_KEY;
+    setWofiUpdateStatus('Memeriksa data...', false);
+    function requestStatus(requestUrl) {
+      return fetch(requestUrl, { cache: 'no-store' }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      });
+    }
+    wofiStatusRequest = requestStatus(url).catch(function () {
+      return requestStatus(WOFI_STATUS_PROXY + encodeURIComponent(url));
+    }).then(function (data) {
+      var latestVersion = wofiLatestVersion(data);
+      if (!latestVersion) {
+        setWofiUpdateStatus('Waktu data tidak tersedia', true);
+        return;
+      }
+      setWofiUpdateStatus('Dicek otomatis tiap menit', false);
+      if (latestVersion === WOFI_VERSION) {
+        updateWofiFrameTimestamp();
+        return;
+      }
+      WOFI_VERSION = latestVersion;
+      updateWofiTimestamp();
+      updateWofiFrameTimestamp();
+      if (wofiLayer && map.hasLayer(wofiLayer)) setWofiStep(wofiStep, true);
+      if (wofiPeaksEnabled) {
+        setWofiPeaks(false);
+        setWofiPeaks(true);
+      }
+    }).catch(function () {
+      setWofiUpdateStatus('Pembaruan belum tersambung', true);
+    }).then(function () { wofiStatusRequest = null; });
+    return wofiStatusRequest;
+  }
+
+  function setWofiStatusPolling(enabled) {
+    if (wofiStatusTimer) window.clearInterval(wofiStatusTimer);
+    wofiStatusTimer = null;
+    if (!enabled) return;
+    refreshWofiVersion();
+    wofiStatusTimer = window.setInterval(refreshWofiVersion, 60000);
+  }
+
+  function normalizeWofiEchoTopData(data) {
+    if (data && (data.type === 'FeatureCollection' || data.type === 'Feature')) return data;
+    var payload = data && (data.geojson || data.result || data.data || data.peaks || data.results) || data;
+    if (payload && (payload.type === 'FeatureCollection' || payload.type === 'Feature')) return payload;
+    var rows = Array.isArray(payload) ? payload : payload && (payload.features || payload.peaks || payload.results || payload.items || payload.points);
+    if (!Array.isArray(rows)) return null;
+    if (rows.length && (rows[0].type === 'Feature' || rows[0].geometry)) {
+      return { type: 'FeatureCollection', features: rows };
+    }
+    var features = rows.map(function (row) {
+      if (!row || typeof row !== 'object') return null;
+      var coords = row.coordinates || row.coords;
+      var lon = Number(row.lon != null ? row.lon : row.lng != null ? row.lng : row.longitude);
+      var lat = Number(row.lat != null ? row.lat : row.latitude);
+      if ((!isFinite(lat) || !isFinite(lon)) && Array.isArray(coords) && coords.length >= 2) {
+        lon = Number(coords[0]); lat = Number(coords[1]);
+      }
+      if (!isFinite(lat) || !isFinite(lon)) return null;
+      return { type: 'Feature', properties: row, geometry: { type: 'Point', coordinates: [lon, lat] } };
+    }).filter(Boolean);
+    return { type: 'FeatureCollection', features: features };
+  }
+
+  function wofiPeakNumber(properties, index) {
+    var props = properties || {};
+    var aliases = ['echo_top_km', 'etop_km', 'height_km', 'top_km', 'echo_top', 'echotop', 'height', 'value', 'max_dbz', 'dbz', 'intensity'];
+    var values = Object.create(null);
+    Object.keys(props).forEach(function (key) { values[key.toLowerCase().replace(/[^a-z0-9]/g, '')] = props[key]; });
+    for (var i = 0; i < aliases.length; i++) {
+      var value = values[aliases[i].replace(/[^a-z0-9]/g, '')];
+      if (value == null || value === '') continue;
+      var number = Number.parseFloat(value);
+      if (isFinite(number)) return String(Math.round(number * 10) / 10);
+    }
+    return String(index + 1);
+  }
+
+  function wofiPeakPopup(feature, latlng) {
+    var popup = document.createElement('div');
+    popup.className = 'agol-popup wofi-peak-popup';
+    var header = document.createElement('div');
+    header.className = 'agol-popup-header agol-geo-kawasan';
+    var badge = document.createElement('div');
+    badge.className = 'agol-popup-badge';
+    var dot = document.createElement('span');
+    dot.className = 'agol-popup-badge-dot';
+    dot.style.background = '#facc15';
+    badge.appendChild(dot);
+    badge.appendChild(document.createTextNode('Radar'));
+    var title = document.createElement('div');
+    title.className = 'agol-popup-title';
+    title.textContent = 'Echo Top Peak';
+    header.appendChild(badge);
+    header.appendChild(title);
+    popup.appendChild(header);
+
+    var body = document.createElement('div');
+    body.className = 'agol-popup-body';
+    var fields = document.createElement('div');
+    fields.className = 'agol-popup-fields';
+    var properties = Object.assign({}, feature.properties || {});
+    var keys = Object.keys(properties).slice(0, 20);
+    if (!keys.length) {
+      keys = ['latitude', 'longitude'];
+      properties = { latitude: latlng.lat.toFixed(5), longitude: latlng.lng.toFixed(5) };
+    }
+    var labels = {
+      etopkm: 'Echo Top (km)', echotopkm: 'Echo Top (km)',
+      label: 'Label', tier: 'Tier', color: 'Warna',
+      maxdbz: 'Reflektivitas maksimum (dBZ)',
+      maxdbzheightkm: 'Ketinggian reflektivitas maksimum (km)',
+      maxdbzheightm: 'Ketinggian reflektivitas maksimum (m)',
+      maxdbzelangle: 'Sudut elevasi reflektivitas maksimum (°)',
+      areakm2: 'Luas area (km²)', topelangle: 'Sudut elevasi puncak (°)',
+      cmaxheightnexrad: 'Ketinggian CMAX NEXRAD (m)',
+      cmaxheightbaron: 'Ketinggian CMAX Baron (m)',
+      cmaxheightbmkg: 'Ketinggian CMAX BMKG (m)',
+      volheightm: 'Ketinggian volume (m)', latitude: 'Lintang', longitude: 'Bujur'
+    };
+    var dataTime = wofiTimestampParts(WOFI_VERSION);
+    if (dataTime) {
+      keys.push('wofi_data_date', 'wofi_data_time');
+      properties.wofi_data_date = dataTime.date;
+      properties.wofi_data_time = dataTime.time;
+      labels.wofidatadate = 'Tanggal data';
+      labels.wofidatatime = 'Waktu data';
+    }
+    keys.forEach(function (key) {
+      var value = properties[key];
+      if (value == null || typeof value === 'object') {
+        if (value == null) return;
+        try { value = JSON.stringify(value); } catch (_) { value = String(value); }
+      }
+      var row = document.createElement('div');
+      row.className = 'agol-popup-field';
+      var label = document.createElement('span');
+      label.className = 'agol-popup-field-label';
+      var normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+      label.textContent = labels[normalizedKey] || key.replace(/[_-]+/g, ' ').replace(/\b\w/g, function (letter) { return letter.toUpperCase(); });
+      var detail = document.createElement('span');
+      detail.className = 'agol-popup-field-value';
+      detail.textContent = String(value);
+      row.appendChild(label);
+      row.appendChild(detail);
+      fields.appendChild(row);
+    });
+    body.appendChild(fields);
+    popup.appendChild(body);
+    var footer = document.createElement('div');
+    footer.className = 'agol-popup-footer';
+    var source = document.createElement('span');
+    source.textContent = 'Sumber: BMKG Juanda · Echo Top Peaks';
+    footer.appendChild(source);
+    popup.appendChild(footer);
+    return popup;
+  }
+
+  function loadWofiEchoTopPeaks() {
+    if (wofiEchoTopRequest) wofiEchoTopRequest.abort();
+    if (wofiEchoTopLayer && map.hasLayer(wofiEchoTopLayer)) map.removeLayer(wofiEchoTopLayer);
+    wofiEchoTopLayer = null;
+    wofiEchoTopRequest = new AbortController();
+    var url = 'https://meteojuanda.id/wmts/api/echo-top-peaks?v=' + Date.now() + '&api_key=' + WOFI_API_KEY;
+    fetch(url, { cache: 'no-store', signal: wofiEchoTopRequest.signal }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (data) {
+      if (!wofiPeaksEnabled) return;
+      var geojson = normalizeWofiEchoTopData(data);
+      if (!geojson || !geojson.features || !geojson.features.length) return;
+      var markerIndex = 0;
+      wofiEchoTopLayer = L.geoJSON(geojson, {
+        pointToLayer: function (feature, latlng) {
+          var number = wofiPeakNumber(feature.properties, markerIndex++);
+          var icon = L.divIcon({
+            className: 'wofi-peak-marker',
+            html: '<span>' + number + '</span>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+          return L.marker(latlng, { icon: icon, keyboard: true, title: 'Echo Top Peak ' + number });
+        },
+        onEachFeature: function (feature, layer) {
+          if (layer.bindPopup) layer.bindPopup(wofiPeakPopup(feature, layer.getLatLng()));
+        }
+      }).addTo(map);
+    }).catch(function (error) {
+      if (error && error.name === 'AbortError') return;
+      if (typeof window.showToast === 'function') window.showToast('Layer Echo Top Peaks gagal dimuat.', 'error');
+    });
+  }
+
+  function showWofiLegend() {
+    if (typeof addUnifiedLegend !== 'function') return;
+    var el = L.DomUtil.create('div', 'omi-legend leaflet-bar');
+    var title = L.DomUtil.create('div', 'omi-legend-title', el);
+    title.textContent = 'Reflektivitas Radar';
+    var bar = L.DomUtil.create('div', 'himawari-legend-bar', el);
+    bar.style.background = 'linear-gradient(90deg,#00ecec 0%,#00a0f6 16%,#0000f6 28%,#00c800 42%,#ffff00 58%,#ff9000 72%,#ff0000 84%,#d60000 92%,#ff00ff 100%)';
+    bar.style.height = '14px';
+    bar.style.borderRadius = '3px';
+    var labels = L.DomUtil.create('div', 'himawari-legend-labels', el);
+    labels.style.display = 'flex';
+    labels.style.justifyContent = 'space-between';
+    labels.style.fontSize = '10px';
+    ['5', '20', '35 Mod', '45 Hvy', '55 CB', '65+ dBZ'].forEach(function (value) {
+      var label = document.createElement('span');
+      label.textContent = value;
+      labels.appendChild(label);
+    });
+    var unit = L.DomUtil.create('div', 'himawari-legend-unit', el);
+    unit.textContent = 'Reflektivitas (dBZ) | Sumber: BMKG Juanda';
+    var peakKey = L.DomUtil.create('div', 'wofi-echo-key', el);
+    peakKey.innerHTML = '<span></span><span>Echo Top Peaks</span>';
+
+    addUnifiedLegend('wofi', typeof createLegendWithToggle === 'function' ? createLegendWithToggle(el) : el);
+  }
+
+  function setWofiRadar(show) {
+    if (show) {
+      if (!wofiLayer) {
+        wofiLayer = createWofiFrameLayer(wofiStep, 0.75);
+        wofiDisplayedStep = wofiStep;
+      }
+      if (!map.hasLayer(wofiLayer)) wofiLayer.addTo(map);
+      showWofiLegend();
+      setWofiStatusPolling(true);
+    } else {
+      setWofiStatusPolling(false);
+      if (wofiPendingTimer) { window.clearTimeout(wofiPendingTimer); wofiPendingTimer = null; }
+      if (wofiLayer && map.hasLayer(wofiLayer)) map.removeLayer(wofiLayer);
+      setWofiPlayback(false);
+      if (wofiPendingLayer && map.hasLayer(wofiPendingLayer)) map.removeLayer(wofiPendingLayer);
+      wofiPendingLayer = null;
+      wofiLayer = null;
+      wofiDisplayedStep = null;
+      if (typeof removeUnifiedLegend === 'function') removeUnifiedLegend('wofi');
+    }
+  }
+
+  function setWofiPeaks(show) {
+    wofiPeaksEnabled = !!show;
+    if (show) {
+      if (wofiEchoTopLayer) {
+        if (!map.hasLayer(wofiEchoTopLayer)) wofiEchoTopLayer.addTo(map);
+      } else loadWofiEchoTopPeaks();
+    } else {
+      if (wofiEchoTopRequest) { wofiEchoTopRequest.abort(); wofiEchoTopRequest = null; }
+      if (wofiEchoTopLayer && map.hasLayer(wofiEchoTopLayer)) map.removeLayer(wofiEchoTopLayer);
+      wofiEchoTopLayer = null;
+    }
+  }
+
+  function toggleWofiLayer(show) {
+    wofiPanelOpen = !!show;
+    var panel = document.getElementById('wofiControlPanel');
+    var radarToggle = document.getElementById('wofiRadarToggle');
+    var peaksToggle = document.getElementById('wofiPeaksToggle');
+    if (panel) {
+      panel.hidden = !show;
+      if (window.SheetDrag) {
+        if (show) window.SheetDrag.buka('wofi');
+        else window.SheetDrag.close('wofi');
+      } else {
+        panel.classList.toggle('sheet-open', !!show);
+        if (!show) panel.classList.remove('sheet-minimized');
+      }
+      if (!show) {
+        var minimizeButton = document.getElementById('wofiMinimize');
+        if (minimizeButton) {
+          minimizeButton.textContent = '−';
+          minimizeButton.setAttribute('aria-label', 'Minimalkan panel Radar');
+          minimizeButton.title = 'Minimalkan panel';
+        }
+      }
+    }
+    if (show) {
+      if (radarToggle) radarToggle.checked = true;
+      if (peaksToggle) peaksToggle.checked = false;
+      setWofiRadar(true);
+      setWofiPeaks(false);
+      updateWofiTimestamp();
+    } else {
+      if (radarToggle) radarToggle.checked = false;
+      if (peaksToggle) peaksToggle.checked = false;
+      setWofiPlayback(false);
+      setWofiPeaks(false);
+      setWofiRadar(false);
+    }
+  }
+
   /* ── Food Security & Vulnerability Analysis (Badan Pangan) ── */
   var fsvaLayer = null;
   var fsvaLegendCtrl = null;
@@ -4895,6 +5692,7 @@ const SAWAH_COLOR = '#87cf15';
       qlHotspot:     { type: 'sheet' },
       qlTransjakarta:{ type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleTransjakarta === 'function') window.toggleTransjakarta(v); } },
       qlGunungTrack: { type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleGpxAnimationPlayer === 'function') window.toggleGpxAnimationPlayer(v); } },
+      qlWofi:        { type: 'toggle-fn',                    fn: toggleWofiLayer },
       qlPm25:        { target: 'toggleAirVisualPm25',         type: 'checkbox' },
       qlWind:        { target: 'toggleWindAnim',              type: 'checkbox' },
       qlHujan:     { type: 'toggle-fn',                    fn: toggleHujanLayer },
@@ -4932,6 +5730,7 @@ const SAWAH_COLOR = '#87cf15';
           else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
           else if (btnId === 'qlGunungTrack') isOn = typeof window.isGpxAnimationPlayerOpen === 'function' && window.isGpxAnimationPlayerOpen();
           else if (c.fn === toggleGhrsstSstAnomali) isOn = !!(_ghrsstLayer && map.hasLayer(_ghrsstLayer));
+          else if (c.fn === toggleWofiLayer) isOn = wofiPanelOpen;
           btn.classList.toggle('active', isOn);
         } else {
           btn.classList.toggle('active', currentBasemapName === c.target);
@@ -4959,6 +5758,7 @@ const SAWAH_COLOR = '#87cf15';
             else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
             else if (btnId === 'qlGunungTrack') isOn = typeof window.isGpxAnimationPlayerOpen === 'function' && window.isGpxAnimationPlayerOpen();
             else if (c.fn === toggleGhrsstSstAnomali) isOn = !!(_ghrsstLayer && map.hasLayer(_ghrsstLayer));
+            else if (c.fn === toggleWofiLayer) isOn = wofiPanelOpen;
             if (c.fn) c.fn(!isOn);
           } else {
             if (currentBasemapName === c.target) setBaseMap('google-maps');
@@ -6095,6 +6895,85 @@ const SAWAH_COLOR = '#87cf15';
     if (typeof map !== 'undefined' && map && !map.hasLayer(hguVectorTileLayer)) hguVectorTileLayer.addTo(map);
   };
 
+  /* Katalog layanan BIG RBI Hosted. Daftar layanan dimuat saat aplikasi
+     berjalan agar isi katalog mengikuti direktori resmi BIG. */
+  var bigHostedArcgisServices = Object.create(null);
+  var bigHostedArcgisLayers = Object.create(null);
+  var BIG_HOSTED_SERVICES_URL = 'https://geoservices.big.go.id/rbi/rest/services/Hosted?f=pjson';
+  window.toggleBigHostedService = function (id, visible) {
+    var service = bigHostedArcgisServices[id];
+    if (!service || typeof map === 'undefined' || !map) return;
+    var layer = bigHostedArcgisLayers[id];
+    if (!visible) {
+      if (layer && map.hasLayer(layer)) map.removeLayer(layer);
+      return;
+    }
+    if (!layer) {
+      var url = service.url;
+      if (service.type === 'VectorTileServer') {
+        var vectorTileLayer = L.esri && L.esri.Vector && L.esri.Vector.vectorTileLayer;
+        if (!vectorTileLayer) {
+          if (typeof window.showToast === 'function') window.showToast('Plugin peta vektor ArcGIS belum tersedia.', 'error');
+          return;
+        }
+        layer = L.esri.Vector.vectorTileLayer(url, { opacity: 0.85 });
+      } else if (service.type === 'FeatureServer') {
+        if (!(L.esri && L.esri.featureLayer)) {
+          if (typeof window.showToast === 'function') window.showToast('Plugin FeatureServer ArcGIS belum tersedia.', 'error');
+          return;
+        }
+        layer = L.esri.featureLayer({ url: url + '/0', simplifyFactor: 0.5, precision: 5 });
+      }
+      if (!layer) return;
+      bigHostedArcgisLayers[id] = layer;
+      if (typeof layer.on === 'function') layer.on('error', function () {
+        if (typeof window.showToast === 'function') window.showToast('Layer BIG gagal dimuat dari server.', 'error');
+      });
+    }
+    if (!map.hasLayer(layer)) layer.addTo(map);
+  };
+  function registerBigHostedServices(directory) {
+    var services = Array.isArray(directory) ? directory : directory && directory.services || [];
+    var typeLabels = {
+      VectorTileServer: 'Peta Tile Vektor',
+      FeatureServer: 'Data Fitur',
+      SceneServer: 'Scene 3D'
+    };
+    var groups = Object.create(null);
+    services.forEach(function (service, index) {
+      if (!service || !service.name || !typeLabels[service.type]) return;
+      var id = 'big-hosted-' + index;
+      var servicePath = service.name.split('/').map(encodeURIComponent).join('/');
+      var url = 'https://geoservices.big.go.id/rbi/rest/services/' + servicePath + '/' + service.type;
+      bigHostedArcgisServices[id] = { type: service.type, url: url };
+      if (!groups[service.type]) groups[service.type] = [];
+      groups[service.type].push({
+        id: id,
+        label: service.name.replace(/^Hosted\//, '') + (service.type === 'SceneServer' ? ' (3D)' : ''),
+        unavailable: service.type === 'SceneServer'
+      });
+    });
+    var subcats = Object.keys(typeLabels).filter(function (type) { return groups[type] && groups[type].length; })
+      .map(function (type) { return { subcat: typeLabels[type], layers: groups[type] }; });
+    if (subcats.length && typeof window.registerDynamicLayerCategory === 'function') {
+      window.registerDynamicLayerCategory({ signature: 'big-hosted-rbi-services', title: 'BIG · RBI Hosted', insertAfter: 'Foto Udara & Peta BIG', subcats: subcats });
+    }
+  }
+
+  /* Data disertakan sebagai skrip lokal agar katalog tetap tersedia saat
+     halaman dibuka langsung dari file://, yang memblokir fetch lokal. */
+  setTimeout(function () {
+    registerBigHostedServices(window.BIG_RBI_HOSTED_SERVICES || []);
+  }, 0);
+
+  fetch(BIG_HOSTED_SERVICES_URL).then(function (response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }).then(registerBigHostedServices).catch(function (error) {
+    console.warn('[BIG RBI] Direktori layanan gagal dimuat; memakai daftar lokal:', error);
+    registerBigHostedServices(window.BIG_RBI_HOSTED_SERVICES || []);
+  });
+
   /* Katalog layanan VectorTileServer milik ArcGIS Online. Direktori servis
      dimuat saat aplikasi berjalan supaya seluruh layanan akun ikut masuk
      kategori baru tanpa menyalin daftar URL satu per satu ke katalog. */
@@ -6483,11 +7362,14 @@ function syncLayerCatalogState() {
       if (rebuilt && rebuilt.dataset.built) buildLayerCatalog(rebuilt);
       return;
     }
-    LAYER_CATALOG_DATA.push({
+    var dynamicCategory = {
       cat: opts.title,
       dynamicSignature: signature,
       subcats: opts.subcats || [{ subcat: opts.subcat || opts.title, layers: opts.layers }]
-    });
+    };
+    var insertAfter = opts.insertAfter ? LAYER_CATALOG_DATA.findIndex(function (category) { return category.cat === opts.insertAfter; }) : -1;
+    if (insertAfter >= 0) LAYER_CATALOG_DATA.splice(insertAfter + 1, 0, dynamicCategory);
+    else LAYER_CATALOG_DATA.push(dynamicCategory);
     var dropdown = document.getElementById('layerCatalogDropdown');
     if (dropdown && dropdown.dataset.built) buildLayerCatalog(dropdown);
   };
@@ -8047,6 +8929,7 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
           (id === 'toggleFeltMarkers' && typeof window.toggleFeltMarkers === 'function') ||
           (id === 'toggleLatestEarthquake' && typeof window.toggleLatestEarthquake === 'function') ||
           (id === 'toggleHguVectorTiles' && typeof window.toggleHguVectorTiles === 'function') ||
+          (id.indexOf('big-hosted-') === 0 && typeof window.toggleBigHostedService === 'function') ||
           (id.indexOf('arcgis-hosted-vector-') === 0 && typeof window.toggleHostedArcgisVectorTile === 'function') ||
           (id === 'toggleSebaranPasar' && typeof window.toggleSebaranPasar === 'function') ||
           (id === 'toggleSppgSebaranLayer' && typeof window.toggleSppgSebaranLayer === 'function') ||
@@ -8126,6 +9009,9 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
         }
         if (id === 'toggleHguVectorTiles' && typeof window.toggleHguVectorTiles === 'function') {
           window.toggleHguVectorTiles(cb.checked);
+        }
+        if (id.indexOf('big-hosted-') === 0 && typeof window.toggleBigHostedService === 'function') {
+          window.toggleBigHostedService(id, cb.checked);
         }
         if (id.indexOf('arcgis-hosted-vector-') === 0 && typeof window.toggleHostedArcgisVectorTile === 'function') {
           window.toggleHostedArcgisVectorTile(id, cb.checked);

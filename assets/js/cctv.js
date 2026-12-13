@@ -1,4 +1,5 @@
-  const CCTV_DATA_URL = 'assets/data/cctv_updated.geojson';
+  const CCTV_DATA_URL = 'assets/data/cctv/cctv_updated.geojson';
+  const CCTV_API_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   const CCTV_MARKER_LIMIT = 250;
   const TOLL_ROAD_URL = 'assets/data/jalan_tol.geojson';
   let cctvData = [];
@@ -12,6 +13,37 @@
     const area = document.getElementById('cctvAreaFilter').value;
     const query = normalizeWeatherSearch(document.getElementById('cctvSearchInput').value);
     return cctvData.filter(item => (!area || item.area === area) && (!query || item.searchText.includes(query)));
+  }
+
+  function getCctvProxyUrl(url) {
+    return CCTV_API_PROXY + encodeURIComponent(url);
+  }
+
+  function normalizeCctvUrl(value) {
+    let url = String(value ?? '').trim();
+    if (!url || /^(null|undefined|false|0|-|url)$/i.test(url)) return '';
+    if (url.startsWith('//')) url = `https:${url}`;
+    else if (!/^https?:\/\//i.test(url)) {
+      if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\//i.test(url)) return '';
+      url = `https://${url}`;
+    }
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function getCctvSourceMode(url, declaredMode, videoType) {
+    const value = String(url || '');
+    const pathname = value.split(/[?#]/, 1)[0].toLowerCase();
+    const mode = String(declaredMode || '').toLowerCase();
+    if (videoType === 'm3u8' || mode === 'hls' || /\.m3u8$/i.test(pathname)) return 'hls';
+    if (mode === 'img' || /\.(jpe?g|png|gif|webp)$/i.test(pathname) || /nph-zms/i.test(value)) return 'img';
+    if (/\.(mp4|m4v|webm|ogv|ogg)$/i.test(pathname)) return 'video';
+    if (mode === 'iframe' || mode === 'embed') return 'iframe';
+    return value ? 'iframe' : 'missing';
   }
 
   function drawCctvMarkers(items) {
@@ -29,7 +61,7 @@
           + `</div>`
           + `<div class="agol-popup-body">`
           + (item.mode ? `<div class="agol-popup-fields"><div class="agol-popup-field"><span class="agol-popup-field-label">Mode</span><span class="agol-popup-field-value">${escapeBMKGHTML(item.mode)}</span></div></div>` : ``)
-          + `<div class="cctv-popup"><button type="button" onclick="openCctvModal('${escapeBMKGHTML(item.id)}')">▶ Buka tayangan</button></div>`
+          + `<div class="cctv-popup"><button type="button" onclick="openCctvModal('${escapeBMKGHTML(item.id)}')">Buka tayangan</button></div>`
           + `</div>`
           + `<div class="agol-popup-footer"><span>Klik untuk membuka tayangan penuh.</span></div>`
           + `</div>`,
@@ -70,12 +102,17 @@
       return;
     }
     const markerCount = drawCctvMarkers(items);
-    status.textContent = `${items.length} CCTV ditemukan · ${markerCount} marker ditampilkan di peta${items.length > markerCount ? ' (dibatasi untuk performa)' : ''}.`;
+    status.textContent = `${items.length} CCTV ditemukan | ${markerCount} marker ditampilkan di peta${items.length > markerCount ? ' (dibatasi untuk performa)' : ''}.`;
     results.replaceChildren(...items.slice(0, 50).map(item => {
       const card = document.createElement('button');
       card.type = 'button'; card.className = 'cctv-card cctv-result-item';
-      card.innerHTML = `<strong>${escapeBMKGHTML(item.name)}</strong><small>${escapeBMKGHTML(item.area)}</small>`;
-      card.addEventListener('click', () => { map.flyTo([item.lat, item.lon], 16, { duration: .5 }); openCctvModal(item.id); });
+      const state = item.status === 'offline' ? 'Offline' : item.status === 'online' ? 'Online' : 'Status tidak tersedia';
+      card.innerHTML = `<strong>${escapeBMKGHTML(item.name)}</strong><small>${escapeBMKGHTML(item.area)} | ${state}</small>`;
+      card.setAttribute('aria-label', `Putar ${item.name}`);
+      card.addEventListener('click', () => {
+        openCctvModal(item.id);
+        if (typeof map !== 'undefined' && map) map.flyTo([item.lat, item.lon], 16, { duration: .5 });
+      });
       return card;
     }));
   }
@@ -88,7 +125,7 @@
     const matches = [];
     for (const item of cctvData) { if (item.searchText.includes(query)) { matches.push(item); if (matches.length === 8) break; } }
     list.replaceChildren(...matches.map(item => {
-      const option = document.createElement('button'); option.type = 'button'; option.textContent = `${item.name} — ${item.area}`;
+      const option = document.createElement('button'); option.type = 'button'; option.textContent = `${item.name} - ${item.area}`;
       option.addEventListener('click', () => {
         input.value = item.name;
         document.getElementById('cctvAreaFilter').value = item.area;
@@ -111,11 +148,24 @@
       const response = await fetch(CCTV_DATA_URL, { signal: controller.signal });
       clearTimeout(timeout);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const geojson = await response.json();
-      cctvData = (geojson.features || []).map(feature => ({
-        id: String(feature.properties?.id || crypto.randomUUID()), name: feature.properties?.name || 'CCTV', area: feature.properties?.area || 'Tanpa area',
-        mode: feature.properties?.mode || 'embed', url: feature.properties?.url || '', lon: Number(feature.geometry?.coordinates?.[0]), lat: Number(feature.geometry?.coordinates?.[1])
-      })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && item.url).map(item => ({ ...item, searchText: normalizeWeatherSearch(`${item.name} ${item.area} ${item.mode}`) }));
+      const payload = await response.json();
+      const features = payload.type === 'FeatureCollection' ? payload.features : null;
+      if (!Array.isArray(features)) throw new Error('Format GeoJSON CCTV tidak valid');
+      cctvData = features.map(feature => {
+        const camera = feature.properties || {};
+        const coordinates = feature.geometry?.coordinates || [];
+        const url = normalizeCctvUrl(camera.url);
+        const videoSub = normalizeCctvUrl(camera.videoSub);
+        const mode = getCctvSourceMode(url || videoSub, camera.mode, camera.videoType);
+        const streamUrls = [...new Set([url, videoSub].filter(Boolean))];
+        return {
+          id: String(camera.id), name: camera.name || 'CCTV', area: camera.area || 'Tanpa area',
+          mode, url, videoSub, streamUrls, lon: Number(coordinates[0]), lat: Number(coordinates[1]),
+          status: String(camera.status || '').toLowerCase(), videoType: String(camera.videoType || '').toLowerCase(),
+          description: camera.description || ''
+        };
+      }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon))
+        .map(item => ({ ...item, searchText: normalizeWeatherSearch(`${item.name} ${item.area} ${item.mode} ${item.status} ${item.description}`) }));
       const areas = [...new Set(cctvData.map(item => item.area))].sort((a, b) => a.localeCompare(b, 'id'));
       const areaSelect = document.getElementById('cctvAreaFilter');
       areaSelect.append(...areas.map(area => new Option(area, area)));
@@ -136,6 +186,11 @@
     document.getElementById('cctvImagePlayer').removeAttribute('src');
     if (cctvHls) { cctvHls.destroy(); cctvHls = null; }
     if (cctvVideoJs) cctvVideoJs.pause();
+    const video = document.getElementById('cctvVideoPlayer');
+    video.pause();
+    video.onerror = null;
+    video.removeAttribute('src');
+    video.load();
   }
 
   function openCctvModal(id) {
@@ -146,31 +201,97 @@
     const iframe = document.getElementById('cctvIframePlayer');
     const video = document.getElementById('cctvVideoPlayer');
     const image = document.getElementById('cctvImagePlayer');
-    document.getElementById('cctvModalTitle').textContent = `${item.name} · ${item.area}`;
-    if (item.mode === 'iframe') { iframe.src = item.url; iframe.classList.add('active'); }
-    else if (item.mode === 'img' || /\.(jpe?g|png|webp)(\?|$)/i.test(item.url)) { image.src = item.url; image.classList.add('active'); }
-    else {
+    const modalTitle = document.getElementById('cctvModalTitle');
+    modalTitle.textContent = `${item.name} - ${item.area}`;
+    if (item.status === 'offline') {
+      modalTitle.textContent = `${item.name} - Kamera offline`;
       video.classList.add('active');
+      modal.classList.add('open');
+      return;
+    }
+    if (!item.url) {
+      modalTitle.textContent = `${item.name} - URL tayangan tidak tersedia di GeoJSON`;
+      video.classList.add('active');
+      modal.classList.add('open');
+      return;
+    }
+    if (item.mode === 'iframe') { iframe.src = item.url; iframe.classList.add('active'); }
+    else if (item.mode === 'img') {
+      image.src = item.url.startsWith('https:') ? item.url : getCctvProxyUrl(item.url);
+      image.classList.add('active');
+    }
+    else if (item.mode === 'hls') {
+      video.classList.add('active');
+      video.onerror = null;
       if (window.videojs && !cctvVideoJs) cctvVideoJs = window.videojs(video, { controls: true, autoplay: true, muted: true, fluid: true });
       const media = cctvVideoJs ? (cctvVideoJs.el().querySelector('video') || video) : video;
+      const sources = item.streamUrls?.length ? item.streamUrls : [item.url];
       if (window.Hls?.isSupported()) {
-        cctvHls = new Hls({
-          xhrSetup: function (xhr, url) {
-            xhr.open('GET', 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url), true);
+        let sourceIndex = 0;
+        let networkRetries = 0;
+        let mediaRecovered = false;
+        const loadSource = () => {
+          const source = sources[sourceIndex];
+          if (!source) {
+            modalTitle.textContent = `${item.name} - Semua sumber stream gagal dibuka`;
+            return;
           }
-        });
-        cctvHls.on(Hls.Events.ERROR, function (event, data) {
-          console.error('[CCTV HLS] Error:', data.type, data.details, data);
-          if (data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) cctvHls.startLoad();
-            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) cctvHls.recoverMediaError();
-          }
-        });
-        cctvHls.loadSource(item.url);
-        cctvHls.attachMedia(media);
-        media.play().catch(function () {});
+          if (cctvHls) cctvHls.destroy();
+          const player = new Hls({
+            enableWorker: true,
+            xhrSetup: function (xhr, url) { xhr.open('GET', getCctvProxyUrl(url), true); }
+          });
+          cctvHls = player;
+          modalTitle.textContent = `${item.name} - Memuat sumber ${sourceIndex + 1}/${sources.length}`;
+          player.on(Hls.Events.MANIFEST_PARSED, function () {
+            if (player !== cctvHls) return;
+            modalTitle.textContent = `${item.name} - ${item.area}`;
+            media.play().catch(function () { modalTitle.textContent = `${item.name} - Tekan tombol putar untuk memulai`; });
+          });
+          player.on(Hls.Events.ERROR, function (_event, data) {
+            if (!data.fatal || player !== cctvHls) return;
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 1) {
+              networkRetries += 1;
+              player.startLoad();
+              return;
+            }
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+              mediaRecovered = true;
+              player.recoverMediaError();
+              return;
+            }
+            sourceIndex += 1;
+            networkRetries = 0;
+            mediaRecovered = false;
+            loadSource();
+          });
+          player.loadSource(source);
+          player.attachMedia(media);
+        };
+        loadSource();
       }
-      else { media.src = item.url; media.play().catch(() => {}); }
+      else if (media.canPlayType('application/vnd.apple.mpegurl')) {
+        let nativeSourceIndex = 0;
+        const loadNativeSource = () => {
+          const source = sources[nativeSourceIndex] || item.url;
+          media.src = source;
+          media.play().catch(() => { modalTitle.textContent = `${item.name} - Tekan tombol putar untuk memulai`; });
+        };
+        media.onerror = () => {
+          nativeSourceIndex += 1;
+          if (nativeSourceIndex < sources.length) loadNativeSource();
+          else modalTitle.textContent = `${item.name} - Semua sumber stream gagal dibuka`;
+        };
+        loadNativeSource();
+      }
+      else modalTitle.textContent = `${item.name} - Browser tidak mendukung pemutaran HLS`;
+    }
+    else {
+      video.classList.add('active');
+      const media = cctvVideoJs ? (cctvVideoJs.el().querySelector('video') || video) : video;
+      media.onerror = () => { modalTitle.textContent = `${item.name} - File video tidak dapat diputar`; };
+      media.src = getCctvProxyUrl(item.url);
+      media.play().catch(() => { modalTitle.textContent = `${item.name} - Tekan tombol putar untuk memulai`; });
     }
     modal.classList.add('open');
   }
@@ -430,3 +551,5 @@
 
   var geowatchResetLayersBtn = document.getElementById('geowatchResetLayersBtn');
   if (geowatchResetLayersBtn) geowatchResetLayersBtn.addEventListener('click', window.resetGeoWatchLayers);
+
+  loadCctvData();

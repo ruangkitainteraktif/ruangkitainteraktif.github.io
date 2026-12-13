@@ -274,7 +274,7 @@
     setInsight('cctv', 'Memuat…', 'Data CCTV GeoWatch · radius 1 km');
     renderNearbyCctv(token);
     if (!cctvGeoJsonPromise) {
-      cctvGeoJsonPromise = fetch(new URL('assets/data/cctv_updated.geojson', document.baseURI).href)
+      cctvGeoJsonPromise = fetch(new URL('assets/data/cctv/cctv_updated.geojson', document.baseURI).href)
         .then(function (response) {
           if (!response.ok) throw new Error('HTTP ' + response.status);
           return response.json();

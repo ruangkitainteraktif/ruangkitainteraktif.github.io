@@ -45,7 +45,7 @@
   var desktopResize = null;
 
   /* Resize sheet kanan dari tepi kirinya pada desktop. */
-  var SELECTOR_SHEET_DESKTOP = '#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#gunung-track-sheet,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel,.gpx-anim-map-overlay';
+  var SELECTOR_SHEET_DESKTOP = '#catalog-popup-sheet,#hotspot-sheet,#geopangan-sheet,#transjakarta-sheet,#transjogja-sheet,#gunung-track-sheet,#wofiControlPanel,#geotools-sheet,#geodata-sheet,#geointel-sheet,#attr-table-sheet,#ai-sheet,.dm-sidebar,.lg-sidebar,.al-sidebar,.pa-panel,.gpx-anim-map-overlay';
   document.addEventListener('pointerdown', function (e) {
     if (window.innerWidth <= BATAS_MOBILE || e.button !== 0) return;
     var handle = e.target.closest && e.target.closest('[data-sheet-resize="left"]');
@@ -93,7 +93,7 @@
 
   function di(cfg, nama) {
     var e = elDari(cfg);
-    if (!e) return null;
+    if (!e || !nama) return null;
     return e.querySelector ? e.querySelector(nama) : null;
   }
 
@@ -279,6 +279,7 @@
     }
     labelkan(cfg);
     if (cfg.onOpen) { try { cfg.onOpen(); } catch (err) { lapis(id, 'onOpen', err); } }
+    sinkronkanLebarSheetKiri();
     sinkronkanPeta();
   }
 
@@ -729,6 +730,14 @@
   function blokadeClick(e) {
     if (!e.addEventListener) return;
     var sekali = function (ev) {
+      /* Jangan menelan aksi kontrol jika geseran sheet berakhir di atas
+         tombol atau input. Blokade hanya diperlukan untuk klik header biasa. */
+      var target = ev.target && (ev.target.nodeType === 1 ? ev.target : ev.target.parentElement);
+      if (target && target.closest && target.closest('button,a,input,select,textarea,label,[data-no-sheet-drag]')) {
+        e.removeEventListener('click', sekali, true);
+        delete blokadeClick.saya;
+        return;
+      }
       if (Date.now() - blokadeClick.saya < SELISIH_TUTUP) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -841,7 +850,7 @@
      targets.forEach(function (t) {
        if (!t) return;
        t.classList.add('sheet-drag-zone');
-       t.addEventListener('pointerdown', function (ev) { onDown(ev, cfg.id); });
+       if (!cfg.customDrag) t.addEventListener('pointerdown', function (ev) { onDown(ev, cfg.id); });
      });
      pasangAksesibilitas(cfg);
      jagaTinggiAsing(cfg);
@@ -872,6 +881,7 @@
       labelMin: opts.labelMin,
       labelOpen: opts.labelOpen,
       tutupSaatMinimizeSemua: opts.tutupSaatMinimizeSemua === true,
+      customDrag: opts.customDrag === true,
       onOpen: opts.onOpen,
       onClose: opts.onClose,
       onMinimize: opts.onMinimize

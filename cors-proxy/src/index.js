@@ -51,6 +51,11 @@ const ALLOWED_HOST_SUFFIXES = [
   "mbgwatch.org",
   "wilayah.web.id",
   "wilayah.smartartstudio.my.id",
+  "cctv.raf.my.id",
+  "jmlive.jasamarga.com",
+  "apps.ptbtu.com",
+  "dishub.cradnu.com",
+  "36.66.208.101",
   "open-meteo.com",
   "api.aladhan.com",
   "api.bmkg.go.id",
@@ -137,13 +142,13 @@ function corsHeaders(origin) {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers":
-      "Content-Type, Accept, Origin, X-Requested-With, Authorization, X-Timestamp, X-Signature, X-Client-Pubkey",
+      "Content-Type, Accept, Origin, Range, If-Range, X-Requested-With, Authorization, X-Timestamp, X-Signature, X-Client-Pubkey",
     "Access-Control-Max-Age": "86400",
     // X-RateLimit-* WAJIB ada di sini. Tanpa diexpose, browser tidak
     // boleh membacanya dari JavaScript, jadi klien tidak akan pernah tahu
     // kapan kuotanya pulih.
     "Access-Control-Expose-Headers":
-      "Content-Length, Content-Type, X-Proxy-Status, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After"
+      "Content-Length, Content-Range, Accept-Ranges, Content-Type, X-Proxy-Status, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After"
   };
 }
 
@@ -447,9 +452,22 @@ export default {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       "Accept": request.headers.get("Accept") || "*/*"
     };
+    if (target.hostname === "cctv.raf.my.id") {
+      fwdHeaders["Referer"] = "https://cctv.raf.my.id/";
+      fwdHeaders["Origin"] = "https://cctv.raf.my.id";
+    }
+    if (["jmlive.jasamarga.com", "apps.ptbtu.com", "dishub.cradnu.com", "36.66.208.101"].includes(target.hostname)) {
+      const sourceOrigin = `${target.protocol}//${target.host}`;
+      fwdHeaders["Referer"] = `${sourceOrigin}/`;
+      fwdHeaders["Origin"] = sourceOrigin;
+    }
     // Forward useful client headers if present
     const contentType = request.headers.get("Content-Type");
     if (contentType) fwdHeaders["Content-Type"] = contentType;
+    for (const headerName of ["Range", "If-Range"]) {
+      const headerValue = request.headers.get(headerName);
+      if (headerValue) fwdHeaders[headerName] = headerValue;
+    }
 
     // WMS BHUMI mengikuti pola plugin QGIS: sesi dari halaman root, Referer
     // root, dan header browser yang sama. /expapi punya persyaratan Origin
@@ -592,6 +610,10 @@ export default {
       const outHeaders = new Headers(corsHeaders(origin));
       const ct = upstream.headers.get("Content-Type");
       if (ct) outHeaders.set("Content-Type", ct);
+      for (const headerName of ["Content-Range", "Accept-Ranges"]) {
+        const headerValue = upstream.headers.get(headerName);
+        if (headerValue) outHeaders.set(headerName, headerValue);
+      }
       outHeaders.set("X-Proxy-Status", String(upstream.status));
       if (isBhumiMprx && method === "GET" && upstream.ok) {
         outHeaders.set("Cache-Control", "public, max-age=86400");
