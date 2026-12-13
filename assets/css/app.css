@@ -16995,6 +16995,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
      body.sheet-terbuka dilepas dan keduanya sama-sama kembali ke tengah. */
   body.sheet-terbuka :is(
     #hotspot-sheet.sheet-minimized,
+    .wofi-control-panel.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
     :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
@@ -17597,6 +17598,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 @media (min-width: 769px) {
   :is(
     #hotspot-sheet.sheet-minimized,
+    .wofi-control-panel.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
     :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
@@ -17634,6 +17636,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   }
   :is(
     #hotspot-sheet.sheet-minimized,
+    .wofi-control-panel.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
     :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
@@ -17647,7 +17650,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     .dm-sidebar.dm-sidebar-minimized,
     .al-sidebar.al-sidebar-minimized,
     .pa-panel.pa-min
-  ) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) {
+  ) > :is(.hs-sheet-head, .wofi-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) {
     display: flex !important;
     box-sizing: border-box !important;
     width: 100% !important;
@@ -17661,6 +17664,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   }
   :is(
     #hotspot-sheet.sheet-minimized,
+    .wofi-control-panel.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
     :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized,
     #ai-sheet.ais-sheet-minimized,
@@ -17674,11 +17678,11 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
     .dm-sidebar.dm-sidebar-minimized,
     .al-sidebar.al-sidebar-minimized,
     .pa-panel.pa-min
-  ) :is(.hs-sheet-body, .gp-sheet-body, .tj-sheet-body, .ais-sheet-body, .gs-sheet-body, .geodata-sheet-body, .bhumi-persil-sheet-content, .at-sheet-body, .lg-sidebar-body, .dm-sidebar-body, .al-sidebar-body, .pa-body, .detail-panel-body) { display: none !important; }
+  ) :is(.hs-sheet-body, .wofi-sheet-body, .gp-sheet-body, .tj-sheet-body, .ais-sheet-body, .gs-sheet-body, .geodata-sheet-body, .bhumi-persil-sheet-content, .at-sheet-body, .lg-sidebar-body, .dm-sidebar-body, .al-sidebar-body, .pa-body, .detail-panel-body) { display: none !important; }
 }
 @media (min-width: 769px) {
-  :is(#hotspot-sheet.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) :is(button, .hs-sheet-title, .gp-sheet-title, .tj-sheet-title, .ais-sheet-title, .gs-sheet-title, .geodata-sheet-title, .bhumi-persil-sheet-title, .at-sheet-title, .lg-sidebar-title, .dm-sidebar-title, .al-sidebar-title, .pa-title, .detail-panel-title) { font-size: 11px !important; }
-  :is(#hotspot-sheet.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) button {
+  :is(#hotspot-sheet.sheet-minimized, .wofi-control-panel.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .wofi-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) :is(button, .hs-sheet-title, .wofi-control-heading, .gp-sheet-title, .tj-sheet-title, .ais-sheet-title, .gs-sheet-title, .geodata-sheet-title, .bhumi-persil-sheet-title, .at-sheet-title, .lg-sidebar-title, .dm-sidebar-title, .al-sidebar-title, .pa-title, .detail-panel-title) { font-size: 11px !important; }
+  :is(#hotspot-sheet.sheet-minimized, .wofi-control-panel.sheet-minimized, #geopangan-sheet.sheet-minimized, :is(#transjakarta-sheet, #transjogja-sheet, #gunung-track-sheet).sheet-minimized, #ai-sheet.ais-sheet-minimized, #geotools-sheet.gs-sheet-minimized, #geodata-sheet.geodata-sheet-minimized, #catalog-popup-sheet.is-open.is-minimized, #attr-table-sheet.attr-table-sheet-minimized, #legendSidebar.lg-sidebar-minimized, #detail-panel.detail-panel-minimized, .bhumi-persil-sheet.is-minimized, .dm-sidebar.dm-sidebar-minimized, .al-sidebar.al-sidebar-minimized, .pa-panel.pa-min) > :is(.hs-sheet-head, .wofi-sheet-head, .gp-sheet-head, .tj-sheet-head, .ais-sheet-head, .gs-sheet-head, .geodata-sheet-head, .bhumi-persil-sheet-head, .at-sheet-head, .lg-sidebar-head, .dm-sidebar-head, .al-sidebar-head, .pa-head, .detail-panel-head) button {
     box-sizing: border-box !important;
     width: 26px !important;
     min-width: 26px !important;
@@ -18091,6 +18095,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 @media (max-width: 768px) {
   body.sheet-terbuka :is(
     #hotspot-sheet.sheet-minimized,
+    .wofi-control-panel.sheet-minimized,
     #geopangan-sheet.sheet-minimized,
     #transjakarta-sheet.sheet-minimized,
     #gunung-track-sheet.sheet-minimized,
@@ -19090,6 +19095,7 @@ body:is(
 .wofi-sheet-actions { display: flex; gap: 6px; }
 .wofi-sheet-action {
   display: grid;
+  flex: 0 0 28px;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -19117,11 +19123,12 @@ body:is(
 .wofi-sheet-body > .wofi-time-info { margin-top: 0; }
 .wofi-sheet-body > .wofi-time-info { margin-top: 12px; }
 .wofi-control-panel.sheet-minimized {
-  inset: auto 16px 68px auto;
-  width: min(260px, calc(100vw - 32px));
+  inset: auto auto 68px 50%;
+  width: min(330px, calc(100vw - 24px));
   height: 52px;
-  transform: none;
+  transform: translateX(-50%);
   border-radius: 14px;
+  z-index: 100;
 }
 .wofi-control-panel.sheet-minimized .wofi-sheet-body { display: none; }
 .wofi-control-panel.sheet-minimized .wofi-control-source { display: none; }
@@ -19138,13 +19145,27 @@ body:is(
   }
   .wofi-control-panel.sheet-open:not(.sheet-minimized) { transform: translateY(0); visibility: visible; }
   .wofi-control-panel.sheet-minimized {
-    inset: auto auto 68px 50%;
+    top: 100px;
+    right: auto;
+    bottom: auto;
+    left: 50%;
     width: min(260px, calc(100vw - 48px));
-    height: 46px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, .72);
     transform: translateX(-50%);
     border-radius: 14px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
-  .wofi-control-panel.sheet-minimized .wofi-sheet-head { min-height: 46px; padding: 8px 12px; }
+  .wofi-control-panel.sheet-minimized .wofi-sheet-head {
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 4px 12px;
+    border-bottom: 0;
+  }
+  .wofi-control-panel.sheet-minimized .wofi-sheet-head::before { display: none; }
   .wofi-sheet-head {
     position: relative;
     padding-top: 20px;
@@ -19186,6 +19207,84 @@ body:is(
 .wofi-radar-legend-bar { height: 12px; border-radius: 4px; background: linear-gradient(90deg, #00ecec 0%, #00a0f6 16%, #0000f6 28%, #00c800 42%, #ffff00 58%, #ff9000 72%, #ff0000 84%, #d60000 92%, #ff00ff 100%); }
 .wofi-radar-legend-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; color: var(--text-secondary); font-size: 9px; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
 .wofi-radar-legend-card > small { color: var(--text-tertiary); font-size: 9px; }
+.gpx-anim-map-overlay.gpx-anim-minimized {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 68px !important;
+  left: calc((100vw + var(--left-sheet-width, 0px) - var(--right-sheet-width, 0px)) / 2) !important;
+  box-sizing: border-box !important;
+  width: min(220px, calc(100vw - 24px)) !important;
+  min-width: min(220px, calc(100vw - 24px)) !important;
+  max-width: min(220px, calc(100vw - 24px)) !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: translateX(-50%) !important;
+  z-index: 1200 !important;
+}
+.gpx-anim-map-overlay.gpx-anim-minimized #gpxAnimControls {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 18px !important;
+  background: var(--bg-primary) !important;
+  box-shadow: var(--shadow-sheet) !important;
+}
+.gpx-anim-map-overlay.gpx-anim-minimized #gpxAnimControls > .alat-card-head {
+  display: flex !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 8px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  border: 0 !important;
+}
+.gpx-anim-map-overlay.gpx-anim-minimized .alat-card-head b { font-size: 11px !important; }
+.gpx-anim-map-overlay.gpx-anim-minimized .gpx-anim-panel-btn {
+  box-sizing: border-box !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  flex-basis: 26px !important;
+  padding: 0 !important;
+  place-items: center !important;
+}
+@media (max-width: 768px) {
+  .gpx-anim-map-overlay.gpx-anim-minimized {
+    top: auto !important;
+    right: auto !important;
+    bottom: 68px !important;
+    left: 50% !important;
+    width: min(260px, calc(100vw - 48px)) !important;
+    min-width: min(260px, calc(100vw - 48px)) !important;
+    max-width: min(260px, calc(100vw - 48px)) !important;
+    border: 1px solid rgba(255, 255, 255, .72) !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, .92) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .12) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .gpx-anim-map-overlay.gpx-anim-minimized #gpxAnimControls {
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
 .wofi-update-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .wofi-update-head > strong { color: var(--text-secondary); font-size: 10px; font-weight: 700; }
 .wofi-live-label { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 9px; font-weight: 600; }

@@ -379,9 +379,23 @@
       var sheet = elDari(DAFTAR[id]);
       if (!sheet) continue;
       if (isOpen(id) && isMinimized(id)) chips.push(sheet);
-      else sheet.style.removeProperty('bottom');
+      else {
+        sheet.style.removeProperty('bottom');
+        sheet.style.removeProperty('top');
+      }
       if (isOpen(id) && !isMinimized(id) && mobile()) {
         activeTop = Math.min(activeTop, sheet.getBoundingClientRect().top);
+      }
+    }
+    var gpx = document.getElementById('gpxAnimMapOverlay');
+    if (gpx) {
+      if (gpx.classList.contains('gpx-anim-minimized') && gpx.style.display !== 'none') chips.push(gpx);
+      else {
+        gpx.style.removeProperty('bottom');
+        gpx.style.removeProperty('top');
+      }
+      if (mobile() && document.body.classList.contains('gpx-player-open') && !gpx.classList.contains('gpx-anim-minimized')) {
+        activeTop = Math.min(activeTop, gpx.getBoundingClientRect().top);
       }
     }
 
@@ -418,6 +432,8 @@
           }
         }
       }
+      if (mobile()) chip.style.setProperty('top', 'auto', 'important');
+      else chip.style.removeProperty('top');
       chip.style.setProperty('bottom', (bottom + stackOffset) + 'px', 'important');
       stackOffset += (chip.getBoundingClientRect().height || 36) + 8;
     });
@@ -464,7 +480,9 @@
       rightEdge = Math.min(rightEdge, rect.left);
     }
     var gpx = document.getElementById('gpxAnimMapOverlay');
-    if (gpx && document.body.classList.contains('gpx-player-open') && !gpx.classList.contains('gpx-anim-minimized')) {
+    if (gpx && gpx.classList.contains('gpx-anim-minimized') && gpx.style.display !== 'none') {
+      chips.push(gpx);
+    } else if (gpx && document.body.classList.contains('gpx-player-open')) {
       var gpxRect = gpx.getBoundingClientRect();
       if (gpxRect.width > 0) rightEdge = Math.min(rightEdge, gpxRect.left);
     }
