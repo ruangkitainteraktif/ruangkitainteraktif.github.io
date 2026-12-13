@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261213-wofi-soetta-v1">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261213-wofi-radar-players-v2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -728,6 +728,34 @@
               <button type="button" id="wofiPrevious" aria-label="Frame sebelumnya" title="Frame sebelumnya">‹</button>
               <button type="button" id="wofiPlay" aria-label="Putar animasi Radar" title="Putar animasi radar">▶</button>
               <button type="button" id="wofiNext" aria-label="Frame berikutnya" title="Frame berikutnya">›</button>
+            </div>
+          </div>
+        </section>
+        <section class="wofi-section wofi-animation-section" id="wofiYogyaAnimationSection" aria-label="Animasi radar Yogyakarta" hidden>
+          <div class="wofi-section-heading"><strong>Animasi radar Yogyakarta</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiYogyaFrameDelay"><select id="wofiYogyaFrameDelay" aria-label="Pilih kecepatan animasi radar Yogyakarta"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
+          <p id="wofiYogyaFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
+          <p class="wofi-section-help">Putar untuk melihat perubahan citra dari waktu ke waktu.</p>
+          <div class="wofi-player">
+            <input type="range" id="wofiYogyaFrameSlider" min="0" max="9" step="1" value="9" aria-label="Pilih waktu pada animasi radar Yogyakarta">
+            <span id="wofiYogyaFrameLabel" class="wofi-frame-label">Frame 10 / 10</span>
+            <div class="wofi-player-controls">
+              <button type="button" id="wofiYogyaPrevious" aria-label="Frame radar Yogyakarta sebelumnya" title="Frame sebelumnya">‹</button>
+              <button type="button" id="wofiYogyaPlay" aria-label="Putar animasi radar Yogyakarta" aria-pressed="false" title="Putar animasi radar Yogyakarta">▶</button>
+              <button type="button" id="wofiYogyaNext" aria-label="Frame radar Yogyakarta berikutnya" title="Frame berikutnya">›</button>
+            </div>
+          </div>
+        </section>
+        <section class="wofi-section wofi-animation-section" id="wofiSoettaAnimationSection" aria-label="Animasi radar Soekarno-Hatta" hidden>
+          <div class="wofi-section-heading"><strong>Animasi radar Soekarno-Hatta</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiSoettaFrameDelay"><select id="wofiSoettaFrameDelay" aria-label="Pilih kecepatan animasi radar Soekarno-Hatta"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
+          <p id="wofiSoettaFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
+          <p class="wofi-section-help">Putar untuk melihat perubahan citra dari waktu ke waktu.</p>
+          <div class="wofi-player">
+            <input type="range" id="wofiSoettaFrameSlider" min="0" max="9" step="1" value="9" aria-label="Pilih waktu pada animasi radar Soekarno-Hatta">
+            <span id="wofiSoettaFrameLabel" class="wofi-frame-label">Frame 10 / 10</span>
+            <div class="wofi-player-controls">
+              <button type="button" id="wofiSoettaPrevious" aria-label="Frame radar Soekarno-Hatta sebelumnya" title="Frame sebelumnya">‹</button>
+              <button type="button" id="wofiSoettaPlay" aria-label="Putar animasi radar Soekarno-Hatta" aria-pressed="false" title="Putar animasi radar Soekarno-Hatta">▶</button>
+              <button type="button" id="wofiSoettaNext" aria-label="Frame radar Soekarno-Hatta berikutnya" title="Frame berikutnya">›</button>
             </div>
           </div>
         </section>
@@ -4506,7 +4534,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261213-wofi-controls-v6"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261213-wofi-soetta-v1"></script>
+  <script src="assets/js/map-core.js?v=20261213-wofi-radar-players-v2"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>

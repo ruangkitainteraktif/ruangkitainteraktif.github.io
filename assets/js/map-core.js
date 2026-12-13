@@ -4424,15 +4424,9 @@ const SAWAH_COLOR = '#87cf15';
   var ahmadyaniRefreshRequest = null;
   var ahmadyaniSourceActive = false;
   var yogyaSourceActive = false;
-  var yogyaRadarLayer = null;
-  var yogyaPendingLayer = null;
-  var yogyaRadarUrl = '';
   var yogyaRefreshTimer = null;
   var yogyaRequestToken = 0;
   var soettaSourceActive = false;
-  var soettaRadarLayer = null;
-  var soettaPendingLayer = null;
-  var soettaRenderToken = 0;
   var wofiLayer = null;
   var wofiPendingLayer = null;
   var wofiPendingTimer = null;
@@ -4454,6 +4448,10 @@ const SAWAH_COLOR = '#87cf15';
   var wofiPlaybackButton = null;
   var wofiFrameSlider = null;
   var wofiFrameLabel = null;
+  var imageRadarPlayers = {
+    yogya: { index: 9, layer: null, pending: null, timer: null, token: 0, frameMode: false, playing: false },
+    soetta: { index: 9, layer: null, pending: null, timer: null, token: 0, frameMode: false, playing: false }
+  };
 
   function flyToRadarProvince(province) {
     var centers = {
@@ -4653,87 +4651,11 @@ const SAWAH_COLOR = '#87cf15';
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
-  function yogyaRadarFrameCandidates() {
-    var now = new Date();
-    now.setUTCSeconds(0, 0);
-    now.setUTCMinutes(Math.floor(now.getUTCMinutes() / YOGYA_RADAR_FRAME_MINUTES) * YOGYA_RADAR_FRAME_MINUTES);
-    var urls = [];
-    for (var i = 0; i < 12; i += 1) {
-      var frame = new Date(now.getTime() - i * YOGYA_RADAR_FRAME_MINUTES * 60000);
-      var date = frame.toISOString().slice(0, 10).replace(/-/g, '');
-      var hm = frame.toISOString().slice(11, 16).replace(':', '');
-      urls.push({ url: YOGYA_RADAR_ORIGIN + 'cache/radar/YOG/CMAX/' + date + '/YOG-' + date + '-' + hm + '.png', time: frame.getTime() });
-    }
-    return urls;
-  }
-
   function refreshYogyaRadar() {
     if (!yogyaSourceActive) return;
-    var token = ++yogyaRequestToken;
-    if (yogyaPendingLayer && map.hasLayer(yogyaPendingLayer)) map.removeLayer(yogyaPendingLayer);
-    yogyaPendingLayer = null;
-    var candidates = yogyaRadarFrameCandidates();
-    function tryCandidate(index) {
-      if (!yogyaSourceActive || token !== yogyaRequestToken) return;
-      if (index >= candidates.length) {
-        setYogyaStatus('Citra radar belum tersedia', true);
-        return;
-      }
-      var candidate = candidates[index];
-      var timestamp = document.getElementById('wofiYogyaTimestamp');
-      var parts = wofiTimestampParts(wofiCanonicalVersion(new Date(candidate.time)));
-      if (candidate.url === yogyaRadarUrl && yogyaRadarLayer && map.hasLayer(yogyaRadarLayer)) {
-        renderWofiTimestamp(timestamp, parts);
-        setYogyaStatus('Diperiksa otomatis tiap menit', false);
-        return;
-      }
-      var next = L.imageOverlay(candidate.url, yogyaRadarBounds(), {
-        opacity: .78,
-        interactive: true,
-        alt: 'Citra radar CMAX BMKG Yogyakarta'
-      });
-      yogyaPendingLayer = next;
-      next.once('load', function () {
-        if (yogyaPendingLayer === next) yogyaPendingLayer = null;
-        if (!yogyaSourceActive || token !== yogyaRequestToken) {
-          if (map.hasLayer(next)) map.removeLayer(next);
-          return;
-        }
-        var previous = yogyaRadarLayer;
-        yogyaRadarLayer = next;
-        yogyaRadarUrl = candidate.url;
-        if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-        renderWofiTimestamp(timestamp, parts);
-        setYogyaStatus('Diperiksa otomatis tiap menit', false);
-      });
-      next.once('error', function () {
-        if (yogyaPendingLayer === next) yogyaPendingLayer = null;
-        if (map.hasLayer(next)) map.removeLayer(next);
-        tryCandidate(index + 1);
-      });
-      next.on('click', function (event) {
-        var popup = document.createElement('div');
-        popup.className = 'agol-popup';
-        var title = document.createElement('strong');
-        title.textContent = 'Radar CMAX · Yogyakarta';
-        popup.appendChild(title);
-        var fields = document.createElement('div');
-        fields.className = 'agol-popup-fields';
-        [['Waktu data (WIB)', parts ? parts.date + ' ' + parts.time : 'Tidak tersedia'],
-          ['Lintang', event.latlng.lat.toFixed(4) + '°'], ['Bujur', event.latlng.lng.toFixed(4) + '°']].forEach(function (item) {
-          var row = document.createElement('div'); row.className = 'agol-popup-field';
-          var label = document.createElement('span'); label.className = 'agol-popup-field-label'; label.textContent = item[0];
-          var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = item[1];
-          row.appendChild(label); row.appendChild(value); fields.appendChild(row);
-        });
-        popup.appendChild(fields);
-        var note = document.createElement('small'); note.textContent = 'Sumber: BMKG Stasiun Meteorologi Yogyakarta'; popup.appendChild(note);
-        L.popup({ maxWidth: 320 }).setLatLng(event.latlng).setContent(popup).openOn(map);
-      });
-      next.addTo(map);
-    }
+    if (imageRadarPlayers.yogya.frameMode) return;
     setYogyaStatus('Mencari citra terbaru...', false);
-    tryCandidate(0);
+    setImageRadarPlayerFrame('yogya', 9, false);
   }
 
   function setYogyaSource(active, preserveOtherRadar) {
@@ -4754,6 +4676,7 @@ const SAWAH_COLOR = '#87cf15';
     var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
     var ahmadDataSection = document.getElementById('wofiAhmadyaniDataSection');
     var yogyaDataSection = document.getElementById('wofiYogyaDataSection');
+    var yogyaAnimation = document.getElementById('wofiYogyaAnimationSection');
     if (sourceToggle) sourceToggle.checked = active;
     if (ahmadToggle) ahmadToggle.checked = false;
     if (soettaToggle) soettaToggle.checked = false;
@@ -4762,6 +4685,7 @@ const SAWAH_COLOR = '#87cf15';
     if (juandaAnimation) juandaAnimation.hidden = active;
     if (ahmadDataSection) ahmadDataSection.hidden = !ahmadyaniSourceActive;
     if (yogyaDataSection) yogyaDataSection.hidden = !active;
+    if (yogyaAnimation) yogyaAnimation.hidden = !active;
     if (active) {
       if (radarToggle) radarToggle.checked = false;
       if (peaksToggle) peaksToggle.checked = false;
@@ -4769,7 +4693,8 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPeaks(false);
       setWofiRadar(false);
       flyToRadarProvince('diy');
-      renderWofiTimestamp(document.getElementById('wofiYogyaTimestamp'), null);
+      imageRadarPlayers.yogya.frameMode = false;
+      imageRadarPlayers.yogya.index = 9;
       refreshYogyaRadar();
       if (yogyaRefreshTimer) window.clearInterval(yogyaRefreshTimer);
       yogyaRefreshTimer = window.setInterval(refreshYogyaRadar, 60000);
@@ -4777,11 +4702,7 @@ const SAWAH_COLOR = '#87cf15';
       if (yogyaRefreshTimer) window.clearInterval(yogyaRefreshTimer);
       yogyaRefreshTimer = null;
       yogyaRequestToken += 1;
-      if (yogyaPendingLayer && map.hasLayer(yogyaPendingLayer)) map.removeLayer(yogyaPendingLayer);
-      yogyaPendingLayer = null;
-      if (yogyaRadarLayer && map.hasLayer(yogyaRadarLayer)) map.removeLayer(yogyaRadarLayer);
-      yogyaRadarLayer = null;
-      yogyaRadarUrl = '';
+      stopImageRadarPlayer('yogya');
       if (sourceLabel) sourceLabel.textContent = ahmadyaniSourceActive ? 'BMKG Ahmad Yani' : 'BMKG Juanda';
       if (!preserveOtherRadar && !ahmadyaniSourceActive) {
         if (radarToggle) radarToggle.checked = true;
@@ -4790,13 +4711,6 @@ const SAWAH_COLOR = '#87cf15';
         setWofiRadar(true);
       }
     }
-  }
-
-  function soettaFrameTimestamp() {
-    var match = SOETTA_CMAX_URL.match(/JAK-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})_/);
-    if (!match) return null;
-    var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5])));
-    return wofiTimestampParts(wofiCanonicalVersion(date));
   }
 
   function setSoettaStatus(message, isError) {
@@ -4808,62 +4722,12 @@ const SAWAH_COLOR = '#87cf15';
 
   function renderSoettaRadar() {
     if (!soettaSourceActive) {
-      soettaRenderToken += 1;
-      if (soettaPendingLayer && map.hasLayer(soettaPendingLayer)) map.removeLayer(soettaPendingLayer);
-      soettaPendingLayer = null;
-      if (soettaRadarLayer && map.hasLayer(soettaRadarLayer)) map.removeLayer(soettaRadarLayer);
-      soettaRadarLayer = null;
+      stopImageRadarPlayer('soetta');
       return;
     }
-    var timestamp = document.getElementById('wofiSoettaTimestamp');
-    var parts = soettaFrameTimestamp();
-    renderWofiTimestamp(timestamp, parts);
-    if (soettaRadarLayer && map.hasLayer(soettaRadarLayer)) return;
-    var token = ++soettaRenderToken;
-    if (soettaPendingLayer && map.hasLayer(soettaPendingLayer)) map.removeLayer(soettaPendingLayer);
-    setSoettaStatus('Memuat citra...', false);
-    var next = L.imageOverlay(SOETTA_CMAX_URL + '?v=' + encodeURIComponent(Date.now()), soettaRadarBounds(), {
-      opacity: .78,
-      interactive: true,
-      alt: 'Citra radar CMAX BMKG Soekarno-Hatta'
-    });
-    soettaPendingLayer = next;
-    next.once('load', function () {
-      if (soettaPendingLayer === next) soettaPendingLayer = null;
-      if (!soettaSourceActive || token !== soettaRenderToken) {
-        if (map.hasLayer(next)) map.removeLayer(next);
-        return;
-      }
-      soettaRadarLayer = next;
-      setSoettaStatus('Citra berhasil dimuat', false);
-    });
-    next.once('error', function () {
-      if (soettaPendingLayer === next) soettaPendingLayer = null;
-      if (map.hasLayer(next)) map.removeLayer(next);
-      if (token !== soettaRenderToken) return;
-      if (soettaRadarLayer === next) soettaRadarLayer = null;
-      setSoettaStatus('Citra radar tidak dapat dimuat', true);
-    });
-    next.on('click', function (event) {
-      var popup = document.createElement('div');
-      popup.className = 'agol-popup';
-      var title = document.createElement('strong');
-      title.textContent = 'Radar CMAX · Soekarno-Hatta';
-      popup.appendChild(title);
-      var fields = document.createElement('div');
-      fields.className = 'agol-popup-fields';
-      [['Waktu data (WIB)', parts ? parts.date + ' ' + parts.time : 'Tidak tersedia'],
-        ['Lintang', event.latlng.lat.toFixed(4) + '°'], ['Bujur', event.latlng.lng.toFixed(4) + '°']].forEach(function (item) {
-        var row = document.createElement('div'); row.className = 'agol-popup-field';
-        var label = document.createElement('span'); label.className = 'agol-popup-field-label'; label.textContent = item[0];
-        var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = item[1];
-        row.appendChild(label); row.appendChild(value); fields.appendChild(row);
-      });
-      popup.appendChild(fields);
-      var note = document.createElement('small'); note.textContent = 'Sumber: BMKG Stasiun Meteorologi Soekarno-Hatta'; popup.appendChild(note);
-      L.popup({ maxWidth: 320 }).setLatLng(event.latlng).setContent(popup).openOn(map);
-    });
-    next.addTo(map);
+    var latest = imageRadarFrameSpec('soetta', 9);
+    renderWofiTimestamp(document.getElementById('wofiSoettaTimestamp'), latest && latest.parts);
+    setImageRadarPlayerFrame('soetta', imageRadarPlayers.soetta.index, false);
   }
 
   function setSoettaSource(active, preserveOtherRadar) {
@@ -4883,6 +4747,7 @@ const SAWAH_COLOR = '#87cf15';
     var ahmadDataSection = document.getElementById('wofiAhmadyaniDataSection');
     var yogyaDataSection = document.getElementById('wofiYogyaDataSection');
     var soettaDataSection = document.getElementById('wofiSoettaDataSection');
+    var soettaAnimation = document.getElementById('wofiSoettaAnimationSection');
     if (sourceToggle) sourceToggle.checked = active;
     if (sourceLabel && active) sourceLabel.textContent = 'BMKG Soekarno-Hatta';
     if (juandaDataSection) juandaDataSection.hidden = active;
@@ -4890,6 +4755,7 @@ const SAWAH_COLOR = '#87cf15';
     if (ahmadDataSection) ahmadDataSection.hidden = !ahmadyaniSourceActive;
     if (yogyaDataSection) yogyaDataSection.hidden = yogyaSourceActive;
     if (soettaDataSection) soettaDataSection.hidden = !active;
+    if (soettaAnimation) soettaAnimation.hidden = !active;
     if (active) {
       if (radarToggle) radarToggle.checked = false;
       if (peaksToggle) peaksToggle.checked = false;
@@ -4897,6 +4763,9 @@ const SAWAH_COLOR = '#87cf15';
       setWofiPeaks(false);
       setWofiRadar(false);
       flyToRadarProvince('banten');
+      imageRadarPlayers.soetta.frameMode = false;
+      imageRadarPlayers.soetta.index = 9;
+      setImageRadarPlayerPlaying('soetta', false);
       renderSoettaRadar();
     } else {
       renderSoettaRadar();
@@ -4944,6 +4813,184 @@ const SAWAH_COLOR = '#87cf15';
     time.textContent = parts.time;
     display.appendChild(date);
     display.appendChild(time);
+  }
+
+  function imageRadarPlayerConfig(name) {
+    return name === 'yogya' ? {
+      active: function () { return yogyaSourceActive; },
+      center: YOGYA_RADAR_CENTER,
+      bounds: yogyaRadarBounds(),
+      intervalMinutes: YOGYA_RADAR_FRAME_MINUTES,
+      timestampId: 'wofiYogyaFrameTimestamp',
+      dataTimestampId: 'wofiYogyaTimestamp',
+      sliderId: 'wofiYogyaFrameSlider',
+      labelId: 'wofiYogyaFrameLabel',
+      status: setYogyaStatus,
+      title: 'Radar CMAX · Yogyakarta',
+      source: 'BMKG Stasiun Meteorologi Yogyakarta',
+      alt: 'Citra radar CMAX BMKG Yogyakarta'
+    } : {
+      active: function () { return soettaSourceActive; },
+      center: SOETTA_RADAR_CENTER,
+      bounds: soettaRadarBounds(),
+      intervalMinutes: 6,
+      timestampId: 'wofiSoettaFrameTimestamp',
+      dataTimestampId: 'wofiSoettaTimestamp',
+      sliderId: 'wofiSoettaFrameSlider',
+      labelId: 'wofiSoettaFrameLabel',
+      status: setSoettaStatus,
+      title: 'Radar CMAX · Soekarno-Hatta',
+      source: 'BMKG Stasiun Meteorologi Soekarno-Hatta',
+      alt: 'Citra radar CMAX BMKG Soekarno-Hatta'
+    };
+  }
+
+  function imageRadarFrameSpec(name, step) {
+    var state = imageRadarPlayers[name];
+    var config = imageRadarPlayerConfig(name);
+    var frameTime;
+    var url;
+    if (name === 'yogya') {
+      frameTime = new Date();
+      frameTime.setUTCSeconds(0, 0);
+      frameTime.setUTCMinutes(Math.floor(frameTime.getUTCMinutes() / config.intervalMinutes) * config.intervalMinutes);
+      frameTime = new Date(frameTime.getTime() - (9 - step) * config.intervalMinutes * 60000);
+      var date = frameTime.toISOString().slice(0, 10).replace(/-/g, '');
+      var hm = frameTime.toISOString().slice(11, 16).replace(':', '');
+      url = YOGYA_RADAR_ORIGIN + 'cache/radar/YOG/CMAX/' + date + '/YOG-' + date + '-' + hm + '.png';
+    } else {
+      var pattern = /JAK-(\d{8})-(\d{4})_(\d{8})-(\d{6})(\d+)-1\.png$/;
+      var match = SOETTA_CMAX_URL.match(pattern);
+      if (!match) return null;
+      var validTime = new Date(Date.UTC(+match[1].slice(0, 4), +match[1].slice(4, 6) - 1, +match[1].slice(6, 8), +match[2].slice(0, 2), +match[2].slice(2, 4)) - (9 - step) * config.intervalMinutes * 60000);
+      var imageTime = new Date(Date.UTC(+match[3].slice(0, 4), +match[3].slice(4, 6) - 1, +match[3].slice(6, 8), +match[4].slice(0, 2), +match[4].slice(2, 4), +match[4].slice(4, 6)) - (9 - step) * config.intervalMinutes * 60000);
+      function compactDate(value) { return value.getUTCFullYear() + String(value.getUTCMonth() + 1).padStart(2, '0') + String(value.getUTCDate()).padStart(2, '0'); }
+      function compactTime(value) { return String(value.getUTCHours()).padStart(2, '0') + String(value.getUTCMinutes()).padStart(2, '0'); }
+      function compactSeconds(value) { return compactTime(value) + String(value.getUTCSeconds()).padStart(2, '0'); }
+      url = SOETTA_CMAX_URL.replace(pattern, 'JAK-' + compactDate(validTime) + '-' + compactTime(validTime) + '_' + compactDate(imageTime) + '-' + compactSeconds(imageTime) + match[5] + '-1.png');
+      frameTime = validTime;
+    }
+    return { url: url, time: frameTime.getTime(), parts: wofiTimestampParts(wofiCanonicalVersion(frameTime)) };
+  }
+
+  function setImageRadarPlayerFrame(name, step, userAction) {
+    var state = imageRadarPlayers[name];
+    if (!state) return;
+    var config = imageRadarPlayerConfig(name);
+    if (state.timer) window.clearTimeout(state.timer);
+    state.timer = null;
+    state.index = ((Number(step) % 10) + 10) % 10;
+    if (userAction) state.frameMode = true;
+    var slider = document.getElementById(config.sliderId);
+    var label = document.getElementById(config.labelId);
+    if (slider) slider.value = String(state.index);
+    if (label) label.textContent = 'Frame ' + (state.index + 1) + ' / 10';
+    var spec = imageRadarFrameSpec(name, state.index);
+    if (!config.active()) return;
+    if (!spec) {
+      renderWofiTimestamp(document.getElementById(config.timestampId), null);
+      renderWofiTimestamp(document.getElementById(config.dataTimestampId), null);
+      config.status('Format URL frame tidak dikenali', true);
+      return;
+    }
+    if (state.layer && state.layer._radarFrameUrl === spec.url && map.hasLayer(state.layer)) {
+      renderWofiTimestamp(document.getElementById(config.timestampId), state.layer._radarFrameParts);
+      renderWofiTimestamp(document.getElementById(config.dataTimestampId), state.layer._radarFrameParts);
+      config.status(name === 'yogya' && !state.frameMode ? 'Diperiksa otomatis tiap menit' : 'Frame ' + (state.index + 1) + ' dari 10 dimuat', false);
+      if (state.playing) scheduleImageRadarPlayer(name);
+      return;
+    }
+    state.token += 1;
+    var token = state.token;
+    if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
+    state.pending = null;
+    config.status('Memuat frame ' + (state.index + 1) + ' dari 10...', false);
+    var next = L.imageOverlay(spec.url + '?v=' + encodeURIComponent(Date.now()), config.bounds, {
+      opacity: 0, interactive: true, alt: config.alt
+    });
+    next._radarFrameUrl = spec.url;
+    state.pending = next;
+    next.once('load', function () {
+      if (state.pending === next) state.pending = null;
+      if (token !== state.token || !config.active()) { if (map.hasLayer(next)) map.removeLayer(next); return; }
+      var previous = state.layer;
+      state.layer = next;
+      next._radarFrameParts = spec.parts;
+      next.setOpacity(.78);
+      if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      renderWofiTimestamp(document.getElementById(config.timestampId), spec.parts);
+      renderWofiTimestamp(document.getElementById(config.dataTimestampId), spec.parts);
+      config.status('Frame ' + (state.index + 1) + ' dari 10 dimuat', false);
+      if (state.playing) scheduleImageRadarPlayer(name);
+    });
+    next.once('error', function () {
+      if (state.pending === next) state.pending = null;
+      if (map.hasLayer(next)) map.removeLayer(next);
+      if (token !== state.token || !config.active()) return;
+      if (name === 'yogya' && !state.frameMode && state.index > 0) {
+        setImageRadarPlayerFrame(name, state.index - 1, false);
+        return;
+      }
+      var shownParts = state.layer && state.layer._radarFrameParts;
+      renderWofiTimestamp(document.getElementById(config.timestampId), shownParts || null);
+      renderWofiTimestamp(document.getElementById(config.dataTimestampId), shownParts || null);
+      config.status('Citra frame ini belum tersedia', true);
+      if (state.playing) scheduleImageRadarPlayer(name);
+    });
+    next.on('click', function (event) {
+      var popup = document.createElement('div'); popup.className = 'agol-popup';
+      var title = document.createElement('strong'); title.textContent = config.title; popup.appendChild(title);
+      var fields = document.createElement('div'); fields.className = 'agol-popup-fields';
+      [[ 'Waktu data (WIB)', spec.parts ? spec.parts.date + ' ' + spec.parts.time : 'Tidak tersedia' ],
+        [ 'Lintang', event.latlng.lat.toFixed(4) + '°' ], [ 'Bujur', event.latlng.lng.toFixed(4) + '°' ]].forEach(function (item) {
+        var row = document.createElement('div'); row.className = 'agol-popup-field';
+        var key = document.createElement('span'); key.className = 'agol-popup-field-label'; key.textContent = item[0];
+        var value = document.createElement('span'); value.className = 'agol-popup-field-value'; value.textContent = item[1];
+        row.appendChild(key); row.appendChild(value); fields.appendChild(row);
+      });
+      popup.appendChild(fields);
+      var note = document.createElement('small'); note.textContent = 'Sumber: ' + config.source; popup.appendChild(note);
+      L.popup({ maxWidth: 320 }).setLatLng(event.latlng).setContent(popup).openOn(map);
+    });
+    next.addTo(map);
+  }
+
+  function scheduleImageRadarPlayer(name) {
+    var state = imageRadarPlayers[name];
+    if (!state || !state.playing || state.timer || state.pending) return;
+    var config = imageRadarPlayerConfig(name);
+    if (!config.active()) return;
+    state.timer = window.setTimeout(function () {
+      state.timer = null;
+      setImageRadarPlayerFrame(name, state.index + 1, false);
+    }, wofiFrameDelay);
+  }
+
+  function setImageRadarPlayerPlaying(name, playing) {
+    var state = imageRadarPlayers[name];
+    if (!state) return;
+    if (state.timer) window.clearTimeout(state.timer);
+    state.timer = null;
+    state.playing = !!playing && imageRadarPlayerConfig(name).active();
+    var button = document.getElementById(name === 'yogya' ? 'wofiYogyaPlay' : 'wofiSoettaPlay');
+    if (button) {
+      button.textContent = state.playing ? '❚❚' : '▶';
+      button.setAttribute('aria-label', state.playing ? 'Jeda animasi radar ' + (name === 'yogya' ? 'Yogyakarta' : 'Soekarno-Hatta') : 'Putar animasi radar ' + (name === 'yogya' ? 'Yogyakarta' : 'Soekarno-Hatta'));
+      button.setAttribute('aria-pressed', state.playing ? 'true' : 'false');
+      button.classList.toggle('is-playing', state.playing);
+    }
+    scheduleImageRadarPlayer(name);
+  }
+
+  function stopImageRadarPlayer(name) {
+    var state = imageRadarPlayers[name];
+    if (!state) return;
+    if (state.timer) window.clearTimeout(state.timer);
+    state.timer = null; state.playing = false; state.frameMode = false; state.token += 1;
+    if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
+    if (state.layer && map.hasLayer(state.layer)) map.removeLayer(state.layer);
+    state.pending = null; state.layer = null;
+    setImageRadarPlayerPlaying(name, false);
   }
 
   function updateWofiTimestamp() {
@@ -5125,7 +5172,13 @@ const SAWAH_COLOR = '#87cf15';
       wofiClose: function () { toggleWofiLayer(false); },
       wofiPrevious: function () { setWofiStep(wofiStep - 1); },
       wofiPlay: function () { setWofiPlayback(!wofiPlaybackPlaying); },
-      wofiNext: function () { setWofiStep(wofiStep + 1); }
+      wofiNext: function () { setWofiStep(wofiStep + 1); },
+      wofiYogyaPrevious: function () { setImageRadarPlayerFrame('yogya', imageRadarPlayers.yogya.index - 1, true); },
+      wofiYogyaPlay: function () { setImageRadarPlayerPlaying('yogya', !imageRadarPlayers.yogya.playing); },
+      wofiYogyaNext: function () { setImageRadarPlayerFrame('yogya', imageRadarPlayers.yogya.index + 1, true); },
+      wofiSoettaPrevious: function () { setImageRadarPlayerFrame('soetta', imageRadarPlayers.soetta.index - 1, true); },
+      wofiSoettaPlay: function () { setImageRadarPlayerPlaying('soetta', !imageRadarPlayers.soetta.playing); },
+      wofiSoettaNext: function () { setImageRadarPlayerFrame('soetta', imageRadarPlayers.soetta.index + 1, true); }
     };
     /* Tangkap aksi sebelum listener capture milik map atau sheet. */
     document.addEventListener('click', function (event) {
@@ -5173,6 +5226,10 @@ const SAWAH_COLOR = '#87cf15';
       window.addEventListener('pointercancel', finishRadarDrag);
     }
     wofiFrameSlider.addEventListener('input', function () { setWofiStep(Number(wofiFrameSlider.value)); });
+    var yogyaFrameSlider = document.getElementById('wofiYogyaFrameSlider');
+    var soettaFrameSlider = document.getElementById('wofiSoettaFrameSlider');
+    if (yogyaFrameSlider) yogyaFrameSlider.addEventListener('input', function () { setImageRadarPlayerFrame('yogya', Number(yogyaFrameSlider.value), true); });
+    if (soettaFrameSlider) soettaFrameSlider.addEventListener('input', function () { setImageRadarPlayerFrame('soetta', Number(soettaFrameSlider.value), true); });
     radarToggle.addEventListener('change', function () {
       if (radarToggle.checked) {
         setSoettaSource(false, true);
@@ -5191,12 +5248,19 @@ const SAWAH_COLOR = '#87cf15';
     if (ahmadyaniSourceToggle) ahmadyaniSourceToggle.addEventListener('change', function () { setAhmadyaniSource(ahmadyaniSourceToggle.checked); });
     if (yogyaSourceToggle) yogyaSourceToggle.addEventListener('change', function () { setYogyaSource(yogyaSourceToggle.checked); });
     if (soettaSourceToggle) soettaSourceToggle.addEventListener('change', function () { setSoettaSource(soettaSourceToggle.checked); });
-    delayInput.addEventListener('change', function () {
-      wofiFrameDelay = Number(delayInput.value) || 400;
+    var yogyaDelayInput = document.getElementById('wofiYogyaFrameDelay');
+    var soettaDelayInput = document.getElementById('wofiSoettaFrameDelay');
+    function updateFrameDelay(input) {
+      wofiFrameDelay = Number(input.value) || 400;
+      [delayInput, yogyaDelayInput, soettaDelayInput].forEach(function (select) { if (select) select.value = String(wofiFrameDelay); });
       if (wofiPlaybackTimer) window.clearTimeout(wofiPlaybackTimer);
       wofiPlaybackTimer = null;
       scheduleWofiNextFrame();
-    });
+      Object.keys(imageRadarPlayers).forEach(scheduleImageRadarPlayer);
+    }
+    delayInput.addEventListener('change', function () { updateFrameDelay(delayInput); });
+    if (yogyaDelayInput) yogyaDelayInput.addEventListener('change', function () { updateFrameDelay(yogyaDelayInput); });
+    if (soettaDelayInput) soettaDelayInput.addEventListener('change', function () { updateFrameDelay(soettaDelayInput); });
     if (window.L && L.DomEvent) {
       L.DomEvent.disableClickPropagation(panel);
       L.DomEvent.disableScrollPropagation(panel);
