@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261213-wofi-desktop-resize-v1">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261213-radar-legend-card-v1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -708,17 +708,6 @@
             <p>Waktu citra ditampilkan dalam WIB.</p>
           </div>
         </section>
-        <section class="wofi-section" aria-label="Layer yang ditampilkan">
-          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
-          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
-          <div class="wofi-layer-options">
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle"><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle" checked><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks</strong><small>Puncak awan hujan</small></span></label>
-          </div>
-        </section>
         <section class="wofi-section wofi-animation-section" id="wofiJuandaAnimationSection" aria-label="Kontrol animasi radar">
           <div class="wofi-section-heading"><strong>Animasi radar</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiFrameDelay"><select id="wofiFrameDelay" aria-label="Pilih kecepatan animasi radar" title="Kecepatan animasi"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
           <p id="wofiFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
@@ -759,6 +748,26 @@
               <button type="button" id="wofiSoettaNext" aria-label="Frame radar Soekarno-Hatta berikutnya" title="Frame berikutnya">›</button>
             </div>
           </div>
+        </section>
+        <section class="wofi-section wofi-radar-legend-section" aria-label="Legenda reflektivitas radar">
+          <div class="wofi-radar-legend-card">
+            <strong>Legenda radar</strong>
+            <div class="wofi-radar-legend-bar" role="img" aria-label="Skala warna reflektivitas radar dari intensitas rendah ke tinggi"></div>
+            <div class="wofi-radar-legend-labels"><span>5</span><span>20</span><span>35 Sedang</span><span>45 Lebat</span><span>55 Badai</span><span>65+ dBZ</span></div>
+            <small>Reflektivitas hujan · dBZ</small>
+          </div>
+        </section>
+        <section class="wofi-section" aria-label="Layer yang ditampilkan">
+          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
+          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
+          <div class="wofi-layer-options">
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle"><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle" checked><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
+          </div>
+          <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
         </section>
       </div>
     </section>
@@ -4535,7 +4544,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261213-wofi-controls-v6"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261213-wofi-radar-players-v2"></script>
+  <script src="assets/js/map-core.js?v=20261213-bmkg-overlay-time-v1"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4545,7 +4554,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/bouguer-bmkg.js"></script>
     <script src="assets/js/bmkg-curah-hujan-layer.js"></script>
     <script src="assets/js/bmkg-normal-hujan.js"></script>
-    <script src="assets/js/province-boundary-vector.js"></script>
+    <script src="assets/js/province-boundary-vector.js?v=20261213-bmkg-boundaries-v1"></script>
     <script src="assets/js/ekoregion-layer.js"></script>
     <script src="assets/js/chlorophyll-par-overlay.js"></script>
 

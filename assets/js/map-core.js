@@ -13,6 +13,8 @@
     minZoom: 3
   }).setView(INITIAL_CENTER, INITIAL_ZOOM);
   window.map = map;
+  var bmkgSatellitePane = map.createPane('bmkgSatellitePane');
+  bmkgSatellitePane.style.zIndex = '350';
 
   // Keep one map popup at a time, then present feature details in a single
   // responsive sheet instead of anchoring the content to a Leaflet popup.
@@ -693,6 +695,12 @@ L.control.scale({
     })
   };
 
+  Object.keys(baseTileLayers).forEach(function (id) {
+    if (id.indexOf('bmkg-himawari') !== 0 && id.indexOf('bmkg-gk2a') !== 0) return;
+    baseTileLayers[id].options.pane = 'bmkgSatellitePane';
+    baseTileLayers[id].options.className = 'bmkg-satellite-overlay-tile';
+  });
+
   const airVisualLayers = {
     'airvisual-pm25': L.tileLayer('https://osm.airvisual.net/cog/pm25/tiles/{z}/{x}/{y}.png', { maxZoom: 12, minZoom: 0, opacity: 0.7, attribution: 'AirVisual' }),
     'airvisual-pm10': L.tileLayer('https://osm.airvisual.net/cog/pm10/tiles/{z}/{x}/{y}.png', { maxZoom: 12, minZoom: 0, opacity: 0.7, attribution: 'AirVisual' }),
@@ -1136,6 +1144,145 @@ L.control.scale({
   var SATELLITE_TILES = ['bmkg-himawari', 'bmkg-himawari-nc', 'bmkg-himawari-wv', 'bmkg-himawari-rp', 'bmkg-himawari-sw', 'bmkg-himawari-sm', 'bmkg-himawari-va', 'bmkg-himawari-vs', 'bmkg-himawari-fd', 'bmkg-himawari-hires',     'bmkg-gk2a', 'bmkg-gk2a-wv', 'bmkg-gk2a-rp',
     'modis-terra', 'modis-aqua', 'viirs-noaa20', 'viirs-noaa21',     'viirs-snpp', 'oci-pace',
     'noaa-true-color', 'noaa-goes-ir', 'sentinel2'];
+  var _bmkgSatelliteOverlayState = Object.create(null);
+  var _bmkgSatelliteOpacityState = Object.create(null);
+  var _bmkgSatelliteRuns = Object.create(null);
+  var _bmkgSatelliteFrameSelection = Object.create(null);
+  var _bmkgSatelliteFollowLatest = Object.create(null);
+  var _bmkgSatelliteRunsRequest = null;
+  var _bmkgSatelliteRunsRefreshTimer = null;
+  window.isBmkgSatelliteOverlayActive = function () {
+    return Object.keys(_bmkgSatelliteOverlayState).some(function (id) { return !!_bmkgSatelliteOverlayState[id]; });
+  };
+
+  function setBmkgSatelliteOpacity(id, value) {
+    var layer = baseTileLayers[id];
+    if (!layer || (id.indexOf('bmkg-himawari') !== 0 && id.indexOf('bmkg-gk2a') !== 0)) return;
+    var opacity = Math.max(0, Math.min(100, Number(value)));
+    if (!Number.isFinite(opacity)) return;
+    _bmkgSatelliteOpacityState[id] = opacity;
+    if (layer.setOpacity) layer.setOpacity(opacity / 100);
+  }
+
+  function bmkgSatelliteFrameLabel(timestamp) {
+    if (!timestamp) return 'Waktu tidak tersedia';
+    var date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return String(timestamp);
+    return date.toLocaleString('id-ID', {
+      timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }) + ' WIB';
+  }
+
+  function applyBmkgSatelliteFrame(id, timestamp) {
+    var layer = baseTileLayers[id];
+    var modelName = BMKG_TILETYPE[id];
+    if (!layer || !modelName || !timestamp) return;
+    var param = BMKG_PARAMS[id] || 'EH';
+    var url = 'https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + modelName + '&param=' + param + '&baserun=' + encodeURIComponent(timestamp);
+    layer.setUrl(url);
+  }
+
+  function updateBmkgSatelliteTimeControl(id, index) {
+    var host = document.getElementById('wofiBmkgSatelliteOverlayOptions');
+    if (!host) return;
+    var slider = host.querySelector('[data-bmkg-satellite-time="' + id + '"]');
+    var output = host.querySelector('[data-bmkg-satellite-time-label="' + id + '"]');
+    var runs = _bmkgSatelliteRuns[BMKG_TILETYPE[id]] || [];
+    if (!slider || !output) return;
+    slider.max = String(Math.max(0, runs.length - 1));
+    slider.disabled = !runs.length;
+    if (!runs.length) { output.textContent = 'Waktu tidak tersedia'; return; }
+    var selectedIndex = Math.max(0, Math.min(runs.length - 1, Number(index)));
+    slider.value = String(selectedIndex);
+    output.textContent = bmkgSatelliteFrameLabel(runs[selectedIndex]);
+  }
+
+  function setBmkgSatelliteFrame(id, index) {
+    var runs = _bmkgSatelliteRuns[BMKG_TILETYPE[id]] || [];
+    if (!runs.length) return;
+    var selectedIndex = Math.max(0, Math.min(runs.length - 1, Number(index)));
+    var timestamp = runs[selectedIndex];
+    _bmkgSatelliteFrameSelection[id] = timestamp;
+    _bmkgSatelliteFollowLatest[id] = selectedIndex === runs.length - 1;
+    updateBmkgSatelliteTimeControl(id, selectedIndex);
+    applyBmkgSatelliteFrame(id, timestamp);
+  }
+
+  function applyBmkgSatelliteModelruns(data) {
+    if (!data || typeof data !== 'object') return;
+    window._bmkgModelrunCache = data;
+    Object.keys(BMKG_TILETYPE).forEach(function (id) {
+      if (id.indexOf('bmkg-himawari') !== 0 && id.indexOf('bmkg-gk2a') !== 0) return;
+      var modelName = BMKG_TILETYPE[id];
+      var sourceRuns = Array.isArray(data[modelName]) ? data[modelName] : [];
+      var runs = sourceRuns.slice().reverse();
+      _bmkgSatelliteRuns[modelName] = runs;
+      if (!runs.length) { updateBmkgSatelliteTimeControl(id, 0); return; }
+      var oldTimestamp = _bmkgSatelliteFrameSelection[id];
+      var oldIndex = oldTimestamp ? runs.indexOf(oldTimestamp) : -1;
+      var selectedIndex = _bmkgSatelliteFollowLatest[id] === false && oldIndex >= 0 ? oldIndex : runs.length - 1;
+      _bmkgSatelliteFrameSelection[id] = runs[selectedIndex];
+      if (_bmkgSatelliteFollowLatest[id] !== false || oldIndex < 0) _bmkgSatelliteFollowLatest[id] = true;
+      updateBmkgSatelliteTimeControl(id, selectedIndex);
+      if (_bmkgSatelliteOverlayState[id]) applyBmkgSatelliteFrame(id, runs[selectedIndex]);
+    });
+  }
+
+  function loadBmkgSatelliteModelruns(forceRefresh) {
+    if (_bmkgSatelliteRunsRequest) return _bmkgSatelliteRunsRequest;
+    if (!forceRefresh && window._bmkgModelrunCache) {
+      applyBmkgSatelliteModelruns(window._bmkgModelrunCache);
+      return Promise.resolve(window._bmkgModelrunCache);
+    }
+    _bmkgSatelliteRunsRequest = new Promise(function (resolve) {
+      var request = new XMLHttpRequest();
+      var finished = false;
+      function finish(data) {
+        if (finished) return;
+        finished = true;
+        _bmkgSatelliteRunsRequest = null;
+        if (data) applyBmkgSatelliteModelruns(data);
+        else Object.keys(BMKG_TILETYPE).forEach(function (id) {
+          if (id.indexOf('bmkg-himawari') === 0 || id.indexOf('bmkg-gk2a') === 0) updateBmkgSatelliteTimeControl(id, 0);
+        });
+        resolve(data);
+      }
+      request.open('GET', 'https://satellite.bmkg.go.id/api22/modelrun?v=' + Date.now(), true);
+      request.timeout = 10000;
+      request.onreadystatechange = function () {
+        if (request.readyState !== 4) return;
+        if (request.status >= 200 && request.status < 300) {
+          try { finish(JSON.parse(request.responseText)); } catch (_) { finish(null); }
+        } else finish(null);
+      };
+      request.ontimeout = function () { finish(null); };
+      request.onerror = function () { finish(null); };
+      request.send();
+    });
+    return _bmkgSatelliteRunsRequest;
+  }
+
+  function setBmkgSatelliteOverlay(id, active) {
+    var layer = baseTileLayers[id];
+    if (!layer || (id.indexOf('bmkg-himawari') !== 0 && id.indexOf('bmkg-gk2a') !== 0)) return;
+    _bmkgSatelliteOverlayState[id] = !!active;
+    setBmkgSatelliteOpacity(id, _bmkgSatelliteOpacityState[id] == null ? 100 : _bmkgSatelliteOpacityState[id]);
+    if (!active) {
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+      map.fire('bmkg-satellite-overlay-changed');
+      return;
+    }
+    map.fire('bmkg-satellite-overlay-changed');
+    attachTileError(id);
+    loadBmkgSatelliteModelruns(false).then(function () {
+      if (!_bmkgSatelliteOverlayState[id]) return;
+      var timestamp = _bmkgSatelliteFrameSelection[id];
+      if (timestamp) applyBmkgSatelliteFrame(id, timestamp);
+      if (_bmkgSatelliteOverlayState[id] && !map.hasLayer(layer)) layer.addTo(map);
+      if (_bmkgSatelliteOverlayState[id] && layer.setZIndex) layer.setZIndex(450);
+    });
+  }
 
   function attachTileError(key) {
     var layer = baseTileLayers[key];
@@ -1161,6 +1308,7 @@ L.control.scale({
     }
 
     Object.entries(baseTileLayers).forEach(function (entry) {
+      if ((entry[0].indexOf('bmkg-himawari') === 0 || entry[0].indexOf('bmkg-gk2a') === 0) && _bmkgSatelliteOverlayState[entry[0]]) return;
       if (map.hasLayer(entry[1])) map.removeLayer(entry[1]);
     });
     if (map.hasLayer(petadasarIndexLayer)) map.removeLayer(petadasarIndexLayer);
@@ -5547,7 +5695,7 @@ const SAWAH_COLOR = '#87cf15';
     var footer = document.createElement('div');
     footer.className = 'agol-popup-footer';
     var source = document.createElement('span');
-    source.textContent = 'Sumber: BMKG Juanda · Echo Top Peaks';
+    source.textContent = 'Sumber: BMKG Juanda · Echo Top Peaks Juanda';
     footer.appendChild(source);
     popup.appendChild(footer);
     return popup;
@@ -5584,7 +5732,7 @@ const SAWAH_COLOR = '#87cf15';
       }).addTo(map);
     }).catch(function (error) {
       if (error && error.name === 'AbortError') return;
-      if (typeof window.showToast === 'function') window.showToast('Layer Echo Top Peaks gagal dimuat.', 'error');
+      if (typeof window.showToast === 'function') window.showToast('Layer Echo Top Peaks Juanda gagal dimuat.', 'error');
     });
   }
 
@@ -5609,7 +5757,7 @@ const SAWAH_COLOR = '#87cf15';
     var unit = L.DomUtil.create('div', 'himawari-legend-unit', el);
     unit.textContent = 'Reflektivitas (dBZ) | Sumber: BMKG Juanda';
     var peakKey = L.DomUtil.create('div', 'wofi-echo-key', el);
-    peakKey.innerHTML = '<span></span><span>Echo Top Peaks</span>';
+    peakKey.innerHTML = '<span></span><span>Echo Top Peaks Juanda</span>';
 
     addUnifiedLegend('wofi', typeof createLegendWithToggle === 'function' ? createLegendWithToggle(el) : el);
   }
@@ -9246,7 +9394,9 @@ function syncLayerCatalogState() {
              Radio tetap "lc-basemap" supaya handler pemilihan basemap
              lama tetap berlaku; kartu bisa diklik di mana pun lewat label. */
           html += '<div class="lc-bm-grid">';
-          visibleLayerEntries(grp.layers).forEach(function(l) {
+          visibleLayerEntries(grp.layers).filter(function (l) {
+            return l.id.indexOf('bmkg-himawari') !== 0 && l.id.indexOf('bmkg-gk2a') !== 0;
+          }).forEach(function(l) {
             var isActive = (l.id === currentBasemapName);
             var bmPinned = isPinnedLayer(l.id);
             var pv = basemapPreviewUrl(l.id);
@@ -9813,7 +9963,67 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
       }
       if (list) list.appendChild(category);
     });
+    mountWofiBmkgSatelliteOverlays();
     decorateMapCatalogAddButtons();
+  }
+
+  function mountWofiBmkgSatelliteOverlays() {
+    var host = document.getElementById('wofiBmkgSatelliteOverlayOptions');
+    if (!host) return;
+    var basemapCategory = LAYER_CATALOG_DATA.find(function (category) { return category.type === 'basemap'; });
+    var layers = [];
+    (basemapCategory && basemapCategory.groups || []).forEach(function (group) {
+      layers = layers.concat(visibleLayerEntries(group.layers).filter(function (layer) {
+        return layer.id.indexOf('bmkg-himawari') === 0 || layer.id.indexOf('bmkg-gk2a') === 0;
+      }));
+    });
+    var groups = [
+      { prefix: 'bmkg-himawari', title: 'Himawari-9 · BMKG', color: '#f59e0b' },
+      { prefix: 'bmkg-gk2a', title: 'GK-2A · BMKG', color: '#0e7490' }
+    ];
+    host.innerHTML = groups.map(function (group) {
+      var groupLayers = layers.filter(function (layer) { return layer.id.indexOf(group.prefix) === 0; });
+      if (!groupLayers.length) return '';
+      return '<div class="wofi-satellite-group"><strong class="wofi-satellite-group-title">' + group.title + '</strong>' +
+        groupLayers.map(function (layer) {
+          var active = !!_bmkgSatelliteOverlayState[layer.id];
+          var opacity = _bmkgSatelliteOpacityState[layer.id] == null ? 100 : _bmkgSatelliteOpacityState[layer.id];
+          var modelRuns = _bmkgSatelliteRuns[BMKG_TILETYPE[layer.id]] || [];
+          var selectedIndex = Math.max(0, modelRuns.indexOf(_bmkgSatelliteFrameSelection[layer.id]));
+          return '<div class="wofi-satellite-overlay-option"><label class="wofi-layer-option">' +
+            '<input type="checkbox" data-bmkg-satellite-overlay="' + layer.id + '"' + (active ? ' checked' : '') + '>' +
+            '<span class="wofi-layer-swatch" style="background:' + group.color + '"></span>' +
+            '<span><strong>' + layer.label + '</strong><small>Overlay satelit BMKG</small></span></label>' +
+            '<label class="wofi-satellite-opacity"><span>Opasitas <output>' + opacity + '%</output></span>' +
+            '<input type="range" min="0" max="100" step="5" value="' + opacity + '" data-bmkg-satellite-opacity="' + layer.id + '" aria-label="Opasitas ' + layer.label + '"></label>' +
+            '<label class="wofi-satellite-time"><span>Waktu citra <output data-bmkg-satellite-time-label="' + layer.id + '">' + (modelRuns.length ? bmkgSatelliteFrameLabel(modelRuns[selectedIndex]) : 'Memuat waktu...') + '</output></span>' +
+            '<input type="range" min="0" max="' + Math.max(0, modelRuns.length - 1) + '" step="1" value="' + selectedIndex + '" data-bmkg-satellite-time="' + layer.id + '" aria-label="Pilih waktu citra ' + layer.label + '"' + (modelRuns.length ? '' : ' disabled') + '></label></div>';
+        }).join('') + '</div>';
+    }).join('');
+    if (host.dataset.overlayEventsBound === '1') return;
+    host.dataset.overlayEventsBound = '1';
+    host.addEventListener('change', function (event) {
+      var checkbox = event.target;
+      if (!checkbox.matches('input[data-bmkg-satellite-overlay]')) return;
+      setBmkgSatelliteOverlay(checkbox.dataset.bmkgSatelliteOverlay, checkbox.checked);
+    });
+    host.addEventListener('input', function (event) {
+      var slider = event.target;
+      if (slider.matches('input[data-bmkg-satellite-time]')) {
+        setBmkgSatelliteFrame(slider.dataset.bmkgSatelliteTime, slider.value);
+        return;
+      }
+      if (!slider.matches('input[data-bmkg-satellite-opacity]')) return;
+      setBmkgSatelliteOpacity(slider.dataset.bmkgSatelliteOpacity, slider.value);
+      var output = slider.parentElement.querySelector('output');
+      if (output) output.textContent = slider.value + '%';
+    });
+    if (!_bmkgSatelliteRunsRefreshTimer) {
+      loadBmkgSatelliteModelruns(true);
+      _bmkgSatelliteRunsRefreshTimer = window.setInterval(function () {
+        if (window.isBmkgSatelliteOverlayActive()) loadBmkgSatelliteModelruns(true);
+      }, 10 * 60 * 1000);
+    } else loadBmkgSatelliteModelruns(false);
   }
 
   function decorateMapCatalogAddButtons() {
@@ -9880,6 +10090,12 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
     var checked = catEl.querySelectorAll('.lc-item input:checked').length;
     var countEl = catEl.querySelector('.lc-cat-count');
     if (countEl) countEl.textContent = checked + ' / ' + total;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountWofiBmkgSatelliteOverlays, { once: true });
+  } else {
+    mountWofiBmkgSatelliteOverlays();
   }
 
   document.addEventListener('DOMContentLoaded', function() {

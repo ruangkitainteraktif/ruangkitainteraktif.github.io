@@ -63,9 +63,10 @@
   window.provinceBoundaryCleanup = cleanup;
 
   function syncWithBasemap(name) {
-    var shouldShow = !!AUTO_BOUNDARY_BASEMAPS[name] &&
+    var shouldShow = (!!AUTO_BOUNDARY_BASEMAPS[name] &&
       typeof window.currentBasemapName !== 'undefined' &&
-      window.currentBasemapName === name;
+      window.currentBasemapName === name) ||
+      (typeof window.isBmkgSatelliteOverlayActive === 'function' && window.isBmkgSatelliteOverlayActive());
 
     if (shouldShow) show(); else hide();
 
@@ -76,6 +77,9 @@
   if (window.map && typeof window.map.on === 'function') {
     window.map.on('basemapchanged', function (event) {
       syncWithBasemap(event && event.basemap);
+    });
+    window.map.on('bmkg-satellite-overlay-changed', function () {
+      syncWithBasemap(window.currentBasemapName);
     });
     syncWithBasemap(window.currentBasemapName);
   }

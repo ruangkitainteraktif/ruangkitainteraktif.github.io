@@ -19173,10 +19173,19 @@ body:is(
 .wofi-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-primary); font-size: 12px; }
 .wofi-section-heading > strong { font-size: 12px; font-weight: 700; }
 .wofi-section-help { margin: 5px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
+.wofi-bmkg-basemap-host .lc-bm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 0 0; }
+.wofi-bmkg-basemap-host .lc-bm-card { min-width: 0; }
 .wofi-donation-banner { margin: 8px 0 4px !important; }
 .wofi-player-adsense { margin: 12px 0 2px !important; padding-top: 9px; border-top: 1px solid var(--border-color); }
 .wofi-player-adsense::before { display: block; margin-bottom: 5px; color: var(--text-tertiary); content: 'Iklan'; font-size: 9px; line-height: 1.2; }
 .wofi-update-card { padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
+.wofi-animation-section { margin: 8px 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
+.wofi-radar-legend-section { padding-top: 0; }
+.wofi-radar-legend-card { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
+.wofi-radar-legend-card > strong { color: var(--text-primary); font-size: 12px; }
+.wofi-radar-legend-bar { height: 12px; border-radius: 4px; background: linear-gradient(90deg, #00ecec 0%, #00a0f6 16%, #0000f6 28%, #00c800 42%, #ffff00 58%, #ff9000 72%, #ff0000 84%, #d60000 92%, #ff00ff 100%); }
+.wofi-radar-legend-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; color: var(--text-secondary); font-size: 9px; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.wofi-radar-legend-card > small { color: var(--text-tertiary); font-size: 9px; }
 .wofi-update-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .wofi-update-head > strong { color: var(--text-secondary); font-size: 10px; font-weight: 700; }
 .wofi-live-label { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 9px; font-weight: 600; }
@@ -19189,6 +19198,21 @@ body:is(
 .wofi-update-source { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 9px; font-weight: 600; }
 .wofi-update-card > p { margin: 7px 0 0; color: var(--text-tertiary); font-size: 9px; line-height: 1.45; }
 .wofi-layer-options { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 10px; }
+.wofi-satellite-overlay-list { display: grid; gap: 12px; margin-top: 16px; }
+.wofi-satellite-group { display: grid; gap: 7px; }
+.wofi-satellite-group-title { color: var(--text-secondary); font-size: 10px; font-weight: 750; }
+.wofi-satellite-overlay-option { overflow: hidden; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: var(--bg-secondary); }
+.wofi-satellite-overlay-option .wofi-layer-option { border-radius: 0; background: transparent; }
+.wofi-satellite-opacity { display: grid; gap: 5px; padding: 2px 12px 10px 35px; color: var(--text-tertiary); font-size: 9px; }
+.wofi-satellite-opacity > span { display: flex; justify-content: space-between; gap: 8px; }
+.wofi-satellite-opacity output { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.wofi-satellite-opacity input[type="range"] { width: 100%; height: 14px; margin: 0; accent-color: var(--primary-color, #0e7490); cursor: pointer; }
+.wofi-satellite-time { display: grid; gap: 5px; padding: 0 12px 10px 35px; color: var(--text-tertiary); font-size: 9px; }
+.wofi-satellite-time > span { display: flex; justify-content: space-between; gap: 8px; }
+.wofi-satellite-time output { color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
+.wofi-satellite-time input[type="range"] { width: 100%; height: 14px; margin: 0; accent-color: var(--primary-color, #0e7490); cursor: pointer; }
+.wofi-satellite-time input[type="range"]:disabled { opacity: .45; cursor: wait; }
+.bmkg-satellite-overlay-tile { background-color: #000; }
 .wofi-layer-option { display: grid; grid-template-columns: 16px 10px minmax(0, 1fr); align-items: center; gap: 9px; min-height: 48px; padding: 7px 10px; border-radius: 10px; background: var(--bg-secondary); }
 .wofi-ahmadyani-swatch { background: #0e7490; }
 .wofi-yogya-swatch { background: #7c3aed; }
