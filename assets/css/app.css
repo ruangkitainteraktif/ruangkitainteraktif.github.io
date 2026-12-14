@@ -18163,9 +18163,6 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   }
 }
 
-/* Tombol kembali pada header sheet tabel disembunyikan. */
-#attr-table-sheet #atSheetBackBtn { display: none !important; }
-
 /* Ringkasan geolocation mengikuti titik pin dan sumber tematik. */
 #geointel-sheet {
   position: fixed; z-index: 1200; left: 0; right: 0; bottom: 0;
