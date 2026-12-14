@@ -931,21 +931,23 @@
   }
 
   function bmkgWeatherIcon(period) {
-    var imageUrl = '';
-    try {
-      var image = new URL(period.image || '');
-      if (image.protocol === 'https:' && /(^|\.)bmkg\.go\.id$/i.test(image.hostname)) imageUrl = image.href;
-    } catch (error) {}
-    if (imageUrl) return '<span class="gi-bmkg-icon"><img src="' + esc(imageUrl) + '" alt="" loading="lazy"></span>';
-
+    var code = Number(period.weather);
     var description = String(period.weather_desc || '').toLowerCase();
-    if (/hujan|rain|petir|thunder|badai/.test(description)) {
-      return '<span class="gi-bmkg-icon gi-bmkg-icon-rain" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M9 20h14a6 6 0 0 0 .2-12A8 8 0 0 0 8 11a4.5 4.5 0 0 0 1 9Z"/><path d="m11 23-2 4m9-4-2 4m9-4-2 4"/></svg></span>';
-    }
-    if (/cerah|sunny/.test(description)) {
-      return '<span class="gi-bmkg-icon gi-bmkg-icon-sun" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="5"/><path d="M16 3v4m0 18v4M3 16h4m18 0h4M6.8 6.8l2.9 2.9m12.6 12.6 2.9 2.9m0-18.4-2.9 2.9M9.7 22.3l-2.9 2.9"/></svg></span>';
-    }
-    return '<span class="gi-bmkg-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M9 22h14a6 6 0 0 0 .2-12A8 8 0 0 0 8 13a4.5 4.5 0 0 0 1 9Z"/></svg></span>';
+    var kind = (code === 17 || code >= 95) || /petir|thunder|badai/.test(description) ? 'thunder'
+      : (code >= 60 && code <= 65) || /hujan|rain/.test(description) ? 'rain'
+      : code === 10 || code === 45 || /kabut|kabur|asap|fog|haze/.test(description) ? 'fog'
+      : code === 0 || code === 1 || /cerah|sunny/.test(description) && !/berawan|cloud/.test(description) ? 'sun'
+      : code === 2 || /sebagian|partly/.test(description) ? 'partly' : 'cloud';
+    var svg = {
+      sun: '<circle cx="16" cy="16" r="5"/><path d="M16 3v4m0 18v4M3 16h4m18 0h4M6.8 6.8l2.9 2.9m12.6 12.6 2.9 2.9m0-18.4-2.9 2.9M9.7 22.3l-2.9 2.9"/>',
+      partly: '<circle cx="21" cy="10" r="4"/><path d="M21 2v2m0 12v2m-8-8h2m12 0h2m-13.7-5.7 1.4 1.4m8.6 8.6 1.4 1.4M9 23h14a6 6 0 0 0 .2-12A8 8 0 0 0 8 14a4.5 4.5 0 0 0 1 9Z"/>',
+      cloud: '<path d="M8.5 23h15a6 6 0 0 0 .2-12A8 8 0 0 0 8 14a4.5 4.5 0 0 0 .5 9Z"/>',
+      fog: '<path d="M9 19h14a5 5 0 0 0 .2-10A7 7 0 0 0 9 12a4 4 0 0 0 0 7Zm-4 4h16m-12 4h17"/>',
+      rain: '<path d="M8.5 19h15a6 6 0 0 0 .2-12A8 8 0 0 0 8 10a4.5 4.5 0 0 0 .5 9Z"/><path d="m11 22-1 3m8-3-1 3m8-3-1 3"/>',
+      thunder: '<path d="M8.5 18h15a6 6 0 0 0 .2-12A8 8 0 0 0 8 9a4.5 4.5 0 0 0 .5 9Z"/><path d="m18 18-5 7h4l-1 5 6-8h-4l2-4Z"/>'
+    }[kind];
+    var className = kind === 'sun' ? ' gi-bmkg-icon-sun' : kind === 'rain' || kind === 'thunder' ? ' gi-bmkg-icon-rain' : '';
+    return '<span class="gi-bmkg-icon' + className + '" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">' + svg + '</svg></span>';
   }
 
   function loadBmkgClimate(address, token) {
@@ -955,7 +957,7 @@
       if (token !== requestId) return;
       var location = matchBmkgLocation(address, locations);
       if (!location) throw new Error('Kode desa BMKG untuk lokasi ini tidak ditemukan');
-      return withTimeout('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + encodeURIComponent(location.kode), 12000)
+      return withTimeout('https://www.bmkg.go.id/publik/cuaca/' + encodeURIComponent(location.kode), 12000)
         .then(function (data) {
           if (token !== requestId) return;
           var periods = [];
