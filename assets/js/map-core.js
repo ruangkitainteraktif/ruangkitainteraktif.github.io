@@ -6749,7 +6749,11 @@ const SAWAH_COLOR = '#87cf15';
             if (typeof toggleHotspotSheet === 'function') toggleHotspotSheet();
           } else if (c.type === 'checkbox') {
             var cb = document.getElementById(c.target);
-            if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); }
+            if (cb) {
+              cb.checked = !cb.checked;
+              cb.dispatchEvent(new Event('change'));
+              if (btnId === 'qlWind') setBaseMap(cb.checked ? 'esri-dark-gray' : 'google-maps');
+            }
           } else if (c.type === 'toggle-fn') {
             var isOn = false;
             if (c.fn === toggleViirsNoaa20Layer) isOn = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
@@ -7575,6 +7579,14 @@ const SAWAH_COLOR = '#87cf15';
       ]
     },
     {
+      cat: 'Peringatan Dini Cuaca (Nowcasting BMKG)',
+      layers: [
+        { id: 'bmkg-nowcasting-0', label: 'Batas Provinsi' },
+        { id: 'bmkg-nowcasting-1', label: 'Batas Kabupaten/Kota' },
+        { id: 'bmkg-nowcasting-2', label: 'Nowcasting Aktif' }
+      ]
+    },
+    {
       cat: 'Hutan, Lahan & Konservasi',
       layers: [
         { id: 'toggleConcessionsLayer', label: 'Konsesi (GFW)' },
@@ -8305,6 +8317,9 @@ function syncLayerCatalogState() {
         }
       } else if (cb.dataset.dynamicKey && typeof window.isDynamicCatalogLayerActive === 'function') {
         cb.checked = window.isDynamicCatalogLayerActive(cb.dataset.dynamicKey);
+        _layerCatalogState[id] = cb.checked;
+      } else if (id.indexOf('bmkg-nowcasting-') === 0 && typeof window.isBmkgNowcastingLayerActive === 'function') {
+        cb.checked = window.isBmkgNowcastingLayerActive(id);
         _layerCatalogState[id] = cb.checked;
       } else if (el) {
         cb.checked = el.checked;
@@ -9932,6 +9947,7 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
           (id === 'toggleLatestEarthquake' && typeof window.toggleLatestEarthquake === 'function') ||
           (id === 'toggleHguVectorTiles' && typeof window.toggleHguVectorTiles === 'function') ||
           (id.indexOf('big-hosted-') === 0 && typeof window.toggleBigHostedService === 'function') ||
+          (id.indexOf('bmkg-nowcasting-') === 0 && typeof window.toggleBmkgNowcastingLayer === 'function') ||
           (id.indexOf('arcgis-hosted-vector-') === 0 && typeof window.toggleHostedArcgisVectorTile === 'function') ||
           (id === 'toggleSebaranPasar' && typeof window.toggleSebaranPasar === 'function') ||
           (id === 'toggleSppgSebaranLayer' && typeof window.toggleSppgSebaranLayer === 'function') ||
@@ -10017,6 +10033,9 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
         }
         if (id.indexOf('arcgis-hosted-vector-') === 0 && typeof window.toggleHostedArcgisVectorTile === 'function') {
           window.toggleHostedArcgisVectorTile(id, cb.checked);
+        }
+        if (id.indexOf('bmkg-nowcasting-') === 0 && typeof window.toggleBmkgNowcastingLayer === 'function') {
+          window.toggleBmkgNowcastingLayer(id, cb.checked);
         }
 if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'function') {
           window.toggleGeoportalCatalogLayer(cb.dataset.geoportalKey, cb.checked);
