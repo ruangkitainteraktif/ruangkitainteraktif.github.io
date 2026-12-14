@@ -398,6 +398,12 @@ L.control.scale({
   imperial: false
 }).addTo(map);
 
+  var BMKG_PHP_PROXY = 'https://proxy.ruangkita.net/proxy-bmkg.php?url=';
+  function bmkgProxyUrl(url) { return BMKG_PHP_PROXY + encodeURIComponent(url); }
+  function bmkgProxyTileUrl(url) {
+    return BMKG_PHP_PROXY + encodeURIComponent(url).replace(/%7B(z|x|y)%7D/gi, '{$1}');
+  }
+
   const baseTileLayers = {
     'osm': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -556,91 +562,91 @@ L.control.scale({
       Time: (function () { var d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); })(),
       attribution: 'NASA GIBS'
     }),
-    'bmkg-himawari': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=EH&baserun=', {
+    'bmkg-himawari': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=EH&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9'
     }),
-    'bmkg-himawari-nc': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=NC&baserun=', {
+    'bmkg-himawari-nc': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=NC&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Natural Color'
     }),
-    'bmkg-himawari-wv': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=WV&baserun=', {
+    'bmkg-himawari-wv': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=WV&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Water Vapor'
     }),
-    'bmkg-himawari-rp': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=RP&baserun=', {
+    'bmkg-himawari-rp': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=RP&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Rainfall'
     }),
-    'bmkg-himawari-sw': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=SW&baserun=', {
+    'bmkg-himawari-sw': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=SW&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Shortwave IR'
     }),
-    'bmkg-himawari-sm': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=SM&baserun=', {
+    'bmkg-himawari-sm': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=SM&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 SST'
     }),
-    'bmkg-himawari-va': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=VA&baserun=', {
+    'bmkg-himawari-va': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=VA&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Volcanic Ash'
     }),
-    'bmkg-himawari-vs': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=VS&baserun=', {
+    'bmkg-himawari-vs': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9&param=VS&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Visible'
     }),
-    'bmkg-himawari-fd': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9fd&param=EH&baserun=', {
+    'bmkg-himawari-fd': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9fd&param=EH&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 FD'
     }),
-    'bmkg-himawari-hires': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9hires&param=VS&baserun=', {
+    'bmkg-himawari-hires': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=himawari9hires&param=VS&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG Himawari-9 Hi-Res'
     }),
-    'bmkg-gk2a': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=gk2a&param=EH&baserun=', {
+    'bmkg-gk2a': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=gk2a&param=EH&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG GK-2A IR'
     }),
-    'bmkg-gk2a-wv': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=gk2a&param=WV&baserun=', {
+    'bmkg-gk2a-wv': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=gk2a&param=WV&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
       tms: true,
       attribution: 'BMKG GK-2A Water Vapor'
     }),
-    'bmkg-gk2a-rp': L.tileLayer('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=gk2a&param=RP&baserun=', {
+    'bmkg-gk2a-rp': L.tileLayer(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=gk2a&param=RP&baserun='), {
       maxNativeZoom: 10,
       maxZoom: 22,
       minZoom: 3,
@@ -1179,7 +1185,7 @@ L.control.scale({
     var modelName = BMKG_TILETYPE[id];
     if (!layer || !modelName || !timestamp) return;
     var param = BMKG_PARAMS[id] || 'EH';
-    var url = 'https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + modelName + '&param=' + param + '&baserun=' + encodeURIComponent(timestamp);
+    var url = bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + modelName + '&param=' + param + '&baserun=' + encodeURIComponent(timestamp));
     layer.setUrl(url);
   }
 
@@ -1248,7 +1254,7 @@ L.control.scale({
         });
         resolve(data);
       }
-      request.open('GET', 'https://satellite.bmkg.go.id/api22/modelrun?v=' + Date.now(), true);
+      request.open('GET', bmkgProxyUrl('https://satellite.bmkg.go.id/api22/modelrun?v=' + Date.now()), true);
       request.timeout = 10000;
       request.onreadystatechange = function () {
         if (request.readyState !== 4) return;
@@ -1358,7 +1364,7 @@ L.control.scale({
         var sel = document.getElementById('basemapSelect'); if (sel) sel.value = name;
         attachTileError(name);
         var bmkgXhr = new XMLHttpRequest();
-        bmkgXhr.open('GET', 'https://satellite.bmkg.go.id/api22/modelrun', true);
+        bmkgXhr.open('GET', bmkgProxyUrl('https://satellite.bmkg.go.id/api22/modelrun'), true);
         bmkgXhr.timeout = 10000;
         bmkgXhr.onerror = function () {
           bmkgLayer.addTo(map);
@@ -1378,7 +1384,7 @@ L.control.scale({
               window._bmkgModelrunCache = data;
               var ts = (data[bmkgModelName] || []).slice().reverse()[0];
               if (ts) {
-                bmkgLayer.setUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + bmkgModelName + '&param=' + bmkgParam + '&baserun=' + encodeURIComponent(ts));
+                bmkgLayer.setUrl(bmkgProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + bmkgModelName + '&param=' + bmkgParam + '&baserun=' + encodeURIComponent(ts)));
               } else {
                 showMapToast(SATELLITE_ERROR_MSG[name] || 'Data BMKG tidak tersedia.', 'warn');
               }
@@ -4549,8 +4555,7 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   var WOFI_API_KEY = 'bmkg_live_76d8ec408e1d181882cb062c41c38a73323955be50e8f3b8846d615c37f80b47';
-  var WOFI_TILE_URL = 'https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1797218150&palette=nexrad&token=d0e453b8dac0598aca43bc924943ef9580521308c57d93396e6a1e51dfb3006a&exp=1797219180';
-  var WOFI_STATUS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
+  var WOFI_TILE_URL = bmkgProxyTileUrl('https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1797218150&palette=nexrad&token=d0e453b8dac0598aca43bc924943ef9580521308c57d93396e6a1e51dfb3006a&exp=1797219180');
   var WOFI_VERSION = '2026-12-13-091121';
   var AHMADYANI_DATA_URL = 'https://stamet-ahmadyani.bmkg.go.id/radar/data/data-update.json';
   var AHMADYANI_ORIGIN = 'https://stamet-ahmadyani.bmkg.go.id/';
@@ -4569,53 +4574,6 @@ const SAWAH_COLOR = '#87cf15';
   var ISKANDAR_RADAR_URL = 'https://stamet-iskandar.bmkg.go.id/radar/PKN-latest.png';
   var ISKANDAR_RADAR_CENTER = { lat: -2.705, lon: 111.67 };
   var ISKANDAR_RADAR_RANGE_KM = 240;
-  var NATIONAL_RADAR_URL = 'https://gis.bmkg.go.id/arcgis/rest/services/radarcmax/MapServer';
-  var nationalRadarLayer = null;
-  var nationalRadarActive = false;
-  var nationalRadarRefreshTimer = null;
-  var radarFallbackLayer = null;
-  var radarFallbackOwner = null;
-  var radarFallbackRefreshTimer = null;
-
-  function showRadarArcgisFallback(owner) {
-    if (radarFallbackLayer && radarFallbackOwner === owner) return;
-    if (radarFallbackLayer && map.hasLayer(radarFallbackLayer)) map.removeLayer(radarFallbackLayer);
-    if (radarFallbackRefreshTimer) window.clearInterval(radarFallbackRefreshTimer);
-    radarFallbackOwner = owner;
-    radarFallbackLayer = L.esri.dynamicMapLayer({
-      url: NATIONAL_RADAR_URL,
-      layers: [1],
-      format: 'png32',
-      transparent: true,
-      opacity: 0.78,
-      attribution: 'BMKG'
-    });
-    radarFallbackLayer.on('requesterror', function (event) {
-      console.warn('[Radar] Citra sumber dan fallback ArcGIS gagal dimuat.', owner, event);
-    });
-    radarFallbackLayer.on('requestsuccess', function () {
-      if (owner === 'juanda') setWofiUpdateStatus('Radar BMKG cadangan ditampilkan', false);
-      else if (owner === 'iskandar') setIskandarRadarStatus('Radar BMKG cadangan ditampilkan', false);
-      else if (regionalRadarConfigs[owner]) setRegionalRadarStatus(owner, 'Radar BMKG cadangan ditampilkan', false);
-      else if (owner === 'ahmadyani') setAhmadyaniStatus('Radar BMKG cadangan ditampilkan', false);
-      else if (owner === 'yogya') setYogyaStatus('Radar BMKG cadangan ditampilkan', false);
-      else if (owner === 'soetta') setSoettaStatus('Radar BMKG cadangan ditampilkan', false);
-    });
-    radarFallbackLayer.addTo(map);
-    radarFallbackRefreshTimer = window.setInterval(function () {
-      if (!radarFallbackLayer || radarFallbackOwner !== owner) return;
-      radarFallbackLayer.setParams({ _ts: Date.now() });
-    }, 360000);
-  }
-
-  function clearRadarArcgisFallback(owner) {
-    if (!radarFallbackLayer || (owner && radarFallbackOwner !== owner)) return;
-    if (map.hasLayer(radarFallbackLayer)) map.removeLayer(radarFallbackLayer);
-    radarFallbackLayer = null;
-    radarFallbackOwner = null;
-    if (radarFallbackRefreshTimer) window.clearInterval(radarFallbackRefreshTimer);
-    radarFallbackRefreshTimer = null;
-  }
   var ahmadyaniData = null;
   var ahmadyaniCmaxLayer = null;
   var ahmadyaniPendingCmaxLayer = null;
@@ -4785,74 +4743,11 @@ const SAWAH_COLOR = '#87cf15';
     });
   }
 
-  function setNationalRadarSource(active, preserveOtherRadar) {
-    active = !!active;
-    if (nationalRadarActive === active) return;
-    if (active) {
-      clearRadarArcgisFallback();
-      setIskandarSource(false);
-      Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
-      setSoettaSource(false, true);
-      setAhmadyaniSource(false, true);
-      setYogyaSource(false, true);
-      hideOtherRadarPanels();
-      var juandaToggle = document.getElementById('wofiRadarToggle');
-      var peaksToggle = document.getElementById('wofiPeaksToggle');
-      var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
-      if (juandaToggle) juandaToggle.checked = false;
-      if (peaksToggle) peaksToggle.checked = false;
-      if (juandaAnimation) juandaAnimation.hidden = true;
-      setWofiPlayback(false);
-      setWofiPeaks(false);
-      setWofiRadar(false);
-      var sourceLabel = document.querySelector('.wofi-control-source');
-      if (sourceLabel) sourceLabel.textContent = 'BMKG Radar Nasional';
-      flyToRadarProvince('indonesia');
-      recenterRadarAfterSheet('indonesia');
-      nationalRadarLayer = L.esri.dynamicMapLayer({
-        url: NATIONAL_RADAR_URL,
-        layers: [1],
-        format: 'png32',
-        transparent: true,
-        opacity: 0.78,
-        attribution: 'BMKG'
-      });
-      nationalRadarLayer.on('requesterror', function (event) {
-        console.warn('[Radar Nasional] Request ArcGIS gagal.', event);
-      });
-      nationalRadarLayer.addTo(map);
-      if (nationalRadarRefreshTimer) window.clearInterval(nationalRadarRefreshTimer);
-      nationalRadarRefreshTimer = window.setInterval(function () {
-        if (!nationalRadarActive || !nationalRadarLayer) return;
-        nationalRadarLayer.setParams({ _ts: Date.now() });
-      }, 360000);
-    } else {
-      if (nationalRadarLayer && map.hasLayer(nationalRadarLayer)) map.removeLayer(nationalRadarLayer);
-      nationalRadarLayer = null;
-      if (nationalRadarRefreshTimer) window.clearInterval(nationalRadarRefreshTimer);
-      nationalRadarRefreshTimer = null;
-      if (!preserveOtherRadar) {
-        var sourceLabel = document.querySelector('.wofi-control-source');
-        var juandaData = document.getElementById('wofiJuandaDataSection');
-        var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
-        var juandaToggle = document.getElementById('wofiRadarToggle');
-        if (sourceLabel) sourceLabel.textContent = 'BMKG Juanda';
-        if (juandaData) juandaData.hidden = false;
-        if (juandaAnimation) juandaAnimation.hidden = false;
-        if (juandaToggle) juandaToggle.checked = true;
-        setWofiRadar(true);
-      }
-    }
-    nationalRadarActive = active;
-    var toggle = document.getElementById('wofiNationalRadarSourceToggle');
-    if (toggle) toggle.checked = active;
-  }
-
   function refreshIskandarRadar() {
     if (!iskandarSourceActive) return;
     if (iskandarRadarPendingLayer && map.hasLayer(iskandarRadarPendingLayer)) map.removeLayer(iskandarRadarPendingLayer);
     setIskandarRadarStatus('Memuat citra...', false);
-    var url = ISKANDAR_RADAR_URL + '?_nocache=' + Date.now();
+    var url = bmkgProxyUrl(ISKANDAR_RADAR_URL + '?_nocache=' + Date.now());
     var pending = L.imageOverlay(url, iskandarRadarBounds(), { opacity: 0.82, interactive: false });
     iskandarRadarPendingLayer = pending;
     pending.once('load', function () {
@@ -4861,7 +4756,6 @@ const SAWAH_COLOR = '#87cf15';
       iskandarRadarLayer = pending;
       iskandarRadarPendingLayer = null;
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-      clearRadarArcgisFallback('iskandar');
       setIskandarRadarStatus('Citra radar tersambung', false);
       setRadarDisplayTime('wofiIskandarTimestamp', Date.now(), 'Asia/Jakarta', 'WIB');
     });
@@ -4869,7 +4763,6 @@ const SAWAH_COLOR = '#87cf15';
       if (iskandarRadarPendingLayer !== pending) return;
       iskandarRadarPendingLayer = null;
       if (map.hasLayer(pending)) map.removeLayer(pending);
-      showRadarArcgisFallback('iskandar');
       setIskandarRadarStatus('Citra radar gagal dimuat', true);
     });
     pending.addTo(map);
@@ -4884,8 +4777,6 @@ const SAWAH_COLOR = '#87cf15';
     if (iskandarRadarRefreshTimer) window.clearInterval(iskandarRadarRefreshTimer);
     iskandarRadarRefreshTimer = null;
     if (iskandarSourceActive) {
-      clearRadarArcgisFallback();
-      setNationalRadarSource(false, true);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setSoettaSource(false, true);
       setYogyaSource(false, true);
@@ -4901,7 +4792,6 @@ const SAWAH_COLOR = '#87cf15';
       refreshIskandarRadar();
       iskandarRadarRefreshTimer = window.setInterval(refreshIskandarRadar, 300000);
     } else {
-      clearRadarArcgisFallback('iskandar');
       if (iskandarRadarPendingLayer && map.hasLayer(iskandarRadarPendingLayer)) map.removeLayer(iskandarRadarPendingLayer);
       if (iskandarRadarLayer && map.hasLayer(iskandarRadarLayer)) map.removeLayer(iskandarRadarLayer);
       iskandarRadarPendingLayer = iskandarRadarLayer = null;
@@ -4924,13 +4814,13 @@ const SAWAH_COLOR = '#87cf15';
     var date = frameTime.getUTCFullYear() + pad(frameTime.getUTCMonth() + 1) + pad(frameTime.getUTCDate());
     var hm = pad(frameTime.getUTCHours()) + pad(frameTime.getUTCMinutes());
     if (name === 'tanjungpinang') {
-      return 'https://stamet-tanjungpinang.bmkg.go.id/cache/radar/BTH/CMAX/' + date + '/BTH-' + date + '-' + hm + '.png?_=' + Date.now();
+      return bmkgProxyUrl('https://stamet-tanjungpinang.bmkg.go.id/cache/radar/BTH/CMAX/' + date + '/BTH-' + date + '-' + hm + '.png?_=' + Date.now());
     }
     if (name === 'balikpapan') {
       var path = '/radar-frame/Balikpapan/CMAX/BAL-' + date + '-' + hm + '.png';
-      return 'https://stamet-samarinda.bmkg.go.id/api/radar/image?path=' + encodeURIComponent(path) + '&_=' + Date.now();
+      return bmkgProxyUrl('https://stamet-samarinda.bmkg.go.id/api/radar/image?path=' + encodeURIComponent(path) + '&_=' + Date.now());
     }
-    return 'https://kalteng.bmkg.go.id/apps/api-center/v1/radar/image/data/raster/Muarateweh/CMAX/MTW-' + date + '-' + hm + '.png?_=' + Date.now();
+    return bmkgProxyUrl('https://kalteng.bmkg.go.id/apps/api-center/v1/radar/image/data/raster/Muarateweh/CMAX/MTW-' + date + '-' + hm + '.png?_=' + Date.now());
   }
 
   function setRegionalRadarStatus(name, message, isError) {
@@ -4953,7 +4843,6 @@ const SAWAH_COLOR = '#87cf15';
       state.layer = pending;
       state.pending = null;
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-      clearRadarArcgisFallback(name);
       setRegionalRadarStatus(name, 'Citra radar tersambung', false);
       setRadarDisplayTime(config.timestampId, frameTime.getTime(), config.timeZone, config.timeZone === 'Asia/Makassar' ? 'WITA' : 'WIB');
     });
@@ -4961,7 +4850,6 @@ const SAWAH_COLOR = '#87cf15';
       if (!state.active || state.request !== requestId || state.pending !== pending) return;
       state.pending = null;
       if (map.hasLayer(pending)) map.removeLayer(pending);
-      showRadarArcgisFallback(name);
       if (fallbackIndex < config.fallbackLimit) {
         var previousFrame = new Date(frameTime.getTime() - config.fallbackStep * 60000);
         loadRegionalRadarFrame(name, previousFrame, fallbackIndex + 1, requestId);
@@ -4995,8 +4883,6 @@ const SAWAH_COLOR = '#87cf15';
     if (state.timer) window.clearInterval(state.timer);
     state.timer = null;
     if (state.active) {
-      clearRadarArcgisFallback();
-      setNationalRadarSource(false, true);
       setIskandarSource(false);
       setSoettaSource(false, true);
       setYogyaSource(false, true);
@@ -5015,7 +4901,6 @@ const SAWAH_COLOR = '#87cf15';
       refreshRegionalRadar(name);
       state.timer = window.setInterval(function () { refreshRegionalRadar(name); }, 300000);
     } else {
-      clearRadarArcgisFallback(name);
       state.request += 1;
       if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
       if (state.layer && map.hasLayer(state.layer)) map.removeLayer(state.layer);
@@ -5024,10 +4909,10 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   function ahmadyaniResolveCmaxUrl(path) {
-    if (!path) return AHMADYANI_CMAX_FALLBACK;
+    if (!path) return bmkgProxyUrl(AHMADYANI_CMAX_FALLBACK);
     var url = new URL(path, AHMADYANI_ORIGIN);
     if (ahmadyaniData && ahmadyaniData.raw_timestamp) url.searchParams.set('v', String(ahmadyaniData.raw_timestamp));
-    return url.href;
+    return bmkgProxyUrl(url.href);
   }
 
   function renderAhmadyaniLayers() {
@@ -5054,13 +4939,11 @@ const SAWAH_COLOR = '#87cf15';
       ahmadyaniCmaxUrl = url;
       next.setOpacity(.78);
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-      clearRadarArcgisFallback('ahmadyani');
       setAhmadyaniStatus('Dicek otomatis tiap menit', false);
     });
     next.on('error', function () {
       if (ahmadyaniPendingCmaxLayer === next) {
-        showRadarArcgisFallback('ahmadyani');
-        setAhmadyaniStatus('Citra BMKG cadangan ditampilkan', false);
+        setAhmadyaniStatus('Citra radar gagal dimuat', true);
       }
     });
     next.on('click', function (event) {
@@ -5116,7 +4999,7 @@ const SAWAH_COLOR = '#87cf15';
       });
     }
     var refreshPromise = request(url).catch(function () {
-      return request(WOFI_STATUS_PROXY + encodeURIComponent(url));
+      return request(bmkgProxyUrl(url));
     }).then(function (data) {
       if (!data || typeof data.cmax !== 'string') throw new Error('URL citra CMAX tidak ditemukan');
       ahmadyaniData = data;
@@ -5125,7 +5008,6 @@ const SAWAH_COLOR = '#87cf15';
       setAhmadyaniStatus('Dicek otomatis tiap menit', false);
     }).catch(function (error) {
       if (error && error.name === 'AbortError') return;
-      showRadarArcgisFallback('ahmadyani');
       setAhmadyaniStatus('Pembaruan belum tersambung', true);
     }).then(function () { if (ahmadyaniRefreshRequest === requestController) ahmadyaniRefreshRequest = null; });
     return refreshPromise;
@@ -5135,8 +5017,6 @@ const SAWAH_COLOR = '#87cf15';
     active = !!active;
     if (ahmadyaniSourceActive === active) return;
     if (active) {
-      clearRadarArcgisFallback();
-      setNationalRadarSource(false, true);
       setIskandarSource(false);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setSoettaSource(false, true);
@@ -5203,8 +5083,6 @@ const SAWAH_COLOR = '#87cf15';
     active = !!active;
     if (yogyaSourceActive === active) return;
     if (active) {
-      clearRadarArcgisFallback();
-      setNationalRadarSource(false, true);
       setIskandarSource(false);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setSoettaSource(false, true);
@@ -5279,8 +5157,6 @@ const SAWAH_COLOR = '#87cf15';
     active = !!active;
     if (soettaSourceActive === active) return;
     if (active) {
-      clearRadarArcgisFallback();
-      setNationalRadarSource(false, true);
       setIskandarSource(false);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setYogyaSource(false, true);
@@ -5406,7 +5282,7 @@ const SAWAH_COLOR = '#87cf15';
       frameTime = new Date(frameTime.getTime() - (9 - step) * config.intervalMinutes * 60000);
       var date = frameTime.toISOString().slice(0, 10).replace(/-/g, '');
       var hm = frameTime.toISOString().slice(11, 16).replace(':', '');
-      url = YOGYA_RADAR_ORIGIN + 'cache/radar/YOG/CMAX/' + date + '/YOG-' + date + '-' + hm + '.png';
+      url = bmkgProxyUrl(YOGYA_RADAR_ORIGIN + 'cache/radar/YOG/CMAX/' + date + '/YOG-' + date + '-' + hm + '.png');
     } else {
       frameTime = new Date();
       frameTime.setUTCSeconds(0, 0);
@@ -5416,7 +5292,7 @@ const SAWAH_COLOR = '#87cf15';
       function compactDate(value) { return value.getUTCFullYear() + String(value.getUTCMonth() + 1).padStart(2, '0') + String(value.getUTCDate()).padStart(2, '0'); }
       function compactTime(value) { return String(value.getUTCHours()).padStart(2, '0') + String(value.getUTCMinutes()).padStart(2, '0'); }
       function compactSeconds(value) { return compactTime(value) + String(value.getUTCSeconds()).padStart(2, '0'); }
-      url = SOETTA_CMAX_ORIGIN + 'JAK-' + compactDate(frameTime) + '-' + compactTime(frameTime) + '_' + compactDate(imageTime) + '-' + compactSeconds(imageTime) + SOETTA_CMAX_IMAGE_SUFFIX;
+      url = bmkgProxyUrl(SOETTA_CMAX_ORIGIN + 'JAK-' + compactDate(frameTime) + '-' + compactTime(frameTime) + '_' + compactDate(imageTime) + '-' + compactSeconds(imageTime) + SOETTA_CMAX_IMAGE_SUFFIX);
     }
     return { url: url, time: frameTime.getTime(), parts: wofiTimestampParts(wofiCanonicalVersion(frameTime)) };
   }
@@ -5453,7 +5329,7 @@ const SAWAH_COLOR = '#87cf15';
     if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
     state.pending = null;
     config.status('Memuat frame ' + (state.index + 1) + ' dari 10...', false);
-    var next = L.imageOverlay(spec.url + '?v=' + encodeURIComponent(Date.now()), config.bounds, {
+    var next = L.imageOverlay(spec.url + (spec.url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(Date.now()), config.bounds, {
       opacity: 0, interactive: true, alt: config.alt
     });
     next._radarFrameUrl = spec.url;
@@ -5466,7 +5342,6 @@ const SAWAH_COLOR = '#87cf15';
       next._radarFrameParts = spec.parts;
       next.setOpacity(.78);
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-      clearRadarArcgisFallback(name);
       renderWofiTimestamp(document.getElementById(config.timestampId), spec.parts);
       renderWofiTimestamp(document.getElementById(config.dataTimestampId), spec.parts);
       config.status('Frame ' + (state.index + 1) + ' dari 10 dimuat', false);
@@ -5476,7 +5351,6 @@ const SAWAH_COLOR = '#87cf15';
       if (state.pending === next) state.pending = null;
       if (map.hasLayer(next)) map.removeLayer(next);
       if (token !== state.token || !config.active()) return;
-      showRadarArcgisFallback(name);
       // Arsip radar Yogyakarta tidak selalu memiliki citra tepat pada setiap
       // kelipatan 10 menit. Saat satu frame kosong, lanjutkan ke frame lebih
       // lama yang tersedia, termasuk saat pengguna menggeser slider.
@@ -5688,7 +5562,6 @@ const SAWAH_COLOR = '#87cf15';
     var panel = document.getElementById('wofiControlPanel');
     var radarToggle = document.getElementById('wofiRadarToggle');
     var peaksToggle = document.getElementById('wofiPeaksToggle');
-    var nationalRadarSourceToggle = document.getElementById('wofiNationalRadarSourceToggle');
     var ahmadyaniSourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
     var yogyaSourceToggle = document.getElementById('wofiYogyaSourceToggle');
     var soettaSourceToggle = document.getElementById('wofiSoettaSourceToggle');
@@ -5791,7 +5664,6 @@ const SAWAH_COLOR = '#87cf15';
     if (soettaFrameSlider) soettaFrameSlider.addEventListener('input', function () { setImageRadarPlayerFrame('soetta', Number(soettaFrameSlider.value), true); });
     radarToggle.addEventListener('change', function () {
       if (radarToggle.checked) {
-        setNationalRadarSource(false, true);
         setIskandarSource(false);
         Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
         setSoettaSource(false, true);
@@ -5807,7 +5679,6 @@ const SAWAH_COLOR = '#87cf15';
       setWofiRadar(radarToggle.checked);
     });
     peaksToggle.addEventListener('change', function () { setWofiPeaks(peaksToggle.checked); });
-    if (nationalRadarSourceToggle) nationalRadarSourceToggle.addEventListener('change', function () { setNationalRadarSource(nationalRadarSourceToggle.checked); });
     if (ahmadyaniSourceToggle) ahmadyaniSourceToggle.addEventListener('change', function () { setAhmadyaniSource(ahmadyaniSourceToggle.checked); });
     if (yogyaSourceToggle) yogyaSourceToggle.addEventListener('change', function () { setYogyaSource(yogyaSourceToggle.checked); });
     if (soettaSourceToggle) soettaSourceToggle.addEventListener('change', function () { setSoettaSource(soettaSourceToggle.checked); });
@@ -5847,12 +5718,10 @@ const SAWAH_COLOR = '#87cf15';
       attribution: 'Radar: BMKG / MeteoJuanda'
     });
     layer.on('tileload', function () {
-      clearRadarArcgisFallback('juanda');
       setWofiUpdateStatus('Citra radar Juanda tersambung', false);
     });
     layer.on('tileerror', function () {
-      showRadarArcgisFallback('juanda');
-      setWofiUpdateStatus('Memuat radar BMKG cadangan...', false);
+      setWofiUpdateStatus('Citra radar gagal dimuat', true);
     });
     return layer;
   }
@@ -6123,7 +5992,6 @@ const SAWAH_COLOR = '#87cf15';
 
   function setWofiRadar(show) {
     if (show) {
-      clearRadarArcgisFallback();
       recenterRadarAfterSheet('jatim');
       if (!wofiLayer) {
         wofiLayer = L.layerGroup();

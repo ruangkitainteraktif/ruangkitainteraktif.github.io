@@ -854,7 +854,6 @@
           <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
           <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
           <div class="wofi-layer-options">
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiNationalRadarSourceToggle"><span class="wofi-layer-swatch wofi-national-radar-swatch"></span><span><strong>Radar Nasional · BMKG</strong><small>Citra CMAX · Indonesia</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
@@ -889,13 +888,6 @@
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>
       <span>Minimalkan Semua</span>
     </button>
-    <div class="radar-timestamp" id="radarTimestamp" style="display:none;">
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-      </svg>
-      <span id="radarTimestampText">--</span>
-    </div>
-
     <!-- HOTSPOT BOTTOM SHEET (outside sidebar, above map) -->
     <div id="hotspot-sheet">
       <div class="hs-sheet-handle" onclick="toggleHotspotSheet()"></div>
@@ -4631,7 +4623,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261213-dynamic-sheet-pills-v1"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261214-radar-source-fallback-v1"></script>
+  <script src="assets/js/map-core.js?v=20261214-bmkg-php-relay-v1"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4760,7 +4752,6 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/coord-grid.js?v=20261212-grid-pointer-fix"></script>
   <script src="assets/js/bmkg-timezone.js"></script>
   <script src="assets/js/bmkg-precip-10days.js"></script>
-  <script src="assets/js/bmkg-radar-overlay.js"></script>
   <script src="assets/js/bmkg-nowcasting-layers.js?v=20261214-nowcasting-details-v3"></script>
 
   <script src="assets/js/map-insight-cards.js"></script>
