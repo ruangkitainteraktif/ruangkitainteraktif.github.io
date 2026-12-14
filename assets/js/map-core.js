@@ -4569,6 +4569,53 @@ const SAWAH_COLOR = '#87cf15';
   var ISKANDAR_RADAR_URL = 'https://stamet-iskandar.bmkg.go.id/radar/PKN-latest.png';
   var ISKANDAR_RADAR_CENTER = { lat: -2.705, lon: 111.67 };
   var ISKANDAR_RADAR_RANGE_KM = 240;
+  var NATIONAL_RADAR_URL = 'https://gis.bmkg.go.id/arcgis/rest/services/radarcmax/MapServer';
+  var nationalRadarLayer = null;
+  var nationalRadarActive = false;
+  var nationalRadarRefreshTimer = null;
+  var radarFallbackLayer = null;
+  var radarFallbackOwner = null;
+  var radarFallbackRefreshTimer = null;
+
+  function showRadarArcgisFallback(owner) {
+    if (radarFallbackLayer && radarFallbackOwner === owner) return;
+    if (radarFallbackLayer && map.hasLayer(radarFallbackLayer)) map.removeLayer(radarFallbackLayer);
+    if (radarFallbackRefreshTimer) window.clearInterval(radarFallbackRefreshTimer);
+    radarFallbackOwner = owner;
+    radarFallbackLayer = L.esri.dynamicMapLayer({
+      url: NATIONAL_RADAR_URL,
+      layers: [1],
+      format: 'png32',
+      transparent: true,
+      opacity: 0.78,
+      attribution: 'BMKG'
+    });
+    radarFallbackLayer.on('requesterror', function (event) {
+      console.warn('[Radar] Citra sumber dan fallback ArcGIS gagal dimuat.', owner, event);
+    });
+    radarFallbackLayer.on('requestsuccess', function () {
+      if (owner === 'juanda') setWofiUpdateStatus('Radar BMKG cadangan ditampilkan', false);
+      else if (owner === 'iskandar') setIskandarRadarStatus('Radar BMKG cadangan ditampilkan', false);
+      else if (regionalRadarConfigs[owner]) setRegionalRadarStatus(owner, 'Radar BMKG cadangan ditampilkan', false);
+      else if (owner === 'ahmadyani') setAhmadyaniStatus('Radar BMKG cadangan ditampilkan', false);
+      else if (owner === 'yogya') setYogyaStatus('Radar BMKG cadangan ditampilkan', false);
+      else if (owner === 'soetta') setSoettaStatus('Radar BMKG cadangan ditampilkan', false);
+    });
+    radarFallbackLayer.addTo(map);
+    radarFallbackRefreshTimer = window.setInterval(function () {
+      if (!radarFallbackLayer || radarFallbackOwner !== owner) return;
+      radarFallbackLayer.setParams({ _ts: Date.now() });
+    }, 360000);
+  }
+
+  function clearRadarArcgisFallback(owner) {
+    if (!radarFallbackLayer || (owner && radarFallbackOwner !== owner)) return;
+    if (map.hasLayer(radarFallbackLayer)) map.removeLayer(radarFallbackLayer);
+    radarFallbackLayer = null;
+    radarFallbackOwner = null;
+    if (radarFallbackRefreshTimer) window.clearInterval(radarFallbackRefreshTimer);
+    radarFallbackRefreshTimer = null;
+  }
   var ahmadyaniData = null;
   var ahmadyaniCmaxLayer = null;
   var ahmadyaniPendingCmaxLayer = null;
@@ -4625,6 +4672,7 @@ const SAWAH_COLOR = '#87cf15';
       jateng: { center: [-7.25, 110.15], zoom: 7.5 },
       diy: { center: [-7.85, 110.4], zoom: 8.5 },
       banten: { center: [-6.45, 106.25], zoom: 8 },
+      indonesia: { center: [-2.5, 118], zoom: 4.2 },
       iskandar: { center: [ISKANDAR_RADAR_CENTER.lat, ISKANDAR_RADAR_CENTER.lon], zoom: 7.5 },
       tanjungpinang: { center: [0.92, 104.53], zoom: 7.5 },
       balikpapan: { center: [-1.27, 116.83], zoom: 7.5 },
@@ -4645,6 +4693,7 @@ const SAWAH_COLOR = '#87cf15';
       var bounds = province === 'jateng' ? ahmadyaniCmaxBounds()
         : province === 'diy' ? yogyaRadarBounds()
         : province === 'banten' ? soettaRadarBounds()
+        : province === 'indonesia' ? L.latLngBounds([[-11, 94], [6, 142]])
         : province === 'iskandar' ? iskandarRadarBounds()
         : regionalRadarConfigs[province] ? regionalRadarBounds(province)
         : juandaRadarBounds();
@@ -4736,6 +4785,69 @@ const SAWAH_COLOR = '#87cf15';
     });
   }
 
+  function setNationalRadarSource(active, preserveOtherRadar) {
+    active = !!active;
+    if (nationalRadarActive === active) return;
+    if (active) {
+      clearRadarArcgisFallback();
+      setIskandarSource(false);
+      Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
+      setSoettaSource(false, true);
+      setAhmadyaniSource(false, true);
+      setYogyaSource(false, true);
+      hideOtherRadarPanels();
+      var juandaToggle = document.getElementById('wofiRadarToggle');
+      var peaksToggle = document.getElementById('wofiPeaksToggle');
+      var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
+      if (juandaToggle) juandaToggle.checked = false;
+      if (peaksToggle) peaksToggle.checked = false;
+      if (juandaAnimation) juandaAnimation.hidden = true;
+      setWofiPlayback(false);
+      setWofiPeaks(false);
+      setWofiRadar(false);
+      var sourceLabel = document.querySelector('.wofi-control-source');
+      if (sourceLabel) sourceLabel.textContent = 'BMKG Radar Nasional';
+      flyToRadarProvince('indonesia');
+      recenterRadarAfterSheet('indonesia');
+      nationalRadarLayer = L.esri.dynamicMapLayer({
+        url: NATIONAL_RADAR_URL,
+        layers: [1],
+        format: 'png32',
+        transparent: true,
+        opacity: 0.78,
+        attribution: 'BMKG'
+      });
+      nationalRadarLayer.on('requesterror', function (event) {
+        console.warn('[Radar Nasional] Request ArcGIS gagal.', event);
+      });
+      nationalRadarLayer.addTo(map);
+      if (nationalRadarRefreshTimer) window.clearInterval(nationalRadarRefreshTimer);
+      nationalRadarRefreshTimer = window.setInterval(function () {
+        if (!nationalRadarActive || !nationalRadarLayer) return;
+        nationalRadarLayer.setParams({ _ts: Date.now() });
+      }, 360000);
+    } else {
+      if (nationalRadarLayer && map.hasLayer(nationalRadarLayer)) map.removeLayer(nationalRadarLayer);
+      nationalRadarLayer = null;
+      if (nationalRadarRefreshTimer) window.clearInterval(nationalRadarRefreshTimer);
+      nationalRadarRefreshTimer = null;
+      if (!preserveOtherRadar) {
+        var sourceLabel = document.querySelector('.wofi-control-source');
+        var juandaData = document.getElementById('wofiJuandaDataSection');
+        var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
+        var juandaToggle = document.getElementById('wofiRadarToggle');
+        if (sourceLabel) sourceLabel.textContent = 'BMKG Juanda';
+        if (juandaData) juandaData.hidden = false;
+        if (juandaAnimation) juandaAnimation.hidden = false;
+        if (juandaToggle) juandaToggle.checked = true;
+        setWofiRadar(true);
+      }
+    }
+    nationalRadarActive = active;
+    var toggle = document.getElementById('wofiNationalRadarSourceToggle');
+    if (toggle) toggle.checked = active;
+  }
+
   function refreshIskandarRadar() {
     if (!iskandarSourceActive) return;
     if (iskandarRadarPendingLayer && map.hasLayer(iskandarRadarPendingLayer)) map.removeLayer(iskandarRadarPendingLayer);
@@ -4749,6 +4861,7 @@ const SAWAH_COLOR = '#87cf15';
       iskandarRadarLayer = pending;
       iskandarRadarPendingLayer = null;
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      clearRadarArcgisFallback('iskandar');
       setIskandarRadarStatus('Citra radar tersambung', false);
       setRadarDisplayTime('wofiIskandarTimestamp', Date.now(), 'Asia/Jakarta', 'WIB');
     });
@@ -4756,6 +4869,7 @@ const SAWAH_COLOR = '#87cf15';
       if (iskandarRadarPendingLayer !== pending) return;
       iskandarRadarPendingLayer = null;
       if (map.hasLayer(pending)) map.removeLayer(pending);
+      showRadarArcgisFallback('iskandar');
       setIskandarRadarStatus('Citra radar gagal dimuat', true);
     });
     pending.addTo(map);
@@ -4770,6 +4884,8 @@ const SAWAH_COLOR = '#87cf15';
     if (iskandarRadarRefreshTimer) window.clearInterval(iskandarRadarRefreshTimer);
     iskandarRadarRefreshTimer = null;
     if (iskandarSourceActive) {
+      clearRadarArcgisFallback();
+      setNationalRadarSource(false, true);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setSoettaSource(false, true);
       setYogyaSource(false, true);
@@ -4785,6 +4901,7 @@ const SAWAH_COLOR = '#87cf15';
       refreshIskandarRadar();
       iskandarRadarRefreshTimer = window.setInterval(refreshIskandarRadar, 300000);
     } else {
+      clearRadarArcgisFallback('iskandar');
       if (iskandarRadarPendingLayer && map.hasLayer(iskandarRadarPendingLayer)) map.removeLayer(iskandarRadarPendingLayer);
       if (iskandarRadarLayer && map.hasLayer(iskandarRadarLayer)) map.removeLayer(iskandarRadarLayer);
       iskandarRadarPendingLayer = iskandarRadarLayer = null;
@@ -4836,6 +4953,7 @@ const SAWAH_COLOR = '#87cf15';
       state.layer = pending;
       state.pending = null;
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      clearRadarArcgisFallback(name);
       setRegionalRadarStatus(name, 'Citra radar tersambung', false);
       setRadarDisplayTime(config.timestampId, frameTime.getTime(), config.timeZone, config.timeZone === 'Asia/Makassar' ? 'WITA' : 'WIB');
     });
@@ -4843,6 +4961,7 @@ const SAWAH_COLOR = '#87cf15';
       if (!state.active || state.request !== requestId || state.pending !== pending) return;
       state.pending = null;
       if (map.hasLayer(pending)) map.removeLayer(pending);
+      showRadarArcgisFallback(name);
       if (fallbackIndex < config.fallbackLimit) {
         var previousFrame = new Date(frameTime.getTime() - config.fallbackStep * 60000);
         loadRegionalRadarFrame(name, previousFrame, fallbackIndex + 1, requestId);
@@ -4876,6 +4995,8 @@ const SAWAH_COLOR = '#87cf15';
     if (state.timer) window.clearInterval(state.timer);
     state.timer = null;
     if (state.active) {
+      clearRadarArcgisFallback();
+      setNationalRadarSource(false, true);
       setIskandarSource(false);
       setSoettaSource(false, true);
       setYogyaSource(false, true);
@@ -4894,6 +5015,7 @@ const SAWAH_COLOR = '#87cf15';
       refreshRegionalRadar(name);
       state.timer = window.setInterval(function () { refreshRegionalRadar(name); }, 300000);
     } else {
+      clearRadarArcgisFallback(name);
       state.request += 1;
       if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
       if (state.layer && map.hasLayer(state.layer)) map.removeLayer(state.layer);
@@ -4932,10 +5054,14 @@ const SAWAH_COLOR = '#87cf15';
       ahmadyaniCmaxUrl = url;
       next.setOpacity(.78);
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      clearRadarArcgisFallback('ahmadyani');
       setAhmadyaniStatus('Dicek otomatis tiap menit', false);
     });
     next.on('error', function () {
-      if (ahmadyaniPendingCmaxLayer === next) setAhmadyaniStatus('Citra CMAX gagal dimuat', true);
+      if (ahmadyaniPendingCmaxLayer === next) {
+        showRadarArcgisFallback('ahmadyani');
+        setAhmadyaniStatus('Citra BMKG cadangan ditampilkan', false);
+      }
     });
     next.on('click', function (event) {
       var popup = document.createElement('div');
@@ -4999,6 +5125,7 @@ const SAWAH_COLOR = '#87cf15';
       setAhmadyaniStatus('Dicek otomatis tiap menit', false);
     }).catch(function (error) {
       if (error && error.name === 'AbortError') return;
+      showRadarArcgisFallback('ahmadyani');
       setAhmadyaniStatus('Pembaruan belum tersambung', true);
     }).then(function () { if (ahmadyaniRefreshRequest === requestController) ahmadyaniRefreshRequest = null; });
     return refreshPromise;
@@ -5008,6 +5135,8 @@ const SAWAH_COLOR = '#87cf15';
     active = !!active;
     if (ahmadyaniSourceActive === active) return;
     if (active) {
+      clearRadarArcgisFallback();
+      setNationalRadarSource(false, true);
       setIskandarSource(false);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setSoettaSource(false, true);
@@ -5074,6 +5203,8 @@ const SAWAH_COLOR = '#87cf15';
     active = !!active;
     if (yogyaSourceActive === active) return;
     if (active) {
+      clearRadarArcgisFallback();
+      setNationalRadarSource(false, true);
       setIskandarSource(false);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setSoettaSource(false, true);
@@ -5148,6 +5279,8 @@ const SAWAH_COLOR = '#87cf15';
     active = !!active;
     if (soettaSourceActive === active) return;
     if (active) {
+      clearRadarArcgisFallback();
+      setNationalRadarSource(false, true);
       setIskandarSource(false);
       Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
       setYogyaSource(false, true);
@@ -5333,6 +5466,7 @@ const SAWAH_COLOR = '#87cf15';
       next._radarFrameParts = spec.parts;
       next.setOpacity(.78);
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      clearRadarArcgisFallback(name);
       renderWofiTimestamp(document.getElementById(config.timestampId), spec.parts);
       renderWofiTimestamp(document.getElementById(config.dataTimestampId), spec.parts);
       config.status('Frame ' + (state.index + 1) + ' dari 10 dimuat', false);
@@ -5342,6 +5476,7 @@ const SAWAH_COLOR = '#87cf15';
       if (state.pending === next) state.pending = null;
       if (map.hasLayer(next)) map.removeLayer(next);
       if (token !== state.token || !config.active()) return;
+      showRadarArcgisFallback(name);
       // Arsip radar Yogyakarta tidak selalu memiliki citra tepat pada setiap
       // kelipatan 10 menit. Saat satu frame kosong, lanjutkan ke frame lebih
       // lama yang tersedia, termasuk saat pengguna menggeser slider.
@@ -5553,6 +5688,7 @@ const SAWAH_COLOR = '#87cf15';
     var panel = document.getElementById('wofiControlPanel');
     var radarToggle = document.getElementById('wofiRadarToggle');
     var peaksToggle = document.getElementById('wofiPeaksToggle');
+    var nationalRadarSourceToggle = document.getElementById('wofiNationalRadarSourceToggle');
     var ahmadyaniSourceToggle = document.getElementById('wofiAhmadyaniSourceToggle');
     var yogyaSourceToggle = document.getElementById('wofiYogyaSourceToggle');
     var soettaSourceToggle = document.getElementById('wofiSoettaSourceToggle');
@@ -5655,6 +5791,7 @@ const SAWAH_COLOR = '#87cf15';
     if (soettaFrameSlider) soettaFrameSlider.addEventListener('input', function () { setImageRadarPlayerFrame('soetta', Number(soettaFrameSlider.value), true); });
     radarToggle.addEventListener('change', function () {
       if (radarToggle.checked) {
+        setNationalRadarSource(false, true);
         setIskandarSource(false);
         Object.keys(regionalRadarStates).forEach(function (name) { setRegionalRadarSource(name, false); });
         setSoettaSource(false, true);
@@ -5670,6 +5807,7 @@ const SAWAH_COLOR = '#87cf15';
       setWofiRadar(radarToggle.checked);
     });
     peaksToggle.addEventListener('change', function () { setWofiPeaks(peaksToggle.checked); });
+    if (nationalRadarSourceToggle) nationalRadarSourceToggle.addEventListener('change', function () { setNationalRadarSource(nationalRadarSourceToggle.checked); });
     if (ahmadyaniSourceToggle) ahmadyaniSourceToggle.addEventListener('change', function () { setAhmadyaniSource(ahmadyaniSourceToggle.checked); });
     if (yogyaSourceToggle) yogyaSourceToggle.addEventListener('change', function () { setYogyaSource(yogyaSourceToggle.checked); });
     if (soettaSourceToggle) soettaSourceToggle.addEventListener('change', function () { setSoettaSource(soettaSourceToggle.checked); });
@@ -5709,13 +5847,12 @@ const SAWAH_COLOR = '#87cf15';
       attribution: 'Radar: BMKG / MeteoJuanda'
     });
     layer.on('tileload', function () {
+      clearRadarArcgisFallback('juanda');
       setWofiUpdateStatus('Citra radar Juanda tersambung', false);
     });
     layer.on('tileerror', function () {
-      setWofiUpdateStatus('Citra radar Juanda gagal dimuat', true);
-      if (wofiTileErrorReported) return;
-      wofiTileErrorReported = true;
-      if (typeof window.showToast === 'function') window.showToast('Tile radar gagal dimuat. Periksa koneksi atau akses API.', 'error');
+      showRadarArcgisFallback('juanda');
+      setWofiUpdateStatus('Memuat radar BMKG cadangan...', false);
     });
     return layer;
   }
@@ -5986,6 +6123,7 @@ const SAWAH_COLOR = '#87cf15';
 
   function setWofiRadar(show) {
     if (show) {
+      clearRadarArcgisFallback();
       recenterRadarAfterSheet('jatim');
       if (!wofiLayer) {
         wofiLayer = L.layerGroup();

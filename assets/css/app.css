@@ -19340,6 +19340,7 @@ body:is(
 .wofi-layer-option { display: grid; grid-template-columns: 16px 10px minmax(0, 1fr); align-items: center; gap: 9px; min-height: 48px; padding: 7px 10px; border-radius: 10px; background: var(--bg-secondary); }
 .wofi-peaks-layer-option { display: none !important; }
 .wofi-ahmadyani-swatch { background: #0e7490; }
+.wofi-national-radar-swatch { background: #2563eb; }
 .wofi-yogya-swatch { background: #7c3aed; }
 .wofi-soetta-swatch { background: #ea580c; }
 .wofi-iskandar-swatch { background: #0891b2; }

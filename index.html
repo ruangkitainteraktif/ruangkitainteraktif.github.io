@@ -547,6 +547,23 @@
         <span>Radar</span>
         <span class="ql-badge">NEW</span>
       </button>
+      <button type="button" class="ql-btn" id="qlHujan" title="Hujan Radar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 13V4a4 4 0 0 0-8 0"/>
+          <path d="M4 14c.6.5 1.2 1 2.5 1C7 15 7 13 9.5 13c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+          <path d="M4 20c.6.5 1.2 1 2.5 1C7 21 7 19 9.5 19c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+        </svg>
+        <span>Hujan</span>
+        <span class="ql-badge">NEW</span>
+      </button>
+      <button type="button" class="ql-btn" id="qlWind" title="Animasi angin Open-Meteo">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h11a3 3 0 1 0-3-3"/>
+          <path d="M3 12h16a3 3 0 1 1-3 3"/>
+          <path d="M3 16h7"/>
+        </svg>
+        <span>Angin</span>
+      </button>
       <button type="button" class="ql-btn" id="qlHotspot" title="Hotspot Karhutla">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.739-4 6-1 2 0 4 1 6 1-1 2.5-3 3.5-4.5"/>
@@ -584,22 +601,6 @@
           <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
         </svg>
         <span>SST</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlWind" title="Animasi angin Open-Meteo">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 8h11a3 3 0 1 0-3-3"/>
-          <path d="M3 12h16a3 3 0 1 1-3 3"/>
-          <path d="M3 16h7"/>
-        </svg>
-        <span>Angin</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlHujan" title="Hujan Radar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 13V4a4 4 0 0 0-8 0"/>
-          <path d="M4 14c.6.5 1.2 1 2.5 1C7 15 7 13 9.5 13c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-          <path d="M4 20c.6.5 1.2 1 2.5 1C7 21 7 19 9.5 19c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-        </svg>
-        <span>Hujan</span>
       </button>
       <button type="button" class="ql-btn" id="qlProvinsi" title="Batas Provinsi (PBF)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -836,6 +837,7 @@
           <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
           <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
           <div class="wofi-layer-options">
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiNationalRadarSourceToggle"><span class="wofi-layer-swatch wofi-national-radar-swatch"></span><span><strong>Radar Nasional · BMKG</strong><small>Citra CMAX · Indonesia</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
@@ -4623,7 +4625,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261213-dynamic-sheet-pills-v1"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261213-bmkg-overlay-time-v1"></script>
+  <script src="assets/js/map-core.js?v=20261214-radar-source-fallback-v1"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
