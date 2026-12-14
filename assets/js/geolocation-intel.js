@@ -51,6 +51,17 @@
     ] }
   ];
 
+  var bigUtilityLayers = [
+    [0,'Pelabuhan perikanan','Transportasi'],[1,'Pelabuhan umum','Transportasi'],[2,'Pelabuhan penyeberangan','Transportasi'],[3,'Terminal khusus','Transportasi'],[4,'Bandara','Transportasi'],
+    [6,'Jaringan rel','Transportasi'],[7,'Stasiun kereta api','Transportasi'],[8,'Jaringan listrik','Energi'],[9,'Gardu induk','Energi'],[10,'Pembangkit listrik (area)','Energi'],[11,'Pembangkit listrik','Energi'],
+    [13,'Jalan nasional non-tol','Jalan'],[14,'Jalan nasional tol','Jalan'],[15,'TPA','Sanitasi & air'],[16,'IPAL','Sanitasi & air'],[17,'IPLT','Sanitasi & air'],[18,'SPAM','Sanitasi & air'],[19,'Bendungan eksisting','Sanitasi & air'],[20,'Bendungan rencana','Sanitasi & air'],[21,'Sabo dam','Sanitasi & air'],[22,'Pengaman pantai','Maritim & udara'],
+    [23,'Rusunawa','Permukiman'],[25,'Terminal BBM','Energi'],[26,'Terminal LPG','Energi'],[27,'Kilang minyak','Energi'],[28,'Pasar rakyat dan pasar desa','Perdagangan'],[29,'Alur pelayaran laut','Maritim & udara'],[30,'Ruang udara','Maritim & udara'],[31,'Lingkungan kerja dan kepentingan pelabuhan','Maritim & udara'],[32,'KKOP','Maritim & udara'],[33,'Sarana bantu navigasi pelayaran','Maritim & udara'],
+    [35,'Daerah irigasi rawa potensial','Irigasi'],[36,'Daerah irigasi rawa fungsional','Irigasi'],[37,'Daerah irigasi rawa baku','Irigasi'],[39,'Daerah irigasi teknis potensial','Irigasi'],[40,'Daerah irigasi teknis fungsional','Irigasi'],[41,'Daerah irigasi teknis baku','Irigasi'],[43,'Gudang','Logistik'],[44,'Pusat distribusi','Logistik'],[45,'Layanan keuangan','Layanan'],[46,'Aset tanah/gedung/bangunan BUMN','Aset BUMN'],[47,'Kawasan gudang BUMN','Aset BUMN']
+  ].map(function (row) {
+    var infrastructureIds = [6, 8, 13, 14, 22, 29, 30, 31, 32, 35, 36, 37, 39, 40, 41];
+    return { id: row[0], label: row[1], group: row[2], type: infrastructureIds.indexOf(row[0]) >= 0 ? 'Prasarana' : 'Sarana', url: 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SARANA_PRASARANA/MapServer/' + row[0] + '/query' };
+  });
+
   var sheet, tabs, content, requestId = 0, disasterLoadToken = 0;
   var current = null, addressRequest = Promise.resolve(null);
   var boundaryCache = Object.create(null), boundaryLayer = null, activeBoundaryKey = '';
@@ -59,6 +70,9 @@
   var nearbyCctv = [], cctvMarkerLayer = null, cctvMarkersVisible = false, nearbyCctvLoading = false;
   var cctvGeoJsonPromise = null;
   var nearbyPorts = [], nearbyPortsLoading = false, bmkgPortsPromise = null, selectedPortCode = '', portMarkerLayer = null;
+  var bigUtilityResults = [], bigUtilityLoading = false;
+  var bigUtilityHighlightLayer = null, activeBigUtilityKey = '';
+  var bigUtilityInsightExpanded = { Sarana: false, Prasarana: false };
   var insightState = {};
   var fieldNames = {
     NAMOBJ: 'Nama', UMUROBJ: 'Umur geologi', SIMOBJ: 'Simbol', FCODE: 'Kode',
@@ -70,7 +84,10 @@
     kerentanan: 'Kerentanan', namaobj: 'Nama objek', klas_erosi: 'Kelas erosi',
     Name: 'Nama', Segment: 'Segmen', Type: 'Jenis', Mmax: 'Magnitudo maksimum',
     acq_date: 'Tanggal', confidence: 'Keyakinan', satellite: 'Satelit',
-    WILAYAH: 'Wilayah', fungsi: 'Fungsi', kawasan: 'Kawasan'
+    WILAYAH: 'Wilayah', fungsi: 'Fungsi', FUNGSI: 'Fungsi', kawasan: 'Kawasan', NAMA: 'Nama',
+    NAMAOBJ: 'Nama objek', WADMKK: 'Kabupaten/kota', WADMPR: 'Provinsi',
+    JENIS: 'Jenis', STATUS: 'Status', KONDISI: 'Kondisi', ALAMAT: 'Alamat', KAPASITAS: 'Kapasitas',
+    KETERANGAN: 'Keterangan', NAMA_KAWASAN: 'Nama kawasan', TAHUN: 'Tahun'
   };
 
   function esc(value) {
@@ -82,6 +99,9 @@
   function renderInsightCards() {
     var host = document.getElementById('gi-panel-insight');
     if (!host) return;
+    host.querySelectorAll('[data-gi-utility-summary]').forEach(function (details) {
+      bigUtilityInsightExpanded[details.getAttribute('data-gi-utility-summary')] = details.open;
+    });
     var place = insightState.wilayah || {};
     var weather = insightState.iklim || {};
     var population = insightState.penduduk || {};
@@ -119,8 +139,17 @@
         row('&#128167;', 'Sumber air PU', insightState.sumberair && insightState.sumberair.value || 'Memuat…', insightState.sumberair && insightState.sumberair.detail || '7 jenis data Kementerian PU · radius 5 km', 'blue') +
       '</div>' +
       '<div class="gi-summary-utility"><h3>Utilitas sekitar</h3>' +
-        row('&#9875;', 'Pelabuhan terdekat', insightState.pelabuhan && insightState.pelabuhan.value || 'Memuat…', insightState.pelabuhan && insightState.pelabuhan.detail || 'Stasiun cuaca pelabuhan BMKG Maritim', insightState.pelabuhan && insightState.pelabuhan.tone || 'blue') +
         row('&#128249;', 'CCTV terdekat', insightState.cctv && insightState.cctv.value || 'Memuat…', insightState.cctv && insightState.cctv.detail || 'GeoWatch · radius 1 km', 'blue') +
+        row('&#9875;', 'Pelabuhan terdekat', insightState.pelabuhan && insightState.pelabuhan.value || 'Memuat…', insightState.pelabuhan && insightState.pelabuhan.detail || 'Stasiun cuaca pelabuhan BMKG Maritim', insightState.pelabuhan && insightState.pelabuhan.tone || 'blue') +
+        ['Sarana', 'Prasarana'].map(function (type) {
+          var layers = bigUtilityResults.filter(function (item) { return item.type === type; });
+          if (!layers.length) return '<details class="gi-summary-utility-group" data-gi-utility-summary="' + type + '"><summary><span class="gi-summary-row-icon" aria-hidden="true">&#9881;</span><span class="gi-summary-row-label"><b>' + type + '</b><small>Mencari layer BIG dalam radius 5 km</small></span><strong>Memuat…</strong><span class="gi-summary-utility-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary></details>';
+          var total = layers.reduce(function (sum, item) { return sum + item.count; }, 0);
+          var rows = layers.map(function (item) {
+            return row('&#8226;', item.label, item.error ? 'Gagal dimuat' : item.count.toLocaleString('id-ID') + ' fitur', item.group + ' · radius 5 km · BIG', item.error ? 'slate' : item.count ? 'green' : 'slate');
+          }).join('');
+          return '<details class="gi-summary-utility-group" data-gi-utility-summary="' + type + '"' + (bigUtilityInsightExpanded[type] ? ' open' : '') + '><summary><span class="gi-summary-row-icon" aria-hidden="true">&#9881;</span><span class="gi-summary-row-label"><b>' + type + '</b><small>' + layers.filter(function (item) { return item.count > 0; }).length + ' dari ' + layers.length + ' layer · radius 5 km</small></span><strong>' + total.toLocaleString('id-ID') + ' fitur</strong><span class="gi-summary-utility-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="gi-summary-utility-rows">' + rows + '</div></details>';
+        }).join('') +
       '</div>' +
       '<p class="gi-insight-footnote">Cuaca dan kualitas udara merupakan estimasi model. Risiko mengikuti cakupan peta sumber.</p>' +
     '</div>';
@@ -221,6 +250,153 @@
         if (token === requestId) setInsight(service.id, 'Gagal dimuat', service.name + ' tidak merespons');
       });
     });
+  }
+
+  function renderBigUtilities(token) {
+    var host = document.querySelector('[data-gi-big-utility-list]');
+    var count = document.querySelector('[data-gi-big-utility-count]');
+    if (token !== requestId) return;
+    if (count) count.textContent = bigUtilityLoading ? 'Memuat layer BIG...' : 'Pencarian radius 5 km selesai.';
+    if (!host) return;
+    if (bigUtilityLoading && !bigUtilityResults.length) { host.innerHTML = '<p class="gi-muted">Mencari sarana dan prasarana di sekitar titik...</p>'; return; }
+    host.innerHTML = ['Sarana', 'Prasarana'].map(function (type) {
+      var layers = bigUtilityResults.filter(function (item) { return item.type === type; });
+      if (bigUtilityLoading && !layers.length) return '';
+      var total = layers.reduce(function (sum, item) { return sum + item.count; }, 0);
+      var groups = [];
+      layers.forEach(function (item) {
+        var group = groups.find(function (entry) { return entry.name === item.group; });
+        if (!group) { group = { name: item.group, items: [] }; groups.push(group); }
+        group.items.push(item);
+      });
+      var categories = groups.map(function (group) {
+        return '<section class="gi-big-utility-group"><h4>' + esc(group.name) + '</h4>' + group.items.map(function (item) {
+          var records = item.features || [];
+          var details = item.error ? '<p class="gi-muted">Data layer ini belum dapat dimuat.</p>' : !records.length ? '<p class="gi-muted">Tidak ada fitur dalam radius 5 km.</p>' : '<div class="gi-big-utility-records">' + records.map(function (feature, index) {
+            var attrs = feature.attributes || {}, fields = getFields(attrs);
+            return '<article class="gi-big-utility-record' + (activeBigUtilityKey === item.id + ':' + index ? ' is-highlighted' : '') + '"><b>' + esc(item.label) + (records.length > 1 ? ' · ' + (index + 1) : '') + '</b>' + (fields.length ? fields.map(function (field) {
+              var value = attrs[field]; if (typeof value === 'object') value = JSON.stringify(value);
+              return '<div><span>' + esc(fieldNames[field] || field.replace(/_/g, ' ')) + '</span><strong>' + esc(value) + '</strong></div>';
+            }).join('') : '<p class="gi-muted">Atribut tidak tersedia.</p>') + '<button type="button" class="gi-big-utility-highlight' + (activeBigUtilityKey === item.id + ':' + index ? ' is-active' : '') + '" data-gi-big-utility-highlight="' + item.id + ':' + index + '" aria-pressed="' + (activeBigUtilityKey === item.id + ':' + index ? 'true' : 'false') + '">Sorot di peta</button></article>';
+          }).join('') + (item.count > records.length ? '<p class="gi-muted">Menampilkan ' + records.length + ' dari ' + item.count.toLocaleString('id-ID') + ' fitur.</p>' : '') + '</div>';
+          return '<article class="gi-result gi-food-market-card gi-big-utility-layer-card"><div class="gi-food-market-head"><div><h3>' + esc(item.label) + '</h3><p class="gi-food-meta">' + esc(group.name) + ' · radius 5 km</p></div></div><p class="gi-food-market-count">' + esc(item.error ? 'Data belum dapat dimuat' : item.count.toLocaleString('id-ID') + ' fitur ditemukan') + '</p><div class="gi-big-utility-layer-details">' + details + '</div></article>';
+        }).join('') + '</section>';
+      }).join('');
+      return '<section class="gi-big-utility-type"><header><h3>' + type + '</h3><p>' + total.toLocaleString('id-ID') + ' fitur · ' + layers.filter(function (item) { return item.count > 0; }).length + ' dari ' + layers.length + ' layer · radius 5 km</p></header>' + categories + '</section>';
+    }).join('') + (bigUtilityLoading ? '<p class="gi-muted">Masih memuat layer lainnya...</p>' : '');
+  }
+  function clearBigUtilityHighlight() {
+    var activeMap = window.map || window._map;
+    if (activeMap && bigUtilityHighlightLayer && activeMap.hasLayer(bigUtilityHighlightLayer)) activeMap.removeLayer(bigUtilityHighlightLayer);
+    if (bigUtilityHighlightLayer && typeof bigUtilityHighlightLayer.clearLayers === 'function') bigUtilityHighlightLayer.clearLayers();
+    bigUtilityHighlightLayer = null;
+    activeBigUtilityKey = '';
+    document.querySelectorAll('[data-gi-big-utility-highlight]').forEach(function (button) {
+      button.classList.remove('is-active'); button.setAttribute('aria-pressed', 'false');
+      var card = button.closest('.gi-big-utility-record'); if (card) card.classList.remove('is-highlighted');
+    });
+  }
+
+  function arcGisGeometryToGeoJSON(geometry) {
+    if (!geometry) return null;
+    if (Number.isFinite(Number(geometry.x)) && Number.isFinite(Number(geometry.y))) return { type: 'Point', coordinates: [Number(geometry.x), Number(geometry.y)] };
+    if (geometry.paths && geometry.paths.length) return { type: geometry.paths.length === 1 ? 'LineString' : 'MultiLineString', coordinates: geometry.paths.length === 1 ? geometry.paths[0] : geometry.paths };
+    if (geometry.rings && geometry.rings.length) {
+      var polygons = [];
+      geometry.rings.forEach(function (ring) {
+        var area = 0;
+        for (var i = 0; i < ring.length; i++) { var next = ring[(i + 1) % ring.length]; area += ring[i][0] * next[1] - next[0] * ring[i][1]; }
+        if (area < 0 || !polygons.length) polygons.push([ring]);
+        else polygons[polygons.length - 1].push(ring);
+      });
+      return polygons.length === 1 ? { type: 'Polygon', coordinates: polygons[0] } : { type: 'MultiPolygon', coordinates: polygons };
+    }
+    return null;
+  }
+
+  function highlightBigUtilityFeature(key, button) {
+    var pair = String(key || '').split(':'), layerId = Number(pair[0]), featureIndex = Number(pair[1]);
+    var layer = bigUtilityLayers.find(function (item) { return item.id === layerId; });
+    var result = bigUtilityResults.find(function (item) { return item.id === layerId; });
+    var feature = result && result.features && result.features[featureIndex];
+    var activeMap = window.map || window._map;
+    if (!layer || !feature || !activeMap || !window.L) return;
+    var attrs = feature.attributes || {}, oidKey = Object.keys(attrs).find(function (name) { return /^(objectid|fid|ogc_fid)$/i.test(name); });
+    var params = new URLSearchParams({ f: 'json', outFields: '*', returnGeometry: 'true', outSR: '4326' });
+    if (oidKey && attrs[oidKey] != null) {
+      var oid = attrs[oidKey], where = Number.isFinite(Number(oid)) ? oidKey + '=' + Number(oid) : oidKey + "='" + String(oid).replace(/'/g, "''") + "'";
+      params.set('where', where);
+    } else {
+      params.set('where', '1=1');
+      params.set('geometry', JSON.stringify({ x: current.lng, y: current.lat, spatialReference: { wkid: 4326 } }));
+      params.set('geometryType', 'esriGeometryPoint'); params.set('inSR', '4326'); params.set('spatialRel', 'esriSpatialRelIntersects');
+      params.set('distance', '5000'); params.set('units', 'esriSRUnit_Meter'); params.set('resultRecordCount', String(Math.min(result.count, 8)));
+    }
+    withTimeout(layer.url + '?' + params.toString(), 12000).then(function (data) {
+      var picked = data && data.features && (oidKey ? data.features[0] : data.features[featureIndex]);
+      if (!picked || !picked.geometry) throw new Error('Geometri fitur tidak tersedia');
+      clearBigUtilityHighlight();
+      activeBigUtilityKey = layerId + ':' + featureIndex;
+      if (button) {
+        button.classList.add('is-active'); button.setAttribute('aria-pressed', 'true');
+        var card = button.closest('.gi-big-utility-record'); if (card) card.classList.add('is-highlighted');
+      }
+      var geojson = arcGisGeometryToGeoJSON(picked.geometry);
+      if (!geojson) throw new Error('Jenis geometri belum didukung');
+      var properties = picked.attributes || attrs;
+      var popup = '<b>' + esc(layer.label) + '</b>' + getFields(properties).map(function (field) {
+        var value = properties[field]; if (typeof value === 'object') value = JSON.stringify(value);
+        return '<br><span>' + esc(fieldNames[field] || field.replace(/_/g, ' ')) + ':</span> ' + esc(value);
+      }).join('');
+      bigUtilityHighlightLayer = window.L.geoJSON({ type: 'Feature', geometry: geojson, properties: properties }, {
+        pointToLayer: function (geoFeature, latlng) {
+          var icon = window.L.divIcon({ className: 'gi-big-utility-marker-wrap', html: '<span class="gi-big-utility-marker" aria-hidden="true">&#9679;</span>', iconSize: [30, 30], iconAnchor: [15, 15] });
+          return window.L.marker(latlng, { icon: icon, title: layer.label, alt: layer.label });
+        },
+        style: function () { return { color: '#ef4444', weight: 4, opacity: 1, fillColor: '#facc15', fillOpacity: 0.36 }; }
+      }).addTo(activeMap);
+      bigUtilityHighlightLayer.bindPopup(popup);
+      var bounds = bigUtilityHighlightLayer.getBounds();
+      if (bounds && bounds.isValid()) {
+        if (geojson.type === 'Point') activeMap.flyTo(bounds.getCenter(), Math.max(activeMap.getZoom(), 15), { duration: 0.6 });
+        else activeMap.fitBounds(bounds, { maxZoom: 16, padding: [32, 32] });
+      }
+      bigUtilityHighlightLayer.eachLayer(function (mapLayer) { if (mapLayer.openPopup) mapLayer.openPopup(); });
+    }).catch(function () {
+      if (button) button.textContent = 'Geometri tidak tersedia';
+    });
+  }
+
+  function loadBigUtilities(point, token) {
+    clearBigUtilityHighlight();
+    bigUtilityResults = []; bigUtilityLoading = true;
+    setInsight('bigUtility', 'Memuat...', bigUtilityLayers.length + ' dataset BIG · radius 5 km'); renderBigUtilities(token);
+    var cursor = 0, finished = 0, concurrency = 5;
+    function worker() {
+      if (token !== requestId) return Promise.resolve();
+      var index = cursor++, layer = bigUtilityLayers[index];
+      if (!layer) return Promise.resolve();
+      var params = new URLSearchParams({ f: 'json', where: '1=1', geometry: JSON.stringify({ x: point.lng, y: point.lat, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: '5000', units: 'esriSRUnit_Meter', returnCountOnly: 'true' });
+      return withTimeout(layer.url + '?' + params.toString(), 12000).then(function (data) {
+        var count = Number(data && data.count || 0);
+        var item = { id: layer.id, label: layer.label, group: layer.group, type: layer.type, count: count, features: [] };
+        if (!count) return item;
+        var featureParams = new URLSearchParams({ f: 'json', where: '1=1', geometry: JSON.stringify({ x: point.lng, y: point.lat, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: '5000', units: 'esriSRUnit_Meter', outFields: '*', returnGeometry: 'false', resultRecordCount: String(Math.min(count, 8)) });
+        return withTimeout(layer.url + '?' + featureParams.toString(), 12000).then(function (features) { item.features = features && features.features || []; return item; });
+      }).then(function (item) {
+        bigUtilityResults.push(item);
+      }).catch(function () { bigUtilityResults.push({ id: layer.id, label: layer.label, group: layer.group, type: layer.type, count: 0, features: [], error: true }); }).then(function () {
+        finished++; if (token !== requestId) return;
+        bigUtilityResults.sort(function (a, b) { return a.id - b.id; });
+        if (finished === bigUtilityLayers.length) {
+          bigUtilityLoading = false;
+          var total = bigUtilityResults.reduce(function (sum, item) { return sum + item.count; }, 0);
+          setInsight('bigUtility', total ? total.toLocaleString('id-ID') + ' fitur' : 'Tidak ditemukan', total ? bigUtilityResults.filter(function (item) { return item.count; }).length + ' dari ' + bigUtilityLayers.length + ' layer · radius 5 km · BIG' : 'Tidak ada data dalam radius 5 km · BIG', { tone: total ? 'blue' : 'slate' });
+        } else renderBigUtilities(token);
+        return worker();
+      });
+    }
+    return Promise.all(Array.from({ length: concurrency }, worker));
   }
 
   function queryUrl(source, lat, lng) {
@@ -1290,6 +1466,7 @@
     if (id === 'utility' && current) {
       renderNearbyPorts(requestId);
       renderNearbyCctv(requestId);
+      renderBigUtilities(requestId);
     }
   }
 
@@ -1356,12 +1533,18 @@
     }
     loadNearbyCctv(point, token);
     loadNearbyPorts(point, token);
+    loadBigUtilities(point, token);
     selectCategory('insight');
   }
 
   function init() {
     sheet = document.getElementById('geointel-sheet');
     if (!sheet) return;
+    var insightHost = document.getElementById('gi-panel-insight');
+    if (insightHost) insightHost.addEventListener('toggle', function (event) {
+      var details = event.target.closest('[data-gi-utility-summary]');
+      if (details) bigUtilityInsightExpanded[details.getAttribute('data-gi-utility-summary')] = details.open;
+    }, true);
     tabs = document.getElementById('gi-tabs');
     content = document.getElementById('gi-panels');
     tabs.addEventListener('change', function () {
@@ -1377,6 +1560,7 @@
       var cctvToggle = event.target.closest('[data-gi-cctv-toggle]');
       var cctvOpen = event.target.closest('[data-gi-cctv-open]');
       var portSelect = event.target.closest('[data-gi-port-select]');
+      var bigUtilityHighlight = event.target.closest('[data-gi-big-utility-highlight]');
       if (gpsButton) updateFromGps(gpsButton);
       else if (copyCoordinates) copyCurrentCoordinates(copyCoordinates);
       else if (openCategory) selectCategory(openCategory.getAttribute('data-gi-open'));
@@ -1385,6 +1569,7 @@
       else if (download) exportSelectedBoundary(download);
       else if (cctvToggle) toggleNearbyCctvMarkers(cctvToggle);
       else if (portSelect) showNearbyPort(portSelect.getAttribute('data-gi-port-select'));
+      else if (bigUtilityHighlight) highlightBigUtilityFeature(bigUtilityHighlight.getAttribute('data-gi-big-utility-highlight'), bigUtilityHighlight);
       else if (cctvOpen) {
         var cctvApi = window.GeoWatchCCTV;
         var selectedCctv = nearbyCctv.find(function (item) { return String(item.id) === cctvOpen.getAttribute('data-gi-cctv-open'); });
@@ -1402,6 +1587,7 @@
         disasterLoadToken = 0;
         selectedPortCode = '';
         clearNearbyPortMarker();
+        clearBigUtilityHighlight();
         if (window.GeoLokasi && typeof window.GeoLokasi.hapusPinMarker === 'function') {
           window.GeoLokasi.hapusPinMarker();
         }
