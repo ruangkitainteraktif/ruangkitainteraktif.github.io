@@ -399,9 +399,15 @@ L.control.scale({
 }).addTo(map);
 
   var BMKG_PHP_PROXY = 'https://proxy.ruangkita.net/proxy-bmkg.php?url=';
-  function bmkgProxyUrl(url) { return BMKG_PHP_PROXY + encodeURIComponent(url); }
+  function bmkgProxyUrl(url) {
+    var hostname = window.location.hostname;
+    var localMode = !hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+    return localMode ? url : BMKG_PHP_PROXY + encodeURIComponent(url);
+  }
   function bmkgProxyTileUrl(url) {
-    return BMKG_PHP_PROXY + encodeURIComponent(url).replace(/%7B(z|x|y)%7D/gi, '{$1}');
+    var resolvedUrl = bmkgProxyUrl(url);
+    if (resolvedUrl === url) return url;
+    return resolvedUrl.replace(/%7B(z|x|y)%7D/gi, '{$1}');
   }
 
   const baseTileLayers = {
