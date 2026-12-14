@@ -457,6 +457,10 @@ export default {
       fwdHeaders["Referer"] = "https://cctv.raf.my.id/";
       fwdHeaders["Origin"] = "https://cctv.raf.my.id";
     }
+    if (target.hostname === "stamet-juanda.bmkg.go.id") {
+      fwdHeaders["Referer"] = "https://stamet-juanda.bmkg.go.id/radar/";
+      fwdHeaders["Origin"] = "https://stamet-juanda.bmkg.go.id";
+    }
     if (["jmlive.jasamarga.com", "apps.ptbtu.com", "dishub.cradnu.com", "36.66.208.101"].includes(target.hostname)) {
       const sourceOrigin = `${target.protocol}//${target.host}`;
       fwdHeaders["Referer"] = `${sourceOrigin}/`;

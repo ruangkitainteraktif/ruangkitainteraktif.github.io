@@ -708,6 +708,38 @@
             <p>Waktu citra ditampilkan dalam WIB.</p>
           </div>
         </section>
+        <section class="wofi-section" id="wofiIskandarDataSection" aria-label="Status radar Iskandar" hidden>
+          <div class="wofi-update-card">
+            <div class="wofi-update-head"><strong>Radar Pangkalan Bun</strong><span class="wofi-live-label"><span></span><span id="wofiIskandarUpdateStatus">Menunggu layer...</span></span></div>
+            <strong class="wofi-update-time" id="wofiIskandarTimestamp">Waktu pemuatan belum tersedia</strong>
+            <div class="wofi-update-source"><span>Radar SMR · Pangkalan Bun</span><span>BMKG Iskandar</span></div>
+            <p>Waktu menunjukkan pemuatan citra; endpoint tidak menyertakan waktu frame radar.</p>
+          </div>
+        </section>
+        <section class="wofi-section" id="wofiTanjungpinangDataSection" aria-label="Status radar Tanjungpinang" hidden>
+          <div class="wofi-update-card">
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiTanjungpinangUpdateStatus">Menunggu layer...</span></span></div>
+            <strong class="wofi-update-time" id="wofiTanjungpinangTimestamp">Waktu frame belum tersedia</strong>
+            <div class="wofi-update-source"><span>BMKG Tanjungpinang</span><span>Kepulauan Riau</span></div>
+            <p>Citra diperiksa otomatis setiap 5 menit.</p>
+          </div>
+        </section>
+        <section class="wofi-section" id="wofiBalikpapanDataSection" aria-label="Status radar Balikpapan" hidden>
+          <div class="wofi-update-card">
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiBalikpapanUpdateStatus">Menunggu layer...</span></span></div>
+            <strong class="wofi-update-time" id="wofiBalikpapanTimestamp">Waktu frame belum tersedia</strong>
+            <div class="wofi-update-source"><span>BMKG Samarinda</span><span>Kalimantan Timur</span></div>
+            <p>Citra diperiksa otomatis setiap 5 menit.</p>
+          </div>
+        </section>
+        <section class="wofi-section" id="wofiMuaratewehDataSection" aria-label="Status radar Muara Teweh" hidden>
+          <div class="wofi-update-card">
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiMuaratewehUpdateStatus">Menunggu layer...</span></span></div>
+            <strong class="wofi-update-time" id="wofiMuaratewehTimestamp">Waktu frame belum tersedia</strong>
+            <div class="wofi-update-source"><span>BMKG Kalimantan Tengah</span><span>Muara Teweh</span></div>
+            <p>Citra diperiksa otomatis setiap 5 menit.</p>
+          </div>
+        </section>
         <section class="wofi-section wofi-animation-section" id="wofiJuandaAnimationSection" aria-label="Kontrol animasi radar">
           <div class="wofi-section-heading"><strong>Animasi radar</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiFrameDelay"><select id="wofiFrameDelay" aria-label="Pilih kecepatan animasi radar" title="Kecepatan animasi"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
           <p id="wofiFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
@@ -796,8 +828,12 @@
             <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiIskandarSourceToggle"><span class="wofi-layer-swatch wofi-iskandar-swatch"></span><span><strong>Radar SMR · Iskandar</strong><small>Citra CMAX · Pangkalan Bun</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiTanjungpinangSourceToggle"><span class="wofi-layer-swatch wofi-tanjungpinang-swatch"></span><span><strong>Radar SMR · Tanjungpinang</strong><small>Citra CMAX · Kepulauan Riau</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiBalikpapanSourceToggle"><span class="wofi-layer-swatch wofi-balikpapan-swatch"></span><span><strong>Radar SMR · Balikpapan</strong><small>Citra CMAX · Kalimantan Timur</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiMuaratewehSourceToggle"><span class="wofi-layer-swatch wofi-muarateweh-swatch"></span><span><strong>Radar SMR · Muara Teweh</strong><small>Citra CMAX · Kalimantan Tengah</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle"><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
+            <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
           </div>
           <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
         </section>
