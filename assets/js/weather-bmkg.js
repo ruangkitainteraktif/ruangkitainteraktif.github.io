@@ -74,6 +74,24 @@
     if (host) host.innerHTML = '';
   }
 
+  function weatherConditionIcon(description, className = '') {
+    const text = String(description || '').toLocaleLowerCase('id-ID');
+    const isRain = /hujan|gerimis/.test(text);
+    const isStorm = /petir|guntur|badai/.test(text);
+    const isCloudy = /awan|mendung|kabut/.test(text);
+    const sun = !isCloudy && !isRain && !isStorm
+      ? '<circle cx="21" cy="19" r="7" fill="#f7b733" stroke="#f7b733"/><path d="M21 5v3m0 22v3M7 19h3m22 0h3M11 9l2 2m16 16 2 2m0-20-2 2M13 27l-2 2" stroke="#f7b733"/>'
+      : (/cerah|sebagian/.test(text) && !isRain && !isStorm ? '<circle cx="12" cy="13" r="6" fill="#f7b733" stroke="#f7b733"/><path d="M12 3v2m0 16v2M2 13h2m16 0h2M5 6l2 2m10 10 2 2m0-14-2 2M7 18l-2 2" stroke="#f7b733"/>' : '');
+    const cloud = isCloudy || isRain || isStorm
+      ? '<path d="M12 27h17a6 6 0 0 0 .2-12A9 9 0 0 0 12 17a5 5 0 0 0 0 10Z" fill="#eaf5ff" stroke="#6b9fc9" stroke-width="1.5"/>'
+      : '';
+    const effect = isStorm
+      ? '<path d="m21 21-5 8h4l-1 6 6-9h-4l2-5Z" fill="#f7b733" stroke="#e29a16" stroke-linejoin="round"/>'
+      : (isRain ? '<path d="m15 29-2 4m9-4-2 4m9-4-2 4" stroke="#3198d0" stroke-width="2" stroke-linecap="round"/>' : '');
+    const label = isStorm ? 'Hujan petir' : (isRain ? 'Hujan' : (isCloudy ? 'Berawan' : 'Cerah'));
+    return `<svg class="weather-condition-icon ${className}" viewBox="0 0 40 40" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${sun}${cloud}${effect}</svg>`;
+  }
+
   async function fetchWeatherBMKG(adm4Code, { focusMap = true } = {}) {
     const requestToken = ++weatherFetchToken;
     kosongkanHostCuaca('weather-extra-host');
@@ -438,7 +456,7 @@
               <p class="weather-hero-location">${escapeHTML(lokasi.desa || 'Wilayah')}, ${escapeHTML(lokasi.kecamatan || '')}</p>
               <p class="weather-hero-region">${escapeHTML(lokasi.kabkota || '')}, ${escapeHTML(lokasi.provinsi || '')}</p>
               <div class="weather-now">
-                <img src="${escapeHTML(current.image || '')}" alt="${escapeHTML(current.weather_desc || 'Cuaca')}">
+                ${weatherConditionIcon(current.weather_desc, 'weather-now-icon')}
                 <div><div class="weather-now-temp">${escapeHTML(current.t ?? '-')}°C</div><div class="weather-now-desc">${escapeHTML(current.weather_desc || 'Tidak tersedia')} · ${formatTime(current.local_datetime)}</div></div>
               </div>
               <div class="weather-metrics">
@@ -490,7 +508,7 @@
         <article class="weather-day-card">
           <div class="weather-day-head"><span>${formatDay(day[0]?.local_datetime, dayIndex)}</span><span class="weather-day-summary">${escapeHTML(summary.weather_desc || '-')}</span></div>
           <div class="weather-slots">
-            ${day.map(item => `<div class="weather-slot" title="${escapeHTML(item.weather_desc || '')}"><span>${formatTime(item.local_datetime)}</span><img src="${escapeHTML(item.image || '')}" alt=""><span class="weather-slot-temp">${escapeHTML(item.t ?? '-')}°</span></div>`).join('')}
+            ${day.map(item => `<div class="weather-slot" title="${escapeHTML(item.weather_desc || '')}"><span>${formatTime(item.local_datetime)}</span>${weatherConditionIcon(item.weather_desc)}<span class="weather-slot-temp">${escapeHTML(item.t ?? '-')}°</span></div>`).join('')}
           </div>
         </article>
       `;

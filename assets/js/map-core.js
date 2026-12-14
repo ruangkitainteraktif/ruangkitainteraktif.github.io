@@ -7432,8 +7432,7 @@ const SAWAH_COLOR = '#87cf15';
         { subcat: 'Pengamatan iklim BMKG', layers: [
           { id: 'toggleBmkgCurahHujan', label: 'Curah Hujan (BMKG)' },
           { id: 'toggleBmkgHariHujan', label: 'Hari Hujan (BMKG)' },
-          { id: 'toggleBmkgNormalHujan', label: 'Normal Curah Hujan Bulanan (BMKG)' },
-          { id: 'bmkgLightningLink', label: 'Monitoring Sambaran Petir Real-time (BMKG)', href: 'https://lightning.bmkg.go.id/map/monitoring' }
+          { id: 'toggleBmkgNormalHujan', label: 'Normal Curah Hujan Bulanan (BMKG)' }
         ]}
       ]
     },

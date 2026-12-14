@@ -6018,6 +6018,7 @@
       height: 54px;
       object-fit: contain;
     }
+    .weather-now-icon { width: 54px; height: 54px; flex: 0 0 54px; }
     .weather-now-temp {
       font-size: 32px;
       font-weight: 700;
@@ -6132,7 +6133,7 @@
       color: #16466c;
     }
     .weather-slot:hover { background: #edf7ff; }
-    .weather-slot img { display: block; width: 25px; height: 25px; margin: 2px auto; object-fit: contain; }
+    .weather-slot img, .weather-slot .weather-condition-icon { display: block; width: 25px; height: 25px; margin: 2px auto; object-fit: contain; }
     .weather-slot-temp { color: #145b93; font-weight: 700; }
     .weather-source { color: #567; text-align: center; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -19226,6 +19227,11 @@ body:is(
 .wofi-product-list dt { color: var(--text-primary); font-weight: 700; }
 .wofi-product-list dd { margin: 2px 0 0; }
 .wofi-product-info-content > .wofi-product-note { margin: 8px 0 0; color: var(--text-tertiary); font-size: 9px; }
+.wofi-climate-fallback { margin: 0 0 10px; }
+.wofi-climate-fallback a { color: var(--accent-primary, #087f9c); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.wofi-climate-fallback a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+.wofi-climate-embed { overflow: hidden; min-height: 380px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); }
+.wofi-climate-embed iframe { display: block; width: 100%; height: min(68vh, 620px); min-height: 380px; border: 0; background: #fff; }
 .gpx-anim-map-overlay.gpx-anim-minimized {
   position: fixed !important;
   top: auto !important;
