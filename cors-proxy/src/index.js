@@ -57,6 +57,7 @@ const ALLOWED_HOST_SUFFIXES = [
   "dishub.cradnu.com",
   "36.66.208.101",
   "open-meteo.com",
+  "meteojuanda.id",
   "api.aladhan.com",
   "api.bmkg.go.id",
   "data.bmkg.go.id",
