@@ -58,6 +58,7 @@
   var volcanoDataPromise = null;
   var nearbyCctv = [], cctvMarkerLayer = null, cctvMarkersVisible = false, nearbyCctvLoading = false;
   var cctvGeoJsonPromise = null;
+  var nearbyPorts = [], nearbyPortsLoading = false, bmkgPortsPromise = null, selectedPortCode = '', portMarkerLayer = null;
   var insightState = {};
   var fieldNames = {
     NAMOBJ: 'Nama', UMUROBJ: 'Umur geologi', SIMOBJ: 'Simbol', FCODE: 'Kode',
@@ -99,6 +100,7 @@
       '<div class="gi-summary-list">' +
         row('☂', 'Hujan', weather.rain || 'Memuat…', weather.rainNote || 'Prakiraan titik lokasi', weather.rainTone || 'blue') +
         row('☀', 'UV', weather.uvIndex || weather.uv || 'Memuat…', weather.uvIndex ? weather.uv : 'Indeks UV harian · model prakiraan', weather.uvTone || 'orange') +
+        row('⚠', 'Peringatan dini', insightState.nowcasting && insightState.nowcasting.value || 'Memuat…', insightState.nowcasting && insightState.nowcasting.detail || 'Peringatan aktif BMKG · titik lokasi', insightState.nowcasting && insightState.nowcasting.tone || 'orange') +
         row('≋', 'AQI (PM2.5)', insightState.aqi && insightState.aqi.value || 'Memuat…', insightState.aqi && insightState.aqi.detail || 'Indeks kualitas udara', insightState.aqi && insightState.aqi.tone || 'gold') +
         row('⌁', 'Elevasi', insightState.elevation && insightState.elevation.value || 'Memuat…', 'Model elevasi global · estimasi', 'slate') +
         row('◈', 'Tutupan lahan', insightState.landcover && insightState.landcover.value || 'Memuat…', 'Sentinel‑2 · resolusi 10 m', 'green') +
@@ -117,6 +119,7 @@
         row('&#128167;', 'Sumber air PU', insightState.sumberair && insightState.sumberair.value || 'Memuat…', insightState.sumberair && insightState.sumberair.detail || '7 jenis data Kementerian PU · radius 5 km', 'blue') +
       '</div>' +
       '<div class="gi-summary-utility"><h3>Utilitas sekitar</h3>' +
+        row('&#9875;', 'Pelabuhan terdekat', insightState.pelabuhan && insightState.pelabuhan.value || 'Memuat…', insightState.pelabuhan && insightState.pelabuhan.detail || 'Stasiun cuaca pelabuhan BMKG Maritim', insightState.pelabuhan && insightState.pelabuhan.tone || 'blue') +
         row('&#128249;', 'CCTV terdekat', insightState.cctv && insightState.cctv.value || 'Memuat…', insightState.cctv && insightState.cctv.detail || 'GeoWatch · radius 1 km', 'blue') +
       '</div>' +
       '<p class="gi-insight-footnote">Cuaca dan kualitas udara merupakan estimasi model. Risiko mengikuti cakupan peta sumber.</p>' +
@@ -260,6 +263,89 @@
       toggle.textContent = cctvMarkersVisible ? 'Sembunyikan' : 'Tampilkan';
       toggle.setAttribute('aria-pressed', cctvMarkersVisible ? 'true' : 'false');
     }
+  }
+
+  function renderNearbyPorts(token) {
+    if (token !== requestId) return;
+    var count = document.querySelector('[data-gi-port-count]');
+    var list = document.querySelector('[data-gi-port-list]');
+    if (count) count.textContent = nearbyPortsLoading ? 'Memuat lokasi pelabuhan BMKG…' : nearbyPorts.length
+      ? 'Menampilkan ' + nearbyPorts.length + ' pelabuhan terdekat dari titik pilihan.'
+      : 'Data pelabuhan terdekat tidak ditemukan.';
+    if (list) list.innerHTML = nearbyPortsLoading ? '<p class="gi-muted">Mencari pelabuhan terdekat…</p>' : nearbyPorts.length
+      ? '<ul class="gi-port-list">' + nearbyPorts.map(function (item, index) {
+        var selected = String(item.code) === selectedPortCode;
+        return '<li><button type="button" class="gi-port-select' + (selected ? ' is-selected' : '') + '" data-gi-port-select="' + esc(item.code) + '" aria-pressed="' + (selected ? 'true' : 'false') + '"><span class="gi-port-rank" aria-hidden="true">' + (index + 1) + '</span><span class="gi-port-copy"><b>' + esc(item.name) + '</b><small>' + esc(item.province || 'Indonesia') + ' · ' + item.distance.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km</small></span><span class="gi-port-action">' + (selected ? 'Ditandai' : 'Lihat di peta') + '</span>' + (index === 0 ? '<span class="gi-port-nearest">Terdekat</span>' : '') + '</button></li>';
+      }).join('') + '</ul>'
+      : '<p class="gi-muted">Coba pilih titik lain untuk melihat pelabuhan terdekat.</p>';
+  }
+
+  function clearNearbyPortMarker() {
+    var activeMap = window.map || window._map;
+    if (!portMarkerLayer) return;
+    if (activeMap && activeMap.hasLayer(portMarkerLayer)) activeMap.removeLayer(portMarkerLayer);
+    portMarkerLayer.clearLayers();
+  }
+
+  function showNearbyPort(code) {
+    var port = nearbyPorts.find(function (item) { return String(item.code) === String(code); });
+    if (!port) return;
+    selectedPortCode = String(port.code);
+    renderNearbyPorts(requestId);
+    var activeMap = window.map || window._map;
+    if (!activeMap || !window.L) return;
+    if (!portMarkerLayer) portMarkerLayer = window.L.layerGroup();
+    portMarkerLayer.clearLayers();
+    var icon = window.L.divIcon({
+      className: 'gi-port-marker-wrap',
+      html: '<span class="gi-port-marker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m0-15 6 5-6 2-6-2 6-5Zm-9 14c3 2 5 2 9 0s6-2 9 0"/></svg></span>',
+      iconSize: [36, 36], iconAnchor: [18, 30], popupAnchor: [0, -27]
+    });
+    var marker = window.L.marker([port.lat, port.lng], { icon: icon, title: port.name, alt: 'Pelabuhan ' + port.name }).addTo(portMarkerLayer);
+    marker.bindPopup('<b>' + esc(port.name) + '</b><br>' + esc(port.province || 'Indonesia') + '<br>' + port.distance.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' km dari pin');
+    portMarkerLayer.addTo(activeMap);
+    if (typeof activeMap.flyTo === 'function') activeMap.flyTo([port.lat, port.lng], Math.max(activeMap.getZoom(), 13), { duration: 0.7 });
+    marker.openPopup();
+  }
+
+  function loadNearbyPorts(point, token) {
+    nearbyPorts = [];
+    nearbyPortsLoading = true;
+    selectedPortCode = '';
+    clearNearbyPortMarker();
+    setInsight('pelabuhan', 'Memuat…', 'Lokasi pelabuhan BMKG Maritim');
+    renderNearbyPorts(token);
+    if (!bmkgPortsPromise) {
+      bmkgPortsPromise = withTimeout('https://maritim.bmkg.go.id/marine2026-data/meta/pelabuhan.json', 12000)
+        .then(function (data) {
+          return (data.features || []).map(function (feature) {
+            var props = feature.properties || {}, coords = feature.geometry && feature.geometry.coordinates || [];
+            return { code: props.code || '', name: props.name || 'Pelabuhan', province: props.province || '', lng: Number(coords[0]), lat: Number(coords[1]) };
+          }).filter(function (item) { return Number.isFinite(item.lat) && Number.isFinite(item.lng); });
+        }).catch(function (error) {
+          bmkgPortsPromise = null;
+          throw error;
+        });
+    }
+    bmkgPortsPromise.then(function (ports) {
+      if (token !== requestId) return;
+      nearbyPorts = ports.map(function (port) {
+        return Object.assign({}, port, { distance: pointDistanceKm(point.lat, point.lng, port.lat, port.lng) });
+      }).filter(function (port) { return Number.isFinite(port.distance); })
+        .sort(function (a, b) { return a.distance - b.distance; }).slice(0, 5);
+      nearbyPortsLoading = false;
+      var nearest = nearbyPorts[0];
+      setInsight('pelabuhan', nearest ? nearest.distance.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km' : 'Tidak ditemukan', nearest
+        ? nearest.name + (nearest.province ? ' · ' + nearest.province : '') + ' · BMKG Maritim'
+        : 'Data koordinat pelabuhan BMKG tidak tersedia', { tone: nearest ? 'blue' : 'slate' });
+      renderNearbyPorts(token);
+    }).catch(function () {
+      if (token !== requestId) return;
+      nearbyPortsLoading = false;
+      nearbyPorts = [];
+      setInsight('pelabuhan', 'Gagal dimuat', 'Data pelabuhan BMKG Maritim tidak dapat diakses', { tone: 'slate' });
+      renderNearbyPorts(token);
+    });
   }
 
   function loadNearbyCctv(point, token) {
@@ -962,6 +1048,127 @@
     return '<span class="gi-bmkg-icon' + className + '" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">' + svg + '</svg></span>';
   }
 
+  function formatNowcastingDate(value) {
+    if (value == null || value === '') return 'Tidak tersedia';
+    var date = new Date(typeof value === 'number' ? value : Date.parse(value));
+    if (!Number.isFinite(date.getTime())) return String(value);
+    return new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      hourCycle: 'h23', timeZone: 'Asia/Jakarta'
+    }).format(date) + ' WIB';
+  }
+
+  function formatNowcastingCategory(value) {
+    var label = String(value == null ? '' : value).trim();
+    var key = label.toLowerCase().replace(/[\s_-]+/g, '');
+    var labels = {
+      'hujansedanglebat': 'Hujan sedang hingga lebat',
+      'kilat/petir': 'Kilat dan petir',
+      'anginkencang': 'Angin kencang'
+    };
+    if (labels[key]) return labels[key];
+    return label
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s*\/\s*/g, ' dan ')
+      .replace(/\s+/g, ' ')
+      .replace(/^./, function (first) { return first.toUpperCase(); });
+  }
+
+  function nowcastingCategoryValues(value) {
+    if (Array.isArray(value)) return value.map(formatNowcastingCategory).filter(Boolean);
+    var source = String(value == null ? '' : value).trim();
+    if (!source) return [];
+    try {
+      var parsed = JSON.parse(source);
+      if (Array.isArray(parsed)) return parsed.map(formatNowcastingCategory).filter(Boolean);
+    } catch (error) { /* BMKG may serialize arrays with single quotes. */ }
+    source = source.replace(/^\[|\]$/g, '');
+    return source.split(/\s*,\s*/).map(function (part) {
+      return formatNowcastingCategory(part.replace(/^['\"]|['\"]$/g, '').trim());
+    }).filter(Boolean);
+  }
+
+  function nowcastingCategoryIcon(category) {
+    var key = category.toLowerCase();
+    if (/hujan/.test(key)) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15.5h10a4 4 0 0 0 .2-8A6 6 0 0 0 5.5 9a3.5 3.5 0 0 0 1.5 6.5Z"/><path d="m8 18-1 2m6-2-1 2m6-2-1 2"/></svg>';
+    if (/kilat|petir/.test(key)) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z"/></svg>';
+    if (/angin/.test(key)) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h7a2 2 0 1 1-2 2"/></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 17H3l9-17Z"/><path d="M12 9v5m0 3h.01"/></svg>';
+  }
+
+  function renderNowcastingCategories(value) {
+    var items = nowcastingCategoryValues(value);
+    if (!items.length) items = ['Tidak tersedia'];
+    return '<div class="gi-nowcasting-categories">' + items.map(function (category) {
+      var type = /hujan/i.test(category) ? 'rain' : /kilat|petir/i.test(category) ? 'storm' : /angin/i.test(category) ? 'wind' : 'other';
+      return '<span class="gi-nowcasting-category gi-nowcasting-category-' + type + '">' + nowcastingCategoryIcon(category) + '<b>' + esc(category) + '</b></span>';
+    }).join('') + '</div>';
+  }
+
+  function loadNowcastingWarning(point, token) {
+    var target = document.getElementById('gi-climate-nowcasting');
+    if (!target || !point) return;
+    var serviceUrl = 'https://nowcasting.bmkg.go.id/arcgis/rest/services/production/nowcasting_publik_phase2/MapServer/2/query';
+    var geometry = JSON.stringify({ x: Number(point.lng), y: Number(point.lat), spatialReference: { wkid: 4326 } });
+    var params = new URLSearchParams({
+      geometry: geometry,
+      geometryType: 'esriGeometryPoint',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      outFields: 'namakecamatan,namakotakab,namaprovinsi,kategoridampak,waktuberlaku,waktuberakhir,tipearea,approval,indeksrisiko,upt,laporanlapangan',
+      returnGeometry: 'false',
+      resultRecordCount: '25',
+      f: 'json'
+    });
+    var url = serviceUrl + '?' + params.toString();
+    function request(requestUrl) {
+      return withTimeout(requestUrl, 12000).then(function (data) {
+        if (data.error) throw new Error(data.error.message || 'Permintaan Nowcasting gagal');
+        return data;
+      });
+    }
+    request(url).catch(function () {
+      return request('https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url));
+    }).then(function (data) {
+      if (token !== requestId) return;
+      var now = Date.now();
+      var features = (data.features || []).map(function (feature) { return feature.attributes || {}; }).filter(function (item) {
+        var end = item.waktuberakhir == null ? NaN : Number(item.waktuberakhir);
+        return !Number.isFinite(end) || end >= now;
+      });
+      var categories = Array.from(new Set(features.reduce(function (all, item) { return all.concat(nowcastingCategoryValues(item.kategoridampak)); }, [])));
+      var note = features.length
+        ? (categories.join(', ') || 'Peringatan cuaca aktif') + (features.length > 1 ? ' · ' + features.length + ' area' : '')
+        : 'Tidak ada peringatan aktif pada titik ini';
+      setInsight('nowcasting', features.length ? (features.length + ' peringatan') : 'Tidak ada', note, { tone: features.length ? 'red' : 'green' });
+      var html = '<article class="gi-result gi-nowcasting-result"><h3>Peringatan dini cuaca BMKG</h3>';
+      if (!features.length) {
+        html += '<p class="gi-muted">Tidak ada area peringatan dini aktif yang mencakup titik ini.</p>';
+      } else {
+        features.forEach(function (item) {
+          html += '<section class="gi-nowcasting-item">'
+            + '<h4>' + esc(item.namakecamatan || 'Wilayah terdampak') + ', ' + esc(item.namakotakab || '') + '</h4>'
+            + '<div class="gi-nowcasting-category-panel"><strong class="gi-nowcasting-category-label"><span aria-hidden="true">⚠</span> Dampak cuaca</strong>' + renderNowcastingCategories(item.kategoridampak) + '</div>'
+            + '<div class="gi-row"><span>Tipe area</span><b>' + esc(item.tipearea || 'Tidak tersedia') + '</b></div>'
+            + '<div class="gi-row"><span>Berlaku mulai</span><b>' + esc(formatNowcastingDate(item.waktuberlaku)) + '</b></div>'
+            + '<div class="gi-row"><span>Berakhir</span><b>' + esc(formatNowcastingDate(item.waktuberakhir)) + '</b></div>';
+          if (item.indeksrisiko != null) html += '<div class="gi-row"><span>Indeks risiko</span><b>' + esc(Number(item.indeksrisiko).toLocaleString('id-ID', { maximumFractionDigits: 2 })) + '</b></div>';
+          if (item.laporanlapangan) html += '<p class="gi-muted">' + esc(item.laporanlapangan) + '</p>';
+          html += '</section>';
+        });
+      }
+      html += '<span class="gi-source">Sumber: <a href="https://nowcasting.bmkg.go.id/arcgis/rest/services/production/nowcasting_publik_phase2/MapServer/2" target="_blank" rel="noopener noreferrer">BMKG Nowcasting</a></span></article>';
+      var currentTarget = document.getElementById('gi-climate-nowcasting');
+      if (currentTarget) currentTarget.innerHTML = html;
+    }).catch(function () {
+      if (token !== requestId) return;
+      setInsight('nowcasting', 'Tidak tersedia', 'Layanan Nowcasting BMKG belum merespons', { tone: 'slate' });
+      var currentTarget = document.getElementById('gi-climate-nowcasting');
+      if (currentTarget) currentTarget.innerHTML = '<article class="gi-result gi-nowcasting-result"><h3>Peringatan dini cuaca BMKG</h3><p class="gi-muted">Data peringatan dini belum dapat dimuat.</p><span class="gi-source">Sumber: BMKG Nowcasting</span></article>';
+    });
+  }
+
   function loadBmkgClimate(address, token) {
     var host = document.getElementById('gi-climate-bmkg');
     if (!host) return;
@@ -1016,7 +1223,8 @@
       + '&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code'
       + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max'
       + '&timezone=auto&forecast_days=1';
-    host.innerHTML = '<div id="gi-climate-openmeteo"><p class="gi-loading">Memuat cuaca saat ini…</p></div><div id="gi-climate-bmkg"><p class="gi-loading">Mencari prakiraan BMKG untuk wilayah…</p></div>';
+    host.innerHTML = '<div id="gi-climate-openmeteo"><p class="gi-loading">Memuat cuaca saat ini…</p></div><div id="gi-climate-nowcasting"><p class="gi-loading">Memeriksa peringatan dini cuaca…</p></div><div id="gi-climate-bmkg"><p class="gi-loading">Mencari prakiraan BMKG untuk wilayah…</p></div>';
+    loadNowcastingWarning(point, token);
     withTimeout(url, 10000).then(function (data) {
       if (token !== requestId) return;
       var c = data.current || {}, d = data.daily || {};
@@ -1079,7 +1287,10 @@
       });
     }
     if (id === 'agri' && current && window.GeoIntelAgriculture) window.GeoIntelAgriculture.load(current, requestId);
-    if (id === 'utility' && current) renderNearbyCctv(requestId);
+    if (id === 'utility' && current) {
+      renderNearbyPorts(requestId);
+      renderNearbyCctv(requestId);
+    }
   }
 
   function open(lat, lng) {
@@ -1144,6 +1355,7 @@
       window.GeoIntelAgriculture.load(point, token);
     }
     loadNearbyCctv(point, token);
+    loadNearbyPorts(point, token);
     selectCategory('insight');
   }
 
@@ -1164,6 +1376,7 @@
       var download = event.target.closest('[data-gi-boundary-download]');
       var cctvToggle = event.target.closest('[data-gi-cctv-toggle]');
       var cctvOpen = event.target.closest('[data-gi-cctv-open]');
+      var portSelect = event.target.closest('[data-gi-port-select]');
       if (gpsButton) updateFromGps(gpsButton);
       else if (copyCoordinates) copyCurrentCoordinates(copyCoordinates);
       else if (openCategory) selectCategory(openCategory.getAttribute('data-gi-open'));
@@ -1171,6 +1384,7 @@
       else if (show) showSelectedBoundary();
       else if (download) exportSelectedBoundary(download);
       else if (cctvToggle) toggleNearbyCctvMarkers(cctvToggle);
+      else if (portSelect) showNearbyPort(portSelect.getAttribute('data-gi-port-select'));
       else if (cctvOpen) {
         var cctvApi = window.GeoWatchCCTV;
         var selectedCctv = nearbyCctv.find(function (item) { return String(item.id) === cctvOpen.getAttribute('data-gi-cctv-open'); });

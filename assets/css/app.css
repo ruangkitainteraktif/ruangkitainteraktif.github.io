@@ -18212,6 +18212,17 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .geointel-sheet-body { min-height: 0; flex: 1; overflow: auto; padding: 0 16px 16px; overscroll-behavior: contain; }
 .gi-result { margin: 12px 0 10px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary, var(--bg-primary)); }
 .gi-result h3 { margin: 0 0 9px; font-size: 12px; }
+.gi-nowcasting-item + .gi-nowcasting-item { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border-color); }
+.gi-nowcasting-item h4 { margin: 0 0 5px; font-size: 11px; }
+.gi-nowcasting-category-panel { margin: 8px 0 10px; padding: 9px 10px; border: 1px solid #f3d28b; border-left: 3px solid #e59b16; border-radius: 9px; background: linear-gradient(110deg, #fff8e8, #fffdf7); }
+.gi-nowcasting-category-label { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; color: #80520b; font-size: 10px; }
+.gi-nowcasting-category-label span { display: grid; width: 16px; height: 16px; place-items: center; border-radius: 50%; background: #fef0c2; color: #b56a00; font-size: 11px; }
+.gi-nowcasting-categories { display: flex; flex-wrap: wrap; gap: 6px; }
+.gi-nowcasting-category { display: inline-flex; min-height: 28px; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #d8e3ea; border-radius: 8px; background: #fff; color: #334155; font-size: 10px; line-height: 1.25; }
+.gi-nowcasting-category svg { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gi-nowcasting-category-rain { border-color: #bfdbfe; background: #eff6ff; color: #1d5d9b; }
+.gi-nowcasting-category-storm { border-color: #fcd38d; background: #fff7e6; color: #a85d00; }
+.gi-nowcasting-category-wind { border-color: #99e2d5; background: #effcf8; color: #087e70; }
 .gi-bmkg-result > .gi-muted { margin: -3px 0 8px; font-size: 10px; }
 .gi-population-source-note { margin: 11px 0 0; }
 .gi-bmkg-period { display: grid; grid-template-columns: 60px 30px minmax(0, 1fr) 42px; grid-template-rows: auto auto; align-items: center; gap: 4px 8px; min-height: 62px; padding: 9px 0; border-top: 1px solid var(--border-color); }
@@ -18385,6 +18396,25 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-cctv-list li b { overflow: hidden; color: var(--text-primary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .gi-cctv-list li small { color: var(--text-tertiary); font-size: 9px; }
 .gi-cctv-list li button { flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 1px solid var(--border-color); border-radius: 7px; color: var(--text-primary); background: var(--bg-primary); font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
+.gi-port-list-wrap { max-height: 240px; }
+.gi-port-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.gi-port-list li { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--border-color); }
+.gi-port-list li { display: block; padding: 0; }
+.gi-port-select { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 4px; border: 1px solid transparent; border-bottom-color: var(--border-color); border-radius: 8px; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.gi-port-list li:last-child .gi-port-select { border-bottom-color: transparent; }
+.gi-port-select:hover, .gi-port-select:focus-visible { border-color: #9ad7dc; background: #f2fbfc; outline: none; }
+.gi-port-select.is-selected { border-color: #46b6be; background: #e9f8f9; box-shadow: inset 3px 0 #07838b; }
+.gi-port-action { flex: 0 0 auto; color: #087e86; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.gi-port-marker-wrap { border: 0; background: transparent; }
+.gi-port-marker { display: grid; width: 34px; height: 34px; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #087e86; box-shadow: 0 2px 12px rgba(8,126,134,.5), 0 0 0 5px rgba(8,126,134,.2); }
+.gi-port-marker svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme="dark"] .gi-port-select:hover, [data-theme="dark"] .gi-port-select:focus-visible, [data-theme="dark"] .gi-port-select.is-selected { background: rgba(8,126,134,.18); }
+.gi-port-list li:last-child { border-bottom: 0; }
+.gi-port-rank { display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: #e6f5f6; color: #087e86; font-size: 10px; font-weight: 800; }
+.gi-port-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.gi-port-copy b { overflow: hidden; color: var(--text-primary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.gi-port-copy small { color: var(--text-tertiary); font-size: 9px; }
+.gi-port-nearest { flex: 0 0 auto; padding: 3px 6px; border-radius: 20px; background: #e8f5e9; color: #28733c; font-size: 8px; font-weight: 750; }
 .gi-cctv-marker-wrap { border: 0; background: transparent; }
 .gi-cctv-marker { display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #087f89; box-shadow: 0 2px 8px rgba(15,48,51,.35); font-size: 14px; }
 .gi-summary-food-link { margin-top: 5px; }

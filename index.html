@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261213-dynamic-sheet-pills-v1">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261214-nearby-ports-v2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1140,6 +1140,12 @@
         <article class="gi-result gi-agri-card" data-ga-card="sumur"><div class="gi-agri-card-head"><h3>Sumur</h3><button type="button" data-ga-toggle="sumur" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
       </section>
       <section data-gi-panel="utility" id="gi-panel-utility" role="tabpanel" hidden>
+        <article class="gi-result gi-food-market-card gi-utility-port-card">
+          <div class="gi-food-market-head"><div><h3>Pelabuhan terdekat</h3><p class="gi-food-meta">Pilih pelabuhan untuk melihat lokasinya di peta.</p></div></div>
+          <p class="gi-food-market-count" data-gi-port-count>Pilih lokasi untuk mencari pelabuhan terdekat.</p>
+          <div class="gi-food-market-list gi-port-list-wrap" data-gi-port-list></div>
+          <span class="gi-source">Sumber: <a href="https://maritim.bmkg.go.id/marine2026-data/meta/pelabuhan.json" target="_blank" rel="noopener noreferrer">BMKG Maritim</a></span>
+        </article>
         <article class="gi-result gi-food-market-card gi-utility-cctv-card">
           <div class="gi-food-market-head"><div><h3>CCTV sekitar</h3><p class="gi-food-meta">Titik CCTV GeoWatch dalam radius 1 km dari lokasi pilihan.</p></div><button type="button" data-gi-cctv-toggle aria-pressed="false">Tampilkan</button></div>
           <p class="gi-food-market-count" data-gi-cctv-count>Pilih lokasi untuk mencari CCTV terdekat.</p>
@@ -4621,7 +4627,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <!-- sheet-drag.js SEQBELUM map-core.js: map-core, hotspot,
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
-    <script src="assets/js/sheet-drag.js?v=20261213-dynamic-sheet-pills-v1"></script>
+    <script src="assets/js/sheet-drag.js?v=20261214-geointel-minimize-pill-v1"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
   <script src="assets/js/map-core.js?v=20261214-radar-source-fallback-v1"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
@@ -4694,7 +4700,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261214-bmkg-location-match-v2"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261214-nearby-ports-v2"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>

@@ -166,9 +166,15 @@
     if (!b) return;
     var min = cfg.labelMin || 'Minimalkan panel';
     var buka = cfg.labelOpen || 'Perluas panel';
-    var now = isMinimized(cfg.id) ? buka : min;
+    var minimized = isMinimized(cfg.id);
+    var now = minimized ? buka : min;
     b.setAttribute('aria-label', now);
+    b.setAttribute('aria-expanded', isOpen(cfg.id) && !minimized ? 'true' : 'false');
     b.title = now;
+    if (cfg.id === 'geointel') {
+      var iconPath = b.querySelector('svg path');
+      if (iconPath) iconPath.setAttribute('d', minimized ? 'M5 12h14M12 5v14' : 'M5 12h14');
+    }
   }
 
   function isOpen(id) {
@@ -310,7 +316,7 @@
     if (!isOpen(id)) { if (!(opsi && opsi.paksa)) return; buka(id, { jaga: true }); }
     keTengah(cfg);
     if (e.classList) e.classList.remove('is-dragging');
-    if (id === 'catalog-popup' || id === 'attr' || id === 'lg') {
+    if (id === 'catalog-popup' || id === 'attr' || id === 'lg' || id === 'geointel') {
       e.style.removeProperty('width');
       e.style.removeProperty('max-width');
     }
@@ -339,7 +345,7 @@
     }
     kelas(cfg, cfg.minClass, false);
     setBody(cfg, cfg.bodyMin, false);
-    if (id === 'catalog-popup' || id === 'attr' || id === 'lg') {
+    if (id === 'catalog-popup' || id === 'attr' || id === 'lg' || id === 'geointel') {
       var resizedWidth = parseFloat(e.style.getPropertyValue('--desktop-sheet-width'));
       if (isFinite(resizedWidth) && resizedWidth >= 240) {
         e.style.setProperty('width', resizedWidth + 'px', 'important');
