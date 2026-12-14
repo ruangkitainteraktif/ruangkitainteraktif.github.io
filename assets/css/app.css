@@ -18399,7 +18399,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-port-list-wrap { max-height: 240px; }
 .gi-port-list { margin: 8px 0 0; padding: 0; list-style: none; }
 .gi-port-list li { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--border-color); }
-.gi-port-list li { display: block; padding: 0; }
+.gi-port-list li { display: block; padding: 0; border-bottom: 0; }
 .gi-port-select { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 4px; border: 1px solid transparent; border-bottom-color: var(--border-color); border-radius: 8px; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .gi-port-list li:last-child .gi-port-select { border-bottom-color: transparent; }
 .gi-port-select:hover, .gi-port-select:focus-visible { border-color: #9ad7dc; background: #f2fbfc; outline: none; }

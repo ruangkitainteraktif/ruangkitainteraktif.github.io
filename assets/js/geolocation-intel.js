@@ -1400,6 +1400,8 @@
       onClose: function () {
         requestId++;
         disasterLoadToken = 0;
+        selectedPortCode = '';
+        clearNearbyPortMarker();
         if (window.GeoLokasi && typeof window.GeoLokasi.hapusPinMarker === 'function') {
           window.GeoLokasi.hapusPinMarker();
         }
