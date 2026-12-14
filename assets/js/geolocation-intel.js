@@ -909,25 +909,37 @@
 
   function matchBmkgLocation(address, locations) {
     if (!address) return null;
-    var levels = [
-      { key: 'provinsi', value: address.Region },
-      { key: 'kabkota', value: address.Subregion || address.MetroArea },
-      { key: 'kecamatan', value: address.City || address.District },
-      { key: 'desa', value: address.Neighborhood || address.PlaceName }
-    ];
-    function norm(value) { return normalizePlace(value); }
+    function norm(value) {
+      return normalizePlace(value).replace(/^(desa|kelurahan|kel|kecamatan|kec)/, '');
+    }
+    function narrow(pool, values, key) {
+      for (var i = 0; i < values.length; i++) {
+        var needle = norm(values[i]);
+        if (!needle) continue;
+        var exact = pool.filter(function (item) { return norm(item[key]) === needle; });
+        if (exact.length) return exact;
+      }
+      return pool;
+    }
     var pool = locations;
-    levels.forEach(function (level) {
-      var needle = norm(level.value);
-      if (!needle) return;
-      var matches = pool.filter(function (item) {
-        var candidate = norm(item[level.key]);
-        return candidate && (candidate === needle || candidate.indexOf(needle) !== -1 || needle.indexOf(candidate) !== -1);
-      });
-      if (matches.length) pool = matches;
-      else if (level.key === 'provinsi') pool = [];
-    });
-    return pool[0] || null;
+    pool = narrow(pool, [address.Region], 'provinsi');
+    pool = narrow(pool, [address.Subregion, address.MetroArea], 'kabkota');
+
+    // Nama desa adalah kunci utama. Jangan diam-diam memilih desa pertama
+    // di kecamatan ketika geocoder memberi nama lokal yang tidak cocok.
+    var villageValues = [address.Neighborhood, address.PlaceName, address.District, address.City];
+    var villageMatches = [];
+    for (var j = 0; j < villageValues.length; j++) {
+      var villageName = norm(villageValues[j]);
+      if (!villageName) continue;
+      villageMatches = pool.filter(function (item) { return norm(item.desa) === villageName; });
+      if (villageMatches.length) break;
+    }
+    if (!villageMatches.length) return null;
+
+    var districtValues = [address.City, address.District];
+    var districtMatches = narrow(villageMatches, districtValues, 'kecamatan');
+    return districtMatches[0] || villageMatches[0] || null;
   }
 
   function bmkgWeatherIcon(period) {
