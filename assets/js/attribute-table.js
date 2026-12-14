@@ -894,9 +894,14 @@
   }
 
   function exportAttrCsv(features, props) {
-    var rows = [props];
+    var aliases = _currentLayer && _currentLayer.config && _currentLayer.config.fieldAliases || {};
+    var formatters = _currentLayer && _currentLayer.config && _currentLayer.config.fieldFormatters || {};
+    var rows = [props.map(function (prop) { return aliases[prop] || prop; })];
     features.forEach(function (feature) {
-      rows.push(props.map(function (prop) { return feature && feature[prop] != null ? feature[prop] : ''; }));
+      rows.push(props.map(function (prop) {
+        var value = feature && feature[prop] != null ? feature[prop] : '';
+        return typeof formatters[prop] === 'function' ? formatters[prop](value) : value;
+      }));
     });
     var csv = '\uFEFF' + rows.map(function (row) {
       return row.map(function (value) { return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"'; }).join(',');
@@ -1423,7 +1428,8 @@
     html += '<th class="at-th-no">No</th>';
     props.forEach(function (p) {
       var active = _sortField === p;
-      html += '<th class="at-sortable" data-sort-field="' + escAttr(p) + '" aria-sort="' + (active ? (_sortDirection === 1 ? 'ascending' : 'descending') : 'none') + '">' + escAttr(p) + (active ? (_sortDirection === 1 ? ' ▲' : ' ▼') : ' ↕') + '</th>';
+      var fieldLabel = _currentLayer.config.fieldAliases && _currentLayer.config.fieldAliases[p] || p;
+      html += '<th class="at-sortable" data-sort-field="' + escAttr(p) + '" aria-sort="' + (active ? (_sortDirection === 1 ? 'ascending' : 'descending') : 'none') + '">' + escAttr(fieldLabel) + (active ? (_sortDirection === 1 ? ' ▲' : ' ▼') : ' ↕') + '</th>';
     });
     html += '</tr></thead>';
     html += '<tbody>';
@@ -1435,6 +1441,8 @@
       html += '<td class="at-td-no">' + (start + i + 1) + '</td>';
       props.forEach(function (p) {
         var val = f[p];
+        var formatters = _currentLayer.config.fieldFormatters || {};
+        if (val != null && typeof formatters[p] === 'function') val = formatters[p](val);
         if (p === 'ga_status') {
           var labels = { 1: 'Normal', 2: 'Waspada', 3: 'Siaga', 4: 'Awas' };
           val = labels[val] || val || '-';

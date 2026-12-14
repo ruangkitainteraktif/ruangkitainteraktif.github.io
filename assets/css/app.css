@@ -6825,6 +6825,9 @@
       color: #aaa;
       font-weight: 500;
     }
+    .bmkg-nowcasting-popup .agol-popup-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bmkg-nowcasting-table-btn { padding: 5px 9px; border: 1px solid #0e7490; border-radius: 6px; background: #fff; color: #0e7490; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .bmkg-nowcasting-table-btn:hover { background: #ecfeff; }
     .hotspot-popup-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
     .hotspot-popup-report { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border-radius: 6px; background: #b91c1c; color: #fff; font-size: 10px; font-weight: 600; text-decoration: none; }
     .hotspot-popup-report:hover { background: #991b1b; }
@@ -19192,6 +19195,14 @@ body:is(
 .wofi-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-primary); font-size: 12px; }
 .wofi-section-heading > strong { font-size: 12px; font-weight: 700; }
 .wofi-section-help { margin: 5px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
+.wofi-nowcasting-quick { display: flex; justify-content: center; gap: 12px; margin: 10px 0 2px; padding: 12px; border: 1px solid #bae6fd; border-radius: 14px; background: linear-gradient(135deg, #f0f9ff, #ecfeff); box-shadow: 0 5px 16px rgba(14, 116, 144, .12); }
+.wofi-nowcasting-icon-option { position: relative; display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer; }
+.wofi-nowcasting-icon-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.wofi-nowcasting-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #cbd5e1; border-radius: 13px; background: #fff; color: #0e7490; box-shadow: 0 2px 5px rgba(15, 23, 42, .08); transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease; }
+.wofi-nowcasting-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wofi-nowcasting-icon-option:hover .wofi-nowcasting-icon { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(14, 116, 144, .2); }
+.wofi-nowcasting-icon-option input:checked + .wofi-nowcasting-icon { border-color: #0e7490; background: #0e7490; color: #fff; box-shadow: 0 0 0 3px rgba(14, 116, 144, .16), 0 5px 12px rgba(14, 116, 144, .2); }
+.wofi-nowcasting-icon-option input:focus-visible + .wofi-nowcasting-icon { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .wofi-bmkg-basemap-host .lc-bm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 0 0; }
 .wofi-bmkg-basemap-host .lc-bm-card { min-width: 0; }
 .wofi-donation-banner { margin: 8px 0 4px !important; }
