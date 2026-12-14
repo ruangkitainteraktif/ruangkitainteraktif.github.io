@@ -19207,6 +19207,28 @@ body:is(
 .wofi-radar-legend-bar { height: 12px; border-radius: 4px; background: linear-gradient(90deg, #00ecec 0%, #00a0f6 16%, #0000f6 28%, #00c800 42%, #ffff00 58%, #ff9000 72%, #ff0000 84%, #d60000 92%, #ff00ff 100%); }
 .wofi-radar-legend-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; color: var(--text-secondary); font-size: 9px; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
 .wofi-radar-legend-card > small { color: var(--text-tertiary); font-size: 9px; }
+.wofi-product-info { padding: 10px 0; }
+.wofi-product-info > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); cursor: pointer; list-style: none; }
+.wofi-product-info > summary::-webkit-details-marker { display: none; }
+.wofi-product-info > summary::after { content: '+'; color: var(--text-secondary); font-size: 18px; line-height: 1; }
+.wofi-product-info[open] > summary { border-radius: 12px 12px 0 0; }
+.wofi-product-info[open] > summary::after { content: '−'; }
+.wofi-product-info > summary > span { display: grid; gap: 3px; }
+.wofi-product-info > summary strong { font-size: 12px; }
+.wofi-product-info > summary small { color: var(--text-tertiary); font-size: 10px; }
+.wofi-product-info-content { padding: 12px; border: 1px solid var(--border-color); border-top: 0; border-radius: 0 0 12px 12px; background: var(--bg-card); color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.wofi-product-info-content h4 { margin: 0 0 5px; color: var(--text-primary); font-size: 11px; }
+.wofi-product-info-content > p { margin: 0 0 10px; }
+.wofi-product-table-wrap { overflow-x: auto; }
+.wofi-product-table { width: 100%; border-collapse: collapse; color: var(--text-secondary); font-size: 9px; text-align: left; }
+.wofi-product-table th, .wofi-product-table td { padding: 5px 4px; border-bottom: 1px solid var(--border-color); }
+.wofi-product-table th { color: var(--text-primary); font-weight: 700; }
+.wofi-product-table td:nth-child(n+2), .wofi-product-table th:nth-child(n+2) { text-align: right; white-space: nowrap; }
+.wofi-product-list { display: grid; gap: 0; margin: 10px 0 0; }
+.wofi-product-list > div { padding: 7px 0; border-top: 1px solid var(--border-color); }
+.wofi-product-list dt { color: var(--text-primary); font-weight: 700; }
+.wofi-product-list dd { margin: 2px 0 0; }
+.wofi-product-info-content > .wofi-product-note { margin: 8px 0 0; color: var(--text-tertiary); font-size: 9px; }
 .gpx-anim-map-overlay.gpx-anim-minimized {
   position: fixed !important;
   top: auto !important;

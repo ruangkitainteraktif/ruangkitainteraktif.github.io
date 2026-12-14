@@ -4930,7 +4930,7 @@ const SAWAH_COLOR = '#87cf15';
     if (juandaDataSection) juandaDataSection.hidden = active;
     if (juandaAnimation) juandaAnimation.hidden = active;
     if (ahmadDataSection) ahmadDataSection.hidden = !ahmadyaniSourceActive;
-    if (yogyaDataSection) yogyaDataSection.hidden = yogyaSourceActive;
+    if (yogyaDataSection) yogyaDataSection.hidden = !yogyaSourceActive;
     if (soettaDataSection) soettaDataSection.hidden = !active;
     if (soettaAnimation) soettaAnimation.hidden = !active;
     if (active) {
@@ -5823,20 +5823,9 @@ const SAWAH_COLOR = '#87cf15';
       }
     }
     if (show) {
-      setSoettaSource(false, true);
-      setAhmadyaniSource(false, true);
-      setYogyaSource(false, true);
-      var sourceLabel = document.querySelector('.wofi-control-source');
-      var juandaData = document.getElementById('wofiJuandaDataSection');
-      var juandaAnimation = document.getElementById('wofiJuandaAnimationSection');
-      if (sourceLabel) sourceLabel.textContent = 'BMKG Juanda';
-      if (juandaData) juandaData.hidden = false;
-      if (juandaAnimation) juandaAnimation.hidden = false;
-      if (radarToggle) radarToggle.checked = true;
+      setSoettaSource(true, true);
       if (peaksToggle) peaksToggle.checked = false;
-      setWofiRadar(true);
       setWofiPeaks(false);
-      updateWofiTimestamp();
     } else {
       setSoettaSource(false, true);
       setAhmadyaniSource(false, true);
