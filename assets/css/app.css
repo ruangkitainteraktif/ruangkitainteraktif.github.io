@@ -13988,6 +13988,8 @@ details[open] > .gt-card-head::after {
     }
     .map-toast.toast-warn { background: rgba(234, 179, 8, 0.95); color: #1e293b; }
     .map-toast.toast-info { background: rgba(8, 121, 191, 0.95); }
+.map-toast.toast-success { background: rgba(22, 163, 74, 0.96); }
+.map-toast.toast-error { background: rgba(220, 38, 38, 0.96); }
     @keyframes map-toast-in { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
     @keyframes map-toast-out { from { opacity: 1; } to { opacity: 0; } }
 
@@ -15955,6 +15957,18 @@ details[open] > .gt-card-head::after {
     left: calc((100vw - var(--desktop-sheet-width, 30vw)) / 2);
     transition: left .3s ease;
   }
+}
+
+.map-toast.map-toast-under-quicklayer {
+  top: var(--map-toast-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: var(--map-toast-left) !important;
+  width: max-content !important;
+  max-width: min(420px, calc(100vw - 24px)) !important;
+  transform: translateX(-50%) !important;
+  text-align: center !important;
+  animation: map-toast-in .3s ease-out, map-toast-out .3s ease-in 3.7s forwards !important;
 }
 
 .geofarm-kalk {

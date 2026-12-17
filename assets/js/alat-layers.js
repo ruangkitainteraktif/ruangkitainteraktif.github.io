@@ -4,10 +4,25 @@
   const alatLayers = []; // [{ id, name, type, layer, geojson }]
   let alatLayerCounter = 0;
 
+  function showAlatToast(message, type) {
+    const status = document.getElementById('alatStatus');
+    if (status) status.textContent = '';
+    if (typeof window.showMapToast === 'function') {
+      window.showMapToast(message, type || 'success');
+    } else if (status) {
+      status.textContent = message;
+      status.style.color = type === 'error' ? '#c0392b' : '#567';
+    }
+  }
+
   function setAlatStatus(message, isError = false) {
+    if (isError) {
+      showAlatToast(message, 'error');
+      return;
+    }
     const status = document.getElementById('alatStatus');
     status.textContent = message;
-    status.style.color = isError ? '#c0392b' : '#567';
+    status.style.color = '#567';
   }
 
   function alatSectionTabSwitch(btn, panelId) {
@@ -123,7 +138,7 @@
           exportButton.disabled = true;
           exportButton.textContent = 'Menyiapkan SHP…';
           const result = await exportGeoServerShapefile(item);
-          setAlatStatus(result.message, !result.ok);
+          showAlatToast(result.message, result.ok ? 'success' : 'error');
           exportButton.disabled = false;
           exportButton.textContent = 'Export SHP';
         });
@@ -176,7 +191,7 @@
         const result = await manager.exportShapefile(record.descriptor.key);
         exportButton.disabled = false;
         exportButton.textContent = 'Export SHP';
-        setAlatStatus(result.message, !result.ok);
+        showAlatToast(result.message, result.ok ? 'success' : 'error');
       };
       if (typeof window.RKRequireGoogleLogin !== 'function') {
         setAlatStatus('Login Google belum siap. Muat ulang halaman lalu coba kembali.', true);
@@ -280,7 +295,7 @@
     alatLayers.push({ id, name, type, layer, geojson });
     map.flyToBounds(layer.getBounds().pad(0.1), { maxZoom: 15, duration: 0.8 });
     renderAlatLayerList();
-    setAlatStatus(`✅ ${name} dimuat: ${geojson.features.length} fitur ditampilkan.`);
+    showAlatToast(`${name} dimuat: ${geojson.features.length} fitur ditampilkan.`, 'success');
     return alatLayers[alatLayers.length - 1];
   }
   window.addAlatGeoJSONLayer = addAlatLayer;
@@ -422,7 +437,7 @@
         }
         const name = file.name.replace(/\.(geojson|json)$/i, '');
         addAlatLayer(name, typeLabel, geojson);
-        if (note) setAlatStatus(`✅ ${name} dimuat: ${geojson.features.length} fitur ditampilkan${note}.`);
+        if (note) showAlatToast(`${name} dimuat: ${geojson.features.length} fitur ditampilkan${note}.`, 'warn');
         closeImportSheetsAfterMapLoad();
       } catch (err) {
         setAlatStatus(`❌ Gagal memuat GeoJSON: ${err.message}`, true);
@@ -578,7 +593,7 @@
     alatLayers.length = 0;
     renderAlatLayerList();
     resetGpxAnimationControls();
-    setAlatStatus('🗑️ Semua layer analisis dihapus.');
+    showAlatToast('Semua layer analisis dihapus.', 'success');
   }
 
   async function shpBuffersToGeoJSON(shpBuffer, dbfBuffer, prjText) {
@@ -658,7 +673,7 @@
         // Saat Muat & Animasi: basemap → Google Maps, zoom 15
         if (typeof setBaseMap === 'function') setBaseMap('google-maps');
         map.setZoom(8);
-        setAlatStatus('Timeline dimuat (' + geojson.features[0].geometry.coordinates.length + ' titik). Tekan Play untuk memutar animasi.');
+        showAlatToast('Timeline dimuat (' + geojson.features[0].geometry.coordinates.length + ' titik). Tekan Play untuk memutar animasi.', 'success');
       } catch (e) {
         setAlatStatus('Gagal memuat Timeline JSON: ' + e.message, true);
       }
@@ -1597,7 +1612,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-        setAlatStatus('Export selesai: timeline-animation.webm (' + (blob.size / 1048576).toFixed(1) + ' MB)');
+        showAlatToast('Export selesai: timeline-animation.webm (' + (blob.size / 1048576).toFixed(1) + ' MB).', 'success');
       };
 
       recorder.start();

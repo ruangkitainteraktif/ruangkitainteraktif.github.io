@@ -1106,8 +1106,15 @@ L.control.scale({
   function showMapToast(msg, type) {
     if (_toastEl) { _toastEl.remove(); clearTimeout(_toastTimer); }
     var el = document.createElement('div');
-    el.className = 'map-toast' + (type === 'warn' ? ' toast-warn' : type === 'info' ? ' toast-info' : '');
+    el.className = 'map-toast' + (type === 'warn' ? ' toast-warn' : type === 'info' ? ' toast-info' : type === 'success' ? ' toast-success' : type === 'error' ? ' toast-error' : '');
     el.textContent = msg;
+    var quickLayer = document.getElementById('quickLayerBar');
+    if (quickLayer && quickLayer.getClientRects().length) {
+      var rect = quickLayer.getBoundingClientRect();
+      el.classList.add('map-toast-under-quicklayer');
+      el.style.setProperty('--map-toast-top', Math.round(rect.bottom + 8) + 'px');
+      el.style.setProperty('--map-toast-left', Math.round(rect.left + rect.width / 2) + 'px');
+    }
     document.body.appendChild(el);
     _toastEl = el;
     _toastTimer = setTimeout(function () { el.remove(); _toastEl = null; }, 4000);
