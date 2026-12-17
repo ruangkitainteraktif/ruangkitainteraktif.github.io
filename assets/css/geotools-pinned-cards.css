@@ -60,6 +60,7 @@
   overflow: visible;
 }
 #geotoolsTabGeoFarm .gt-pinnable-card > .gt-card-head {
+  position: relative;
   padding-right: 48px;
 }
 #geotoolsTabGeoFarm .gt-card-head .gt-card-pin {
