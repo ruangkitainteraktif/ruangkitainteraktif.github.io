@@ -1,7 +1,7 @@
 /* ── GeoTani: TUTUPAN LAHAN 2024 (KLHK / BNPB) per desa ──
  *
  * Menampilkan sebaran tutupan lahan di dalam desa yang dipilih, sebagai
- * workflow mandiri di sebelah kartu "LBS & LSD" dan "LSD 12 Provinsi".
+ * workflow mandiri di sebelah kartu "LBS & LSD".
  *
  * Sumber: BNPB, service thematic/PL_KLHK_2024/MapServer/0, layer
  * PL_KLHK_2024. 442.835 fitur, seluruh Indonesia, SR 4326. Diverifikasi
@@ -219,7 +219,7 @@
   var selectedKode = null;
 
   /* ── dependensi ──
-     Sama seperti kartu LSD 12 Provinsi: modul ini berdiri di atas kartu
+     Sama seperti: modul ini berdiri di atas kartu
      LBS & LSD untuk batas desa, cache meta desa, dan penghitung luas.
      Kalau modul itu belum termuat, modul ini tidak punya apa pun untuk
      ditampilkan -- itu dilaporkan, bukan dicoba dengan implementasi
@@ -357,7 +357,7 @@
 
   /* ── kueri ──
      Filter spatial pakai envelope, bukan poligon: jalur bbox + intersect
-     client-side sudah terbukti dipakai kartu LBS & LSD dan LSD 12 Provinsi,
+     client-side sudah terbukti dipakai kartu LBS & LSD,
      dan ArcGIS di sini tidak menerima geometry poligon kompleks pada kolom
      geometry-type polygon tanpa parameter tambahan.
 
@@ -877,7 +877,7 @@
     return true;
   }
 
-  /* Pad dan maxZoom mengikuti kartu LBS & LSD dan LSD 12 Provinsi: dua
+  /* Pad dan maxZoom mengikuti kartu LBS & LSD: dua
      analisis yang berdampingan harus bergerak kamera dengan cara yang
      sama, kalau tidak keduanya terasa berasal dari dua aplikasi berbeda. */
   function zoomKeDesa(options) {

@@ -10316,18 +10316,6 @@ details[open] > .gt-card-head::after {
   border-color: #a16207; background: #451a03; color: #fcd34d;
 }
 
-/* Kartu "LSD 12 Provinsi" memakai kelas yang sama persis dengan kartu
-   LBS & LSD di atas. Keduanya harus terlihat sama, dan menyalin aturan
-   warna/jarak ke kelas baru hanya menghasilkan satu tempat yang harus
-   ikut dirawat setiap tema berubah.
-
-   Yang tetap perlu sendiri: tiga metrik ringkasan kartu ini tidak sama
-   maknanya. Kartu LBS & LSD punya LBS, LSD, dan luas desa; kartu ini
-   hanya punya satu angka sawah dilindungi, jadi tiga kolom akan terlihat
-   seperti ada data yang hilang. Karena itu grid-nya tiga kolom tetap,
-   tapi isinya hanya dua atau tiga nilai yang memang ada -- lihat
-   listHtml() di geotani-lsd12prov.js. */
-
 /* Rincian per kategori: hanya ada dua baris, jadi tidak perlu menggulir,
    dan barisnya bukan target klik sehingga tidak boleh terlihat seperti
    daftar yang bisa diklik. */

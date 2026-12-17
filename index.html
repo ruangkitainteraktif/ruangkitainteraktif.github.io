@@ -3615,41 +3615,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                 <p id="gfDasimetriSource" class="gf-dasimetri-source">Statistik: BPS tahun 2025. Geometri: <a href="https://geoportal.big.go.id/" target="_blank" rel="noopener noreferrer">BIG Satu Peta, LBS MapServer layer 36</a>. Nilai yang dialokasikan ke polygon adalah estimasi berbobot luas dari total kabupaten, bukan pengukuran hasil panen per petak.</p>
               </div>
             </details>
-
-            <details class="geotani-lbslsd" id="geotani-lsd12-card" aria-labelledby="geotani-lsd12-title" hidden>
-              <summary class="gt-card-head">
-                <span class="gt-card-icon" aria-hidden="true">&#128510;</span>
-                <span>
-                  <b id="geotani-lsd12-title">LSD 12 Provinsi</b>
-                  <small>Lahan Sawah Dilindungi &mdash; ATR/BPN GISTARU</small>
-                </span>
-              </summary>
-              <div class="geotani-lbslsd-body">
-                <p class="geotani-sls-desc">
-                  Menampilkan <b>Lahan Sawah yang Dilindungi</b> dari ATR/BPN di dalam desa
-                  yang dipilih, dengan luas dihitung dari irisan dengan batas desa.
-                  <b>Cakupan hanya 12 provinsi</b>: Aceh, Sumatera Utara, Riau, Kepulauan Riau,
-                  Jambi, Sumatera Selatan, Bengkulu, Lampung, Bangka Belitung, Kalimantan Barat,
-                  Kalimantan Selatan, dan Sulawesi Selatan. Di luar itu, termasuk seluruh Jawa,
-                  layer ini tidak punya data.
-                </p>
-                <div class="geotani-sls-search">
-                  <label class="geotani-form-label" for="geotaniLsd12VillageSearch">Cari nama desa</label>
-                  <input type="text" id="geotaniLsd12VillageSearch" placeholder="Ketik nama desa..." autocomplete="off" class="geotani-form-input-search" />
-                  <div id="geotaniLsd12VillageResults" class="geotani-sls-results" hidden></div>
-                  <div id="geotaniLsd12VillageSelected" class="geotani-sls-picked" hidden></div>
-                </div>
-                  <button id="geotani-lsd12-load" class="geotani-btn-print" type="button">Tampilkan LSD 12 Provinsi</button>
-                  <button id="geotani-lsd12-reset" class="geotani-btn-reset" type="button" style="margin-top:4px;" title="Reset polygon LSD 12 Provinsi" aria-label="Reset polygon LSD 12 Provinsi">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    Reset Polygon
-                  </button>
-                <div id="geotani-lsd12-status" class="geotani-sls-status" role="status" aria-live="polite"></div>
-                <div id="geotani-lsd12-output"></div>
-              </div>
-            </details>
-
-            <div class="gt-card-category"><h3>Pangan &amp; kebutuhan budidaya</h3><p>Pantau harga pangan dan hitung kebutuhan benih serta pupuk.</p></div>
+<div class="gt-card-category"><h3>Pangan &amp; kebutuhan budidaya</h3><p>Pantau harga pangan dan hitung kebutuhan benih serta pupuk.</p></div>
             <details class="geopangan-card" id="geopangan-card-pihps" aria-labelledby="geopanganPihpsTitle">
               <summary class="gt-card-head">
                 <span class="gt-card-icon" aria-hidden="true">&#127978;</span>
@@ -4696,12 +4662,6 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <!-- Land System BIG: kueri spasial per batas desa ke BIG SatuPeta. -->
   <script src="assets/js/geofarm-land-system.js?v=20261103-direct-spatial-query"></script>
   <script src="assets/js/geofarm-wosis.js?v=20261007-hwsd-district"></script>
-  <!-- LSD 12 Provinsi (ATR/BPN GISTARU). WAJIB setelah geotani-lbs-lsd.js:
-       modul ini memakai villageMeta, clipKeDesa, dan bboxDariRings dari
-       window.GeoTaniLbsLsd supaya batas desa dan hitung luasnya cuma ada
-       satu implementasi. Data ATR/BPN diambil runtime lewat
-       tres/proxy.ashx, yang mengirim header CORS. -->
-  <script src="assets/js/geotani-lsd12prov.js"></script>
   <!-- Tutupan Lahan 2020 dan 2024 (KLHK via BNPB). WAJIB setelah
        geotani-lbs-lsd.js: modul ini memakai villageMeta, clipKeDesa, dan
        bboxDariRings dari window.GeoTaniLbsLsd supaya batas desa dan hitung

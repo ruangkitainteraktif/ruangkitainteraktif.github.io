@@ -2458,10 +2458,6 @@ L.control.scale({
         // desa sebelumnya masih tertinggal di peta.
         if (typeof GeoTaniSls !== 'undefined' && typeof GeoTaniSls.clear === 'function') GeoTaniSls.clear();
         if (typeof GeoTaniLbsLsd !== 'undefined' && typeof GeoTaniLbsLsd.clear === 'function') GeoTaniLbsLsd.clear();
-        // Kartu LSD 12 Provinsi (ATR/BPN) juga terikat pada satu desa, jadi
-        // harus ikut hilang. Kalau tidak, poligon dari desa sebelumnya
-        // tertinggal di peta setelah Reset Polygon.
-        if (typeof GeoTaniLsd12 !== 'undefined' && typeof GeoTaniLsd12.clear === 'function') GeoTaniLsd12.clear();
         // Tutupan Lahan juga terikat pada satu desa, jadi ikut dilepas.
         if (typeof GeoTaniTutupan !== 'undefined' && typeof GeoTaniTutupan.clear === 'function') GeoTaniTutupan.clear();
         // Status terbuka atau tertutupnya kartu TIDAK diubah di sini untuk
@@ -8065,7 +8061,7 @@ const SAWAH_COLOR = '#87cf15';
     'toggleRtrwTmsLayer', 'toggleLsdTmsLayer',
     'toggleLbsTmsLayer', 'toggleDiTmsLayer', 'toggleSaluranIrTmsLayer',
     'atrbpn-wms-lsd-umum', 'atrbpn-wms-lahanbakusawah-new-sawah',
-    'atrbpn-wms-lsd-12-provinsi-sawah', 'atrbpn-wms-lsd-8-provinsi-sawah',
+    'atrbpn-wms-lsd-8-provinsi-sawah',
     'st2023:batas_desa', 'st2023:batas_kecamatan', 'st2023:batas_kabupaten', 'st2023:batas_provinsi',
     'st2023:dasymetric_utp', 'st2023:dasymetric_utp_tp', 'st2023:dasymetric_utp_horti',
     'st2023:dasymetric_utp_holti', 'st2023:dasymetric_utp_hutan', 'st2023:dasymetric_utp_ikan',

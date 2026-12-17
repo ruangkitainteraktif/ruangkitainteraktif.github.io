@@ -7,7 +7,6 @@
   var LAYERS = {
     'atrbpn-wms-lsd-umum': { layer: 'umum:LSD', label: 'Lahan Sawah Dilindungi', center: null },
     'atrbpn-wms-lahanbakusawah-new-sawah': { layer: 'sawah:lahanbakusawah_new', label: 'Lahan Baku Sawah 2024', center: null },
-    'atrbpn-wms-lsd-12-provinsi-sawah': { layer: 'sawah:lsd_12_provinsi', label: 'LSD 12 Provinsi', center: null },
     'atrbpn-wms-lsd-8-provinsi-sawah': { layer: 'sawah:lsd_8_provinsi', label: 'LSD 8 Provinsi', center: null }
   };
 
