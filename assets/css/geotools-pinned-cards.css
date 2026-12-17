@@ -110,6 +110,13 @@
   padding: 12px 2px 0;
   border-top: 1px solid #dce5e4;
 }
+#geotoolsTabGeoFarm details.gt-pinnable-card[hidden],
+#geotoolsTabGeoFarm .gt-card-category[hidden] {
+  display: none !important;
+}
+#geotoolsTabGeoFarm #weather-extra-host[hidden] {
+  display: none !important;
+}
 #geotoolsTabGeoFarm .gt-card-category h3 {
   margin: 0;
   color: #294b4b;
