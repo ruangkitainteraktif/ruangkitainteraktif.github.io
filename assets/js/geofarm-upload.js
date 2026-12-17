@@ -370,11 +370,7 @@
     window.__resetAllLayersRunning = true;
     try {
       if (typeof window.openGeotoolsSheet === 'function') window.openGeotoolsSheet();
-      var geotoolsTab = document.querySelector('.geotools-dropdown');
-      if (geotoolsTab && geotoolsTab.value !== 'geotoolsTabGeoFarm') {
-        geotoolsTab.value = 'geotoolsTabGeoFarm';
-        geotoolsTab.dispatchEvent(new Event('change'));
-      }
+      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab('geotoolsTabGeoFarm');
     } catch (e) {
       console.warn('[GeoFarm] Gagal menampilkan tombol Buka Analisis:', e);
     } finally {

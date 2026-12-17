@@ -6817,6 +6817,19 @@ const SAWAH_COLOR = '#87cf15';
         body.appendChild(n);
       });
       sheet.dataset.moved = '1';
+      if (window.DemnasDownload && typeof window.DemnasDownload.load === 'function') {
+        window.DemnasDownload.load().catch(function () {});
+      }
+      if (typeof window.loadCctvData === 'function') {
+        window.loadCctvData().then(function () {
+          if (typeof window.renderCctvList === 'function') window.renderCctvList();
+        }).catch(function (err) {
+          console.warn('GeoWatch CCTV load failed on GeoFarm activation:', err);
+        });
+      }
+      if (typeof window.loadMitraDarat === 'function') {
+        window.loadMitraDarat().catch(function () {});
+      }
     },
     onClose: function () {
       var body = document.getElementById('geotoolsSheetBody');

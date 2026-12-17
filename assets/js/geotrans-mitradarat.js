@@ -3,7 +3,7 @@
 
   const DATA_URL = 'assets/data/mitradarat.json';
   const MARKER_LIMIT = 5000;
-  const panel = document.getElementById('geotoolsTabGeonusa');
+  const panel = document.getElementById('geotoolsTabGeoFarm');
   const searchInput = document.getElementById('geotransSearch');
   const categorySelect = document.getElementById('geotransCategory');
   const operatorSelect = document.getElementById('geotransOperator');
@@ -490,7 +490,7 @@
       const operators = [...new Set(records.filter(item => item.kind === 'operator').map(item => item.name))].sort((a, b) => a.localeCompare(b, 'id'));
       operatorSelect.replaceChildren(new Option('Semua operator', ''), ...operators.map(value => new Option(value, value)));
       operatorSelect.value = '';
-      /* GeoNusa memuat data GeoTrans saat tab dibuka. Pemuatan data hanya
+      /* GeoFarm memuat data GeoTrans saat menu dibuka. Pemuatan data hanya
          menyiapkan daftar; jangan otomatis menggambar layer operator ke peta. */
       categorySelect.value = '';
       layerToggles.forEach(toggle => { toggle.checked = false; });

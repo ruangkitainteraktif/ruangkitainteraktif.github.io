@@ -1,5 +1,5 @@
-#geotoolsTabGeoDisaster{padding-bottom:20px}
-#geotoolsTabGeoDisaster .gd-card{margin-top:12px}
+#geotoolsTabGeoFarm{padding-bottom:20px}
+#geotoolsTabGeoFarm .gd-card{margin-top:12px}
 .gd-controls{display:grid;gap:7px;padding:0}.gd-controls label{font-size:10px;font-weight:700;color:#475569}.gd-controls input,.gd-controls select{box-sizing:border-box;width:100%;min-height:37px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;color:#0f172a;font:inherit;font-size:11px;outline:none}.gd-controls input:focus,.gd-controls select:focus{border-color:#0f9b8e;box-shadow:0 0 0 3px rgba(15,155,142,.12)}
 #gd-run{min-height:39px;border:0;border-radius:9px;background:linear-gradient(100deg,#0f766e,#0891b2);color:#fff;font-size:11px;font-weight:700;cursor:pointer}#gd-run:disabled{opacity:.55;cursor:wait}#gd-status{min-height:15px;color:#64748b;font-size:10px;line-height:1.45}#gd-status.is-error{color:#b91c1c}
 #gd-reset-polygon{min-height:36px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#475569;font-size:11px;font-weight:700;cursor:pointer}#gd-reset-polygon:hover:not(:disabled){border-color:#0f766e;color:#0f766e}#gd-reset-polygon:disabled{opacity:.5;cursor:default}

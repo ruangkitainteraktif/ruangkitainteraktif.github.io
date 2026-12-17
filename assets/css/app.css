@@ -3473,7 +3473,7 @@
        harus dikunci agar tidak ikut terjepit bersama tabel. */
     #attr-table-sheet.at-soil-table-mode .lc-adsense.tool-sheet-adsense { flex: 0 0 auto; }
     /* Unit di bawah tombol "Export SHP" pada kartu Geospasial Indonesia.
-       Tab GeoPortal. Tombolnya memakai margin-top:4px, jadi unit ini memakai
+       Panel GeoFarm. Tombolnya memakai margin-top:4px, jadi unit ini memakai
        jarak yang sama supaya tidak menggantung. Penampilannya mengikuti
        tombol: lihat addGeoPortalExportShpAd() di sheet-donation-ads.js. */
     .lc-adsense.satupeta-export-shp-adsense { margin: 4px 0 10px; }
@@ -3581,20 +3581,15 @@
     .geojakarta-status.is-error { color: #b91c1c; }
     .geojakarta-status.is-busy { color: #0369a1; }
 
-    /* Dua kartu yang terlihat di panel GeoPortal (SLS dan Geospasial)
-       disamakan bentuknya dengan GeoPortal Hub: satu kontainer kartu yang
-       rapi, tanpa inner box tambahan, dan body yang dimulai tepat di bawah
-       header. Dengan gaya lama, tiap kartu punya padding dalam dan border
-       sendiri, sehingga bentuknya lebih "kubus" daripada kartu utama
-       GeoPortal yang flat dan konsisten. */
-    #geotoolsTabGeoportal > .geotani-kta-card {
+    /* Kartu katalog di GeoFarm memakai kontainer dan padding yang sama. */
+    #geotoolsTabGeoFarm > .geotani-kta-card {
       padding: 0;
       overflow: hidden;
       border: 1px solid var(--border-color);
       border-radius: 10px;
       background: var(--bg-card);
     }
-    #geotoolsTabGeoportal > .geotani-kta-card > div {
+    #geotoolsTabGeoFarm > .geotani-kta-card > div {
       margin: 0;
       padding: 12px 13px;
       border: 0;
@@ -7134,7 +7129,7 @@
        tombol hasil pencarian (class="cctv-card cctv-result-item"). Yang
        dihapus hanya .cctv-sheet-handle, yang tidak lagi ada di markup. */
     #cctv-search-sheet { margin-top: 10px; }
-    #geotoolsTabGeonusa #cctv-search-sheet { margin-top: 12px; }
+    #geotoolsTabGeoFarm #cctv-search-sheet { margin-top: 12px; }
 
     /* â”€â”€ Hotspot Sidebar (Desktop: kanan) â”€â”€ */
     #hotspot-sheet {
@@ -9216,7 +9211,7 @@
     .georaster-card-body .geotani-form-input { min-height: 34px; }
     .georaster-card-body .geotools-btn { margin-top: 12px; }
 
-    /* Panel GeoNusa â€” dua kartu ("Statistik Indonesia" dan "Indikator
+    /* Kartu GeoFarm â€” dua kartu ("Statistik Indonesia" dan "Indikator
      * Penduduk") yang menggantikan nav subtab. Kelas .geoid-subtab-panel
      * SENGAJA tidak dipakai di sini: sidebar.js:184 mencarinya dengan
      * querySelectorAll di seluruh dokumen, jadi begitu pengguna menekan
@@ -9239,10 +9234,7 @@
     }
     .geonusa-card:not([open]) > .geonusa-card-body { display: none; }
     .geonusa-card-body { padding: 12px 13px; }
-    /* Jarak 10px yang sama dengan .geofarm-kalk dan .geofarm-ref, supaya
-       ritme antar kartu di panel GeoTools seragam. Kartu PERTAMA tidak
-       diberi margin: jarak ke arahnya datang dari margin-bottom paragraf
-       pengantar panel, persis seperti .geofarm-card. */
+    /* Jarak 10px antar kartu data, mengikuti ritme kartu GeoFarm lain. */
     .geonusa-card + .geonusa-card { margin-top: 10px; }
 
     .cctv-search-body input, .cctv-search-body select {
@@ -15932,7 +15924,7 @@ details[open] > .gt-card-head::after {
 #geotoolsTabGeoFarm > .geopangan-card,
 #geotoolsTabGeoFarm > .geofarm-kalk,
 #geotoolsTabGeoFarm > .geofarm-ref-group,
-#geotoolsTabGeoportal > .geoportal-card,
+#geotoolsTabGeoFarm > .geoportal-card,
 #geotoolsTabGeoOss > details {
   margin-top: 0;
 }
@@ -15949,8 +15941,7 @@ details[open] > .gt-card-head::after {
 #geotoolsTabGeoFarm > .geofarm-kalk + .geofarm-ref-group,
 #geotoolsTabGeoFarm > .geofarm-ref-group + .geofarm-ref-group,
 #geotoolsTabGeoFarm > .geofarm-ref-group > .geofarm-ref + .geofarm-ref,
-#geotoolsTabGeoportal > details + details,
-#geotoolsTabGeoportal > .geoportal-card + .geoportal-card,
+#geotoolsTabGeoFarm > .geoportal-card + .geoportal-card,
 #geotoolsTabGeoOss > details + details {
   margin-top: 10px;
 }
@@ -17288,16 +17279,9 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .dm-koordinat-fields select { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 7px; background: var(--bg-input, #fff); color: var(--text-primary, #1e293b); font: inherit; font-size: 10px; }
 .dm-koordinat-fields select:focus { outline: 2px solid rgba(8, 145, 178, .22); border-color: #0891b2; }
 
-/* Keep a clear gap between the DEMNAS downloader and GeoPortal Hub cards. */
-#geotoolsTabGeoportal > .georaster-card + .geoportal-card {
-  margin-top: 12px;
-}
-
-
-
     #activeLayersSidebar .lc-pin-btn { display: none !important; }
 
-    /* Sembunyikan kartu Analisis Jaringan & Perjalanan di GeoNusa GeoTools. */
+    /* Sembunyikan kartu Analisis Jaringan & Perjalanan di GeoFarm. */
     #networkRouteCard { display: none !important; }
 
 @media (min-width: 769px) {
@@ -17323,7 +17307,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 
 
 /* Dropdown wilayah SatuPeta harus dapat melampaui batas card yang terbuka. */
-#geotoolsTabGeoportal > #geotani-geospasial-card[open] { position: relative; z-index: 20; overflow: visible; }
+#geotoolsTabGeoFarm > #geotani-geospasial-card[open] { position: relative; z-index: 20; overflow: visible; }
 
 
 @media (min-width: 769px) {
@@ -18842,82 +18826,6 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   }
 }
 
-/* SIHKA water resources dashboard in GeoFarm. */
-.gf-sda-body { display: grid; gap: 10px; }
-.gf-sda-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.gf-sda-source { display: inline-flex; align-items: center; gap: 7px; color: var(--text-tertiary); font-size: 10px; }
-.gf-sda-live-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #94a3b8; }
-.gf-sda-live-dot.is-live { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
-.gf-sda-status.is-ok + .gf-sda-metrics ~ .gf-sda-tabs ~ .gf-sda-view .gf-sda-live-dot { background: #16a34a; }
-.gf-sda-refresh { min-height: 34px; padding: 0 12px; border: 1px solid #137f89; border-radius: 8px; background: #137f89; color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-.gf-sda-refresh:disabled { opacity: .6; cursor: wait; }
-.gf-sda-status { padding: 9px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary, var(--bg-primary)); color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
-.gf-sda-status.is-ok { border-color: rgba(22,163,74,.25); color: #15803d; }
-.gf-sda-status.is-warn { border-color: rgba(217,119,6,.28); color: #a16207; }
-.gf-sda-status.is-busy { color: var(--text-tertiary); }
-.gf-sda-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 7px; }
-.gf-sda-metric { min-width: 0; display: grid; gap: 3px; padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary, var(--bg-primary)); }
-.gf-sda-metric-label, .gf-sda-metric-unit { color: var(--text-tertiary); font-size: 9px; }
-.gf-sda-metric-value { color: var(--text-primary); font-size: 18px; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.gf-sda-tabs { display: flex; gap: 5px; overflow-x: auto; padding: 3px 0; border-bottom: 1px solid var(--border-color); scrollbar-width: none; }
-.gf-sda-tabs::-webkit-scrollbar { display: none; }
-.gf-sda-tabs button { flex: 0 0 auto; min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px 7px 0 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
-.gf-sda-tabs button.is-active { background: rgba(19,127,137,.1); color: #087e86; box-shadow: inset 0 -2px #137f89; }
-.gf-sda-view { display: none; min-width: 0; }
-.gf-sda-view.is-active:not([hidden]) { display: block; }
-.gf-sda-observation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.gf-sda-observation { min-width: 0; display: grid; align-content: start; gap: 5px; padding: 11px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary, var(--bg-primary)); }
-.gf-sda-observation-label { color: var(--text-tertiary); font-size: 10px; }
-.gf-sda-observation-value { color: var(--text-primary); font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
-.gf-sda-observation-meta { color: var(--text-tertiary); font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
-.gf-sda-footnote, .gf-sda-attribution { margin: 0; color: var(--text-tertiary); font-size: 9px; line-height: 1.5; }
-.gf-sda-attribution a, .gf-sda-more { color: #087e86; }
-.gf-sda-group-title { margin: 12px 0 7px; color: var(--text-secondary); font-size: 11px; }
-.gf-sda-observation-row { margin: 6px 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.gf-sda-observation-row .gf-sda-observation-meta { grid-column: 1 / -1; }
-.gf-sda-search-label { display: block; margin: 4px 0 5px; color: var(--text-secondary); font-size: 10px; font-weight: 650; }
-.gf-sda-search { box-sizing: border-box; width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
-.gf-sda-search:focus-visible { outline: 2px solid #137f89; outline-offset: 1px; }
-.gf-sda-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
-.gf-sda-filters label { display: grid; min-width: 0; gap: 4px; }
-.gf-sda-filters label span { color: var(--text-tertiary); font-size: 9px; }
-.gf-sda-filters select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 34px; padding: 0 7px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 9px; }
-.gf-sda-filters select:focus-visible { outline: 2px solid #137f89; outline-offset: 1px; }
-.gf-sda-list-status { margin: 7px 0; color: var(--text-tertiary); font-size: 9px; }
-.gf-sda-station-list { max-height: 380px; overflow: auto; border: 1px solid var(--border-color); border-radius: 9px; }
-.gf-sda-station { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px; }
-.gf-sda-station + .gf-sda-station { border-top: 1px solid var(--border-color); }
-.gf-sda-station.is-mappable { cursor: pointer; transition: background-color .15s ease; }
-.gf-sda-station.is-mappable:hover { background: var(--bg-secondary, rgba(19,127,137,.06)); }
-.gf-sda-station.is-mappable:focus-visible { position: relative; z-index: 1; outline: 2px solid #137f89; outline-offset: -2px; }
-.gf-sda-pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
-.gf-sda-pagination[hidden] { display: none; }
-.gf-sda-pagination span { color: var(--text-tertiary); font-size: 9px; text-align: center; }
-.gf-sda-pagination button { min-height: 32px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 9px; font-weight: 650; cursor: pointer; }
-.gf-sda-pagination button:disabled { opacity: .45; cursor: default; }
-.gf-sda-station-copy { display: grid; min-width: 0; gap: 3px; }
-.gf-sda-station-name { color: var(--text-primary); font-size: 10px; overflow-wrap: anywhere; }
-.gf-sda-station-meta { color: var(--text-tertiary); font-size: 9px; line-height: 1.35; }
-.gf-sda-empty { margin: 8px 0; padding: 12px; border-radius: 8px; background: var(--bg-secondary, var(--bg-primary)); color: var(--text-tertiary); font-size: 10px; line-height: 1.5; }
-.gf-sda-more { display: inline-block; margin-top: 9px; font-size: 10px; font-weight: 650; text-decoration: none; }
-.gf-sda-more:hover { text-decoration: underline; }
-.gf-sda-popup { display: grid; gap: 3px; font-size: 11px; }
-.gf-sda-popup small { color: #64748b; font-size: 9px; }
-.gf-sda-detail { width: 100%; overflow: hidden; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); box-shadow: var(--shadow-card, 0 8px 22px rgba(15,23,42,.08)); }
-.gf-sda-detail-head { display: grid; gap: 5px; padding: 14px 15px; background: linear-gradient(135deg, #075985, #0f9c9a); color: #fff; }
-.gf-sda-detail-kicker { font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; opacity: .86; }
-.gf-sda-detail-title { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
-.gf-sda-detail-list { display: grid; grid-template-columns: minmax(92px, .65fr) minmax(0, 1.35fr); margin: 0; padding: 4px 13px; }
-.gf-sda-detail-list dt, .gf-sda-detail-list dd { min-width: 0; margin: 0; padding: 9px 2px; border-bottom: 1px solid var(--border-color); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
-.gf-sda-detail-list dt { color: var(--text-tertiary); }
-.gf-sda-detail-list dd { color: var(--text-primary); font-weight: 650; font-variant-numeric: tabular-nums; }
-.gf-sda-detail-list dt:last-of-type, .gf-sda-detail-list dd:last-of-type { border-bottom: 0; }
-.gf-sda-map-marker { filter: drop-shadow(0 2px 4px rgba(7,89,133,.45)); }
-[data-theme="dark"] .gf-sda-status.is-ok { color: #86efac; }
-[data-theme="dark"] .gf-sda-status.is-warn { color: #fcd34d; }
-[data-theme="dark"] .gf-sda-tabs button.is-active { color: #a6e0d9; }
-[data-theme="dark"] .gf-sda-detail { background: #17212c; }
-
 @media (max-width: 768px) {
   /* Dock mobile berisi lima aksi; Legenda dan Semua Tabel disembunyikan. */
   #map .map-fab-wrap .map-fab-items > .map-fab-item { display: none !important; }
@@ -19014,14 +18922,6 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   #map .map-fab-items > .geointel-fab::before { display: none; }
   #map .map-fab-items > .geointel-fab:active { transform: translateY(-7px) scale(.94) !important; }
   [data-theme="dark"] #map .map-fab-items > .geointel-fab { border-color: #d9ffff !important; }
-}
-
-@media (max-width: 480px) {
-  .gf-sda-observation-grid { grid-template-columns: 1fr; }
-  .gf-sda-metric { padding: 8px; }
-  .gf-sda-metric-value { font-size: 16px; }
-  .gf-sda-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gf-sda-filters label:last-child { grid-column: 1 / -1; }
 }
 
 /* Hide the minimized GeoLocation chip whenever another sheet is expanded. */

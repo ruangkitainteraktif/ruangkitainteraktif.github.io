@@ -691,26 +691,20 @@
     return !!(layer && map.hasLayer(layer));
   }
 
-  // Tab Geoportal & GeoTani lama sudah jadi halaman pengalihan; isi aslinya
-  // pindah ke panel GeoTools. Deteksi section lewat dropdown yang aktif.
-  const GEO_TOOLS_SECTIONS = {
-    geotoolsTabGeoportal: 'geoportal',
-    geotoolsTabGeoTani: 'geotani'
-  };
-
+  // GeoPortal dan GeoTani lama sudah menjadi halaman pengalihan. Layer GeoPortal
+  // di GeoFarm tetap memakai bagian legenda GeoPortal.
   function activeGeoportalSection() {
     if (window.currentActiveTab === 'tab-geoportal') return 'geoportal';
     if (window.currentActiveTab === 'tab-geotani') return 'geotani';
-    var dd = document.querySelector('.geotools-dropdown');
-    if (dd && dd.value === 'geotoolsTabGeoTani') return 'geotani';
+    var geoFarmPanel = document.getElementById('geotoolsTabGeoFarm');
+    if (geoFarmPanel && geoFarmPanel.classList.contains('active')) return 'geoportal';
     /* GeoPortal Hub kini berada di sheet GeoData. Layer yang ditambahkan
        dari sana tetap membutuhkan GetFeatureInfo dan legenda GeoPortal,
-       walaupun dropdown GeoTools sedang berada di menu lain. */
+       walaupun panel GeoTools sedang tidak dipilih. */
     var hasActiveHubLayer = Array.from(geoportalHubPanelVisibility.entries()).some(function (entry) {
       return entry[1] && typeof window.isGeoportalHubLayerVisible === 'function' && window.isGeoportalHubLayerVisible(entry[0]);
     });
     if (hasActiveHubLayer) return 'geoportal';
-    if (dd && dd.value) return GEO_TOOLS_SECTIONS[dd.value] || '';
     return '';
   }
 
@@ -821,20 +815,6 @@
     map.on('layeradd layerremove', scheduleRenderGeoportalLegend);
   }
 
-  // Legenda juga harus mengikuti perpindahan panel di dropdown GeoTools.
-  function bindGeoportalSectionHooks() {
-    var dd = document.querySelector('.geotools-dropdown');
-    if (dd && !dd.__gpLegendBound) {
-      dd.__gpLegendBound = true;
-      dd.addEventListener('change', scheduleRenderGeoportalLegend);
-    }
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindGeoportalSectionHooks);
-  } else {
-    bindGeoportalSectionHooks();
-  }
-  setTimeout(bindGeoportalSectionHooks, 1500);
 
   function buildArcGISIdentifyParams(url, layers, latlng) {
     const bounds = map.getBounds();

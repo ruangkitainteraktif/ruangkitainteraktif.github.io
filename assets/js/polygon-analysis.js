@@ -3273,11 +3273,7 @@
     var wasResetting = window.__resetAllLayersRunning === true;
     window.__resetAllLayersRunning = true;
     try {
-      var dd = document.querySelector('.geotools-dropdown');
-      if (dd) {
-        dd.value = 'geotoolsTabGeoFarm';
-        dd.dispatchEvent(new Event('change'));
-      }
+      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab('geotoolsTabGeoFarm');
       if (typeof window.openTab === 'function') {
         window.openTab(null, 'tab-geotools');
       }

@@ -2972,8 +2972,8 @@ window.printGeotaniPdf = async function() {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  const geonusaPanel = document.getElementById('geotoolsTabGeonusa');
-  if (geonusaPanel) {
+  const geoFarmPanel = document.getElementById('geotoolsTabGeoFarm');
+  if (geoFarmPanel) {
     loadGeoidProvinces();
     setupGeoidSearch();
     buildGeoidSearchIndex();

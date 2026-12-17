@@ -1,0 +1,124 @@
+﻿#geotoolsTabGeoFarm .gt-pinned-bar {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 11px 12px;
+  border: 1px solid #dbe7e8;
+  border-radius: 12px;
+  background: #f7fbfa;
+}
+#geotoolsTabGeoFarm .gt-pinned-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #294b4b;
+  font-size: 11px;
+}
+#geotoolsTabGeoFarm .gt-pinned-help {
+  margin: -4px 0 0;
+  color: #718484;
+  font-size: 10px;
+}
+#geotoolsTabGeoFarm .gt-pinned-count {
+  color: #718484;
+  font-variant-numeric: tabular-nums;
+}
+#geotoolsTabGeoFarm .gt-pinned-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#geotoolsTabGeoFarm .gt-pinned-link {
+  max-width: 100%;
+  padding: 6px 9px;
+  overflow: hidden;
+  border: 1px solid #d3e1df;
+  border-radius: 999px;
+  background: #fff;
+  color: #245b58;
+  font: inherit;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#geotoolsTabGeoFarm .gt-pinned-link:hover {
+  border-color: #7aa9a4;
+  background: #edf7f5;
+}
+#geotoolsTabGeoFarm .gt-pinned-status {
+  min-height: 0;
+  margin: 0;
+  color: #647777;
+  font-size: 10px;
+}
+#geotoolsTabGeoFarm .gt-pinned-status:empty {
+  display: none;
+}
+#geotoolsTabGeoFarm .gt-pinnable-card {
+  position: relative;
+  overflow: visible;
+}
+#geotoolsTabGeoFarm .gt-pinnable-card > .gt-card-head {
+  padding-right: 48px;
+}
+#geotoolsTabGeoFarm .gt-card-head .gt-card-pin {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #d6e5e3;
+  border-radius: 50%;
+  background: #fff;
+  color: #537773;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .1);
+  transform: translateY(-50%);
+  transition: color .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+  cursor: pointer;
+}
+#geotoolsTabGeoFarm .gt-card-head .gt-card-pin:hover:not(:disabled) {
+  border-color: #8bb8b2;
+  background: #f0f8f6;
+  color: #176c64;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .14);
+}
+#geotoolsTabGeoFarm .gt-card-head .gt-card-pin.is-pinned {
+  border-color: #176c64;
+  background: #176c64;
+  color: #fff;
+}
+#geotoolsTabGeoFarm .gt-card-head .gt-card-pin:disabled {
+  cursor: default;
+}
+#geotoolsTabGeoFarm .gt-card-pin svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+
+#geotoolsTabGeoFarm .gt-card-category {
+  display: grid;
+  gap: 3px;
+  margin: 20px 0 9px;
+  padding: 12px 2px 0;
+  border-top: 1px solid #dce5e4;
+}
+#geotoolsTabGeoFarm .gt-card-category h3 {
+  margin: 0;
+  color: #294b4b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+#geotoolsTabGeoFarm .gt-card-category p {
+  margin: 0;
+  color: #718080;
+  font-size: 10px;
+  line-height: 1.45;
+}

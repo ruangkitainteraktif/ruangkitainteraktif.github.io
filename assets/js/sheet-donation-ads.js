@@ -122,16 +122,13 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
      Batas per tab menahan kepadatan iklan pada panel yang juga berisi banyak
      tombol, filter, dan kontrol interaktif. */
   var GEO_TOOLS_TABS = [
-    { key: 'geonusa', id: 'geotoolsTabGeonusa', maxAds: 2, selectors: ['.geonusa-card', '.geotrans-card'] },
-    { key: 'geoportal', id: 'geotoolsTabGeoportal', maxAds: 3, selectors: ['.geotani-kta-card', '.georaster-card', '.geoportal-card'] },
-    { key: 'geofarm', id: 'geotoolsTabGeoFarm', maxAds: 3, selectors: ['.geofarm-card', '.geofarm-ref', '.geopangan-card'] },
-    { key: 'geodisaster', id: 'geotoolsTabGeoDisaster', maxAds: 2, selectors: ['.cctv-card', '.geopulse-card', '.geonusa-card'] }
+    { key: 'geofarm', id: 'geotoolsTabGeoFarm', maxAds: 3, selectors: ['.geofarm-card', '.geofarm-ref', '.geopangan-card', '.geotani-kta-card', '.georaster-card', '.geoportal-card', '.geonusa-card', '.geotrans-card', '.cctv-card', '.geopulse-card'] }
   ];
 
   /* Dua unit per tab menjaga kepadatan tetap wajar pada antarmuka alat yang
      banyak tombol dan kontrol peta. */
-  /* Default dua slot; GeoFarm dan GeoPortal mendapat satu tambahan karena
-     panelnya memiliki lebih banyak konten informatif. */
+  /* Default dua slot; GeoFarm mendapat satu slot tambahan setelah kartu
+     katalog GeoPortal dipindahkan ke panel ini. */
   var MAX_PER_TAB = 2;
 
   function addGeoToolsInlineAds() {

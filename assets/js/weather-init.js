@@ -22,7 +22,7 @@
   window.closeWelcomeModal = closeWelcomeModal;
 
   window.resetGeoPulseLayers = function () {
-    var panel = document.getElementById('geotoolsTabGeoDisaster');
+    var panel = document.getElementById('geotoolsTabGeoFarm');
     if (!panel) return;
 
     var airVisualIds = {

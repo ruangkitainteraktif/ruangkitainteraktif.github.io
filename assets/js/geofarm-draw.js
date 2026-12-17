@@ -24,11 +24,7 @@
 
   function showGeoFarmTab() {
     try {
-      var dd = document.querySelector('.geotools-dropdown');
-      if (dd) {
-        dd.value = TAB_ID;
-        dd.dispatchEvent(new Event('change'));
-      }
+      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab(TAB_ID);
       if (typeof window.openTab === 'function') window.openTab(null, 'tab-geotools');
     } catch (e) {
       console.warn('[GeoFarm] Gagal beralih ke tab GeoFarm:', e);
@@ -43,7 +39,7 @@
    * Dua hal yang harus dilakukan, dan urutannya penting:
    * 1. Buka #geotools-sheet. Hook onOpen-nya memindahkan isi #tab-geotools
    *    ke dalam sheet, jadi sheet harus benar-benar terbuka lebih dulu.
-   * 2. Set dropdown ke tab GeoFarm. Hook onOpen tidak menyentuh tab utama,
+   * 2. Aktifkan panel GeoFarm. Hook onOpen tidak menyentuh tab utama,
    *    dan openTab() sengaja tidak dipakai di sini: isinya sudah pindah ke
    *    sheet, jadi membuka sidebar kiri hanya menampilkan tab kosong.
    */
@@ -52,11 +48,7 @@
       if (typeof window.openGeotoolsSheet === 'function') {
         window.openGeotoolsSheet();
       }
-      var dd = document.querySelector('.geotools-dropdown');
-      if (dd && dd.value !== TAB_ID) {
-        dd.value = TAB_ID;
-        dd.dispatchEvent(new Event('change'));
-      }
+      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab(TAB_ID);
       var m = getMap();
       if (m) setTimeout(function () { m.invalidateSize(); }, 300);
     } catch (e) {

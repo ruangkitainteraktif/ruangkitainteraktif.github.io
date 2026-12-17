@@ -218,6 +218,7 @@
     var target = document.getElementById(subtabId);
     if (target) target.classList.add('active');
 
+    if (typeof window.scheduleRenderGeoportalLegend === 'function') window.scheduleRenderGeoportalLegend();
     if (typeof map !== 'undefined' && map) setTimeout(function () { map.invalidateSize(); }, 200);
   }
 
@@ -295,12 +296,12 @@
   }, true);
 
   function openGeotoolsMainTab(el) {
-    var tabId = el.value || el.getAttribute('data-maintab');
+    var tabId = typeof el === 'string' ? el : el.value || el.getAttribute('data-maintab');
     if (!tabId) return;
     var activePanel = document.querySelector('.geotools-main-tab-panel.active');
     if (activePanel && activePanel.id !== tabId && typeof window.resetAllLayers === 'function') {
       /* Reset layer adalah pembersihan tambahan, bukan prasyarat navigasi.
-       * Jika satu handler layer gagal saat reset, dropdown tetap harus bisa
+       * Jika satu handler layer gagal saat reset, navigasi tetap harus bisa
        * membuka panel tujuan agar pengguna tidak terkunci di tab sebelumnya. */
       try { window.resetAllLayers(); }
       catch (err) { console.warn('[GeoTools] Reset layer gagal saat berpindah menu:', err); }
@@ -309,10 +310,20 @@
     for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
     var target = document.getElementById(tabId);
     if (target) target.classList.add('active');
-    if (tabId === 'geotoolsTabGeoportal' && window.DemnasDownload && typeof window.DemnasDownload.load === 'function') {
+    if (tabId === 'geotoolsTabGeoFarm' && window.DemnasDownload && typeof window.DemnasDownload.load === 'function') {
       window.DemnasDownload.load().catch(function () {});
     }
-    if (tabId === 'geotoolsTabGeoDisaster') {
+    if (tabId === 'geotoolsTabGeoFarm') {
+      if (typeof window.loadCctvData === 'function') {
+        window.loadCctvData().then(function () {
+          if (typeof window.renderCctvList === 'function') window.renderCctvList();
+        }).catch(function (err) {
+          console.warn('GeoWatch CCTV load failed on GeoFarm activation:', err);
+        });
+      }
+      if (typeof window.loadMitraDarat === 'function') {
+        window.loadMitraDarat().catch(function () {});
+      }
       var gempaPanel = document.getElementById('gempa-subtab-gempa');
       if (gempaPanel && gempaPanel.classList.contains('active') && typeof loadEarthquakeData === 'function') loadEarthquakeData();
     }
@@ -324,18 +335,7 @@
        * memanggilnya langsung. */
       if (typeof window.geopanganAutoLoad === 'function') window.geopanganAutoLoad();
     }
-    if (tabId === 'geotoolsTabGeonusa') {
-      if (typeof window.loadCctvData === 'function') {
-        window.loadCctvData().then(function () {
-          if (typeof window.renderCctvList === 'function') window.renderCctvList();
-        }).catch(function (err) {
-          console.warn('GeoWatch CCTV load failed on tab activation:', err);
-        });
-      }
-      if (typeof window.loadMitraDarat === 'function') {
-        window.loadMitraDarat().catch(function () {});
-      }
-    }
+    if (typeof window.scheduleRenderGeoportalLegend === 'function') window.scheduleRenderGeoportalLegend();
     if (typeof map !== 'undefined' && map) setTimeout(function () { map.invalidateSize(); }, 200);
   }
   window.openGeotoolsMainTab = openGeotoolsMainTab;

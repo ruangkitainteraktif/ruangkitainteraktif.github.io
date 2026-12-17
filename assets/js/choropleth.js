@@ -169,7 +169,7 @@
   }
 
   /* Laporkan perubahan status ke luar lewat event window.
-     Tombol "Hapus Layer" di panel GeoNusa perlu tahu apakah ada polygon
+     Tombol "Hapus Layer" di panel GeoFarm perlu tahu apakah ada polygon
      yang sedang tampil, supaya bisa dinonaktifkan kalau tidak ada. Tanpa
      pengumuman ini, panel harus menebak dengan memeriksa peta sendiri --
      dan peta tidak bisa dibaca dari sini tanpa membocorkan detail internal
