@@ -2646,6 +2646,7 @@
     #qlPm25.active        { background: #7c3aed; }
     #qlWind.active        { background: #0ea5e9; }
     #qlHujan.active       { background: #06b6d4; }
+    #qlRtrw.active        { background: #4d7c0f; }
     #qlRadar.active       { background: #059669; }
     #qlProvinsi.active    { background: #0d9488; }
     #qlSstAnomali.active  { background: #0284c7; }
@@ -4353,6 +4354,8 @@
     .gempa-subtab-btn.active { background: #fff; color: #0891b2; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .gempa-subtab-panel { display: none; }
     .gempa-subtab-panel.active { display: block; }
+    .gempa-subtab-panel[hidden], .geonusa-card.gd-card[hidden] { display: none !important; }
+    .gt-card-category.geotools-category-hidden { display: none !important; }
     .gempa-subtab-panel .cctv-layers { max-height: 35vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
     .gempa-subtab-panel .cctv-layers::-webkit-scrollbar { width: 4px; }
     .gempa-subtab-panel .cctv-layers::-webkit-scrollbar-track { background: transparent; }
@@ -18341,6 +18344,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-port-marker svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 [data-theme="dark"] .gi-port-select:hover, [data-theme="dark"] .gi-port-select:focus-visible, [data-theme="dark"] .gi-port-select.is-selected { background: rgba(8,126,134,.18); }
 .gi-port-list li:last-child { border-bottom: 0; }
+.gi-utility-port-card[hidden] { display: none !important; }
 .gi-port-rank { display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: #e6f5f6; color: #087e86; font-size: 10px; font-weight: 800; }
 .gi-port-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
 .gi-port-copy b { overflow: hidden; color: var(--text-primary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }

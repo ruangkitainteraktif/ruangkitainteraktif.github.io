@@ -140,7 +140,6 @@
       '</div>' +
       '<div class="gi-summary-utility"><h3>Utilitas sekitar</h3>' +
         row('&#128249;', 'CCTV terdekat', insightState.cctv && insightState.cctv.value || 'Memuat…', insightState.cctv && insightState.cctv.detail || 'GeoWatch · radius 1 km', 'blue') +
-        row('&#9875;', 'Pelabuhan terdekat', insightState.pelabuhan && insightState.pelabuhan.value || 'Memuat…', insightState.pelabuhan && insightState.pelabuhan.detail || 'Stasiun cuaca pelabuhan BMKG Maritim', insightState.pelabuhan && insightState.pelabuhan.tone || 'blue') +
         ['Sarana', 'Prasarana'].map(function (type) {
           var layers = bigUtilityResults.filter(function (item) { return item.type === type; });
           if (!layers.length) return '<details class="gi-summary-utility-group" data-gi-utility-summary="' + type + '"><summary><span class="gi-summary-row-icon" aria-hidden="true">&#9881;</span><span class="gi-summary-row-label"><b>' + type + '</b><small>Mencari layer BIG dalam radius 5 km</small></span><strong>Memuat…</strong><span class="gi-summary-utility-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary></details>';

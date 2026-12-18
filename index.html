@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261214-utility-insight-collapse-v2">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261218-hide-nearest-port">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -540,6 +540,14 @@
 
     <!-- QUICK ACCESS LAYER TOOLBAR -->
     <div class="quick-layer-bar" id="quickLayerBar">
+      <button type="button" class="ql-btn" id="qlRtrw" title="Rencana Tata Ruang Wilayah Kabupaten">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6.5 8 4l8 2.5L21 4v13.5L16 20l-8-2.5L3 20z"/>
+          <path d="M8 4v13.5M16 6.5V20"/>
+        </svg>
+        <span>RTRW</span>
+        <span class="ql-badge">NEW</span>
+      </button>
       <button type="button" class="ql-btn" id="qlHujan" title="Hujan Radar">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M16 13V4a4 4 0 0 0-8 0"/>
@@ -1122,7 +1130,7 @@
         <article class="gi-result gi-agri-card" data-ga-card="sumur"><div class="gi-agri-card-head"><h3>Sumur</h3><button type="button" data-ga-toggle="sumur" aria-pressed="false" disabled>Memuat...</button></div><p class="gi-food-market-count" data-ga-count>Memuat...</p><div class="gi-agri-list" data-ga-list></div></article>
       </section>
       <section data-gi-panel="utility" id="gi-panel-utility" role="tabpanel" hidden>
-        <article class="gi-result gi-food-market-card gi-utility-port-card">
+        <article class="gi-result gi-food-market-card gi-utility-port-card" hidden>
           <div class="gi-food-market-head"><div><h3>Pelabuhan terdekat</h3><p class="gi-food-meta">Pilih pelabuhan untuk melihat lokasinya di peta.</p></div></div>
           <p class="gi-food-market-count" data-gi-port-count>Pilih lokasi untuk mencari pelabuhan terdekat.</p>
           <div class="gi-food-market-list gi-port-list-wrap" data-gi-port-list></div>
@@ -1965,7 +1973,7 @@
                #geopulseResetLayersBtn) sengaja tidak berubah, jadi
                weather-data.js dan weather-init.js tidak perlu disentuh. -->
 
-          <div class="gt-card-category"><h3>Cuaca &amp; risiko</h3><p>Prakiraan cuaca, kualitas udara, gempa, dan skrining bahaya.</p></div>
+          <div class="gt-card-category geotools-category-hidden" hidden><h3>Cuaca &amp; risiko</h3><p>Prakiraan cuaca, kualitas udara, gempa, dan skrining bahaya.</p></div>
           <div class="gempa-subtabs" style="display:none;">
 
             <button class="gempa-subtab-btn active" data-subtab="gempa-subtab-infocuaca" onclick="openGempaSubtab(this)">Cuaca</button>
@@ -1976,7 +1984,7 @@
 
           </div>
 
-          <div id="gempa-subtab-gempa" class="gempa-subtab-panel" style="display:none;">
+          <div id="gempa-subtab-gempa" class="gempa-subtab-panel" style="display:none;" hidden>
             <div id="earthquake-content" class="quake-message" style="margin-bottom:12px;">Buka tab ini untuk memuat data gempabumi BMKG.</div>
             <input type="checkbox" id="toggleLatestEarthquake" style="display:none">
             <div id="weather-search-card" class="cctv-card" style="margin-bottom:12px;">
@@ -2102,7 +2110,7 @@
             </div>
           </div>
 
-          <div id="gempa-subtab-karhutla" class="gempa-subtab-panel" style="display:none;">
+          <div id="gempa-subtab-karhutla" class="gempa-subtab-panel" style="display:none;" hidden>
            <div class="cctv-card" style="margin-bottom:12px;">
              <div class="cctv-card-header">
                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -2265,7 +2273,7 @@
             </div>
           </div>
 
-          <div id="gempa-subtab-infocuaca" class="gempa-subtab-panel active">
+          <div id="gempa-subtab-infocuaca" class="gempa-subtab-panel active" hidden>
             <!-- Section "Cuaca" GeoPulse: dua kartu .cctv-card + pita biru
      .cctv-card-header diganti menjadi kartu <details> .geopulse-card yang
      mengikuti template kartu GeoTools (GeoFarm, GeoTani, GeoWatch,
@@ -2413,7 +2421,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             </details>
           </div>
 
-          <div id="gempa-subtab-prediksicuaca" class="gempa-subtab-panel" style="display:none;">
+          <div id="gempa-subtab-prediksicuaca" class="gempa-subtab-panel" style="display:none;" hidden>
             <div class="cctv-card" style="margin-bottom:12px;">
               <div class="cctv-card-header">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></svg>
@@ -2620,7 +2628,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             </div>
           </div>
 
-          <div id="gempa-subtab-gunungapi" class="gempa-subtab-panel" style="display:none;">
+          <div id="gempa-subtab-gunungapi" class="gempa-subtab-panel" style="display:none;" hidden>
             <div class="cctv-card">
               <div class="cctv-card-header">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -2710,7 +2718,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             </div>
             </div>
              </div>
-                <details class="geonusa-card gd-card" aria-labelledby="gd-heading">
+                <details class="geonusa-card gd-card" aria-labelledby="gd-heading" hidden>
                     <summary class="gt-card-head">
                       <span class="gt-card-icon" aria-hidden="true">&#128167;</span>
                       <span><b id="gd-heading">Water Risk Analysis</b><small>Skrining risiko kekeringan tingkat provinsi</small></span>
@@ -3890,7 +3898,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                 <summary class="gt-card-head">
                   <span class="gt-card-icon" aria-hidden="true">&#127796;</span>
                   <span>
-                    <b id="geofarmRefVarietasTitle">Database Varietas Tanaman</b>
+                    <b id="geofarmRefVarietasTitle">Database Varietas</b>
                     <small>Varietas rilis perkebunan dan aksesi SDG buah tropika.</small>
                   </span>
                 </summary>
@@ -4516,7 +4524,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261214-geointel-minimize-pill-v1"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261217-toast-under-quicklayer"></script>
+  <script src="assets/js/map-core.js?v=20261218-rtrw-quicklayer"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4587,7 +4595,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261214-utility-insight-collapse-v2"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261218-hide-nearest-port"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>

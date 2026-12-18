@@ -4551,6 +4551,28 @@ const SAWAH_COLOR = '#87cf15';
     }
   }
 
+  var rtrwLayer = null;
+  function toggleRtrwLayer(show) {
+    if (show) {
+      if (!rtrwLayer) {
+        rtrwLayer = L.tileLayer.wms('https://portaldata.kkp.go.id/gis/wms', {
+          layers: 'data_spasial_dasar:RTRW_Kab1',
+          styles: '',
+          format: 'image/png',
+          transparent: true,
+          version: '1.3.0',
+          crs: L.CRS.EPSG3857,
+          tileSize: 256,
+          maxZoom: 19,
+          attribution: 'KKP Portal Data'
+        });
+      }
+      if (!map.hasLayer(rtrwLayer)) rtrwLayer.addTo(map);
+    } else if (rtrwLayer && map.hasLayer(rtrwLayer)) {
+      map.removeLayer(rtrwLayer);
+    }
+  }
+
   var WOFI_API_KEY = 'bmkg_live_76d8ec408e1d181882cb062c41c38a73323955be50e8f3b8846d615c37f80b47';
   var WOFI_TILE_URL = 'https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1797218150&palette=nexrad&token=d0e453b8dac0598aca43bc924943ef9580521308c57d93396e6a1e51dfb3006a&exp=1797219180';
   var WOFI_STATUS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
@@ -6556,6 +6578,7 @@ const SAWAH_COLOR = '#87cf15';
      ═══════════════════════════════════════════════════════ */
   (function initQuickLayerBar() {
     var cfg = {
+      qlRtrw:        { type: 'toggle-fn',                    fn: toggleRtrwLayer },
       qlHotspot:     { type: 'sheet' },
       qlTransjakarta:{ type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleTransjakarta === 'function') window.toggleTransjakarta(v); } },
       qlGunungTrack: { type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleGpxAnimationPlayer === 'function') window.toggleGpxAnimationPlayer(v); } },
@@ -6592,6 +6615,7 @@ const SAWAH_COLOR = '#87cf15';
           var isOn = false;
           if (c.fn === toggleViirsNoaa20Layer) isOn = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
           else if (c.fn === toggleEcmwfFireLayer) isOn = !!(ecmwfFireLayer && map.hasLayer(ecmwfFireLayer));
+          else if (c.fn === toggleRtrwLayer) isOn = !!(rtrwLayer && map.hasLayer(rtrwLayer));
           else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
           else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
           else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
@@ -6624,6 +6648,7 @@ const SAWAH_COLOR = '#87cf15';
             var isOn = false;
             if (c.fn === toggleViirsNoaa20Layer) isOn = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
             else if (c.fn === toggleEcmwfFireLayer) isOn = !!(ecmwfFireLayer && map.hasLayer(ecmwfFireLayer));
+            else if (c.fn === toggleRtrwLayer) isOn = !!(rtrwLayer && map.hasLayer(rtrwLayer));
             else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
             else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
             else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
