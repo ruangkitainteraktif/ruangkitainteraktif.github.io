@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261218-cctv-no-scroll">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261218-rtrw-detail-stack">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -946,7 +946,12 @@
         </div>
       </div>
       <div class="rtrw-sheet-body">
-        <p class="rtrw-sheet-intro">Warna pada peta menunjukkan kategori rencana tata ruang dari Portal Data KKP.</p>
+        <div class="rtrw-layer-picker">
+          <label for="rtrw-layer-select">Layer RTRW yang ditampilkan</label>
+          <select id="rtrw-layer-select" aria-describedby="rtrw-layer-status"><option value="data_spasial_dasar:RTRW_Kab1">RTRW Kabupaten/Kota</option></select>
+          <p id="rtrw-layer-status" aria-live="polite">Memuat daftar layer RTRW dari Portal Data KKP...</p>
+        </div>
+        <div class="rtrw-sheet-data" data-rtrw-sheet-data aria-live="polite"><h3>Data pada titik terpilih</h3><p class="gi-muted">Pilih lokasi pada peta untuk melihat atribut RTRW.</p></div>
         <div class="gi-rtrw-legend">
           <b>Arti simbol</b>
           <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Garis merah dan arsiran kuning menandai polygon RTRW yang dipilih dari informasi lokasi.</span></div>
@@ -4552,7 +4557,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261218-rtrw-desktop-resize"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261218-rtrw-geointel-size"></script>
+  <script src="assets/js/map-core.js?v=20261218-rtrw-feature-click"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4623,7 +4628,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261218-insight-cctv-order"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261218-rtrw-feature-click"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>

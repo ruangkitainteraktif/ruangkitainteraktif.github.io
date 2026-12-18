@@ -4551,25 +4551,166 @@ const SAWAH_COLOR = '#87cf15';
     }
   }
 
+  var RTRW_WMS_URL = 'https://portaldata.kkp.go.id/gis/wms';
+  var RTRW_WMS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
+  var RTRW_WMS_PREFIX = 'data_spasial_dasar:';
   var rtrwLayer = null;
+  var activeRtrwLayerName = RTRW_WMS_PREFIX + 'RTRW_Kab1';
+  var rtrwLayerCatalogPromise = null;
+  var rtrwLayerCatalog = [];
+  var rtrwFeatureInfoRequest = 0;
+
+  function rtrwLayerGroup(name) {
+    var shortName = name.replace(RTRW_WMS_PREFIX, '');
+    if (shortName === 'RTRW_Indonesia' || shortName === 'RTRW_Provinsi_Nasional') return 'Nasional';
+    if (/^RTRW_Provinsi_/i.test(shortName)) return 'Provinsi';
+    if (/^RTRW_Kab/i.test(shortName)) return 'Kabupaten/kota';
+    return 'Lainnya';
+  }
+
+  function rtrwLayerLabel(name) {
+    var shortName = name.replace(RTRW_WMS_PREFIX, '');
+    if (shortName === 'RTRW_Indonesia') return 'RTRW Indonesia';
+    if (shortName === 'RTRW_Provinsi_Nasional') return 'RTRW Provinsi (cakupan nasional)';
+    if (shortName.indexOf('RTRW_Provinsi_') === 0) return 'RTRW Provinsi: ' + shortName.slice('RTRW_Provinsi_'.length).replace(/_/g, ' ');
+    if (shortName === 'RTRW_Kab1') return 'RTRW Kabupaten/Kota';
+    return shortName.replace(/^RTRW_/, 'RTRW ').replace(/_/g, ' ');
+  }
+
+  function updateRtrwLegendImage(layerName) {
+    var image = document.getElementById('rtrw-sheet-legend-image');
+    if (!image) return;
+    var params = new URLSearchParams({
+      service: 'WMS', version: '1.3.0', request: 'GetLegendGraphic',
+      format: 'image/png', layer: layerName,
+      legend_options: 'fontName:Arial;fontSize:12;forceLabels:on;dpi:120'
+    });
+    image.hidden = false;
+    image.dataset.loaded = '';
+    if (image.nextElementSibling) image.nextElementSibling.hidden = true;
+    image.onload = function () { image.dataset.loaded = 'true'; };
+    image.onerror = function () {
+      image.hidden = true;
+      if (image.nextElementSibling) image.nextElementSibling.hidden = false;
+    };
+    image.src = RTRW_WMS_URL + '?' + params.toString();
+  }
+
+  function setRtrwLayer(layerName) {
+    if (!layerName || !/^data_spasial_dasar:RTRW_/i.test(layerName)) return;
+    activeRtrwLayerName = layerName;
+    window.activeRtrwWmsLayer = activeRtrwLayerName;
+    var wasVisible = !!(rtrwLayer && map.hasLayer(rtrwLayer));
+    if (wasVisible) map.removeLayer(rtrwLayer);
+    rtrwLayer = L.tileLayer.wms(RTRW_WMS_URL, {
+      layers: activeRtrwLayerName,
+      styles: '', format: 'image/png', transparent: true, version: '1.3.0',
+      crs: L.CRS.EPSG3857, tileSize: 256, maxZoom: 19, attribution: 'KKP Portal Data'
+    });
+    if (wasVisible) rtrwLayer.addTo(map);
+    var selectedLayer = rtrwLayerCatalog.find(function (item) { return item.name === activeRtrwLayerName; });
+    if (wasVisible && selectedLayer && selectedLayer.bounds && selectedLayer.bounds.isValid()) {
+      map.flyToBounds(selectedLayer.bounds, { padding: [28, 28], maxZoom: 15, duration: 0.8 });
+    }
+    updateRtrwLegendImage(activeRtrwLayerName);
+    if (window.GeoIntel && typeof window.GeoIntel.clearRtrwSelection === 'function') window.GeoIntel.clearRtrwSelection();
+    if (window.GeoIntel && typeof window.GeoIntel.refreshRtrw === 'function') window.GeoIntel.refreshRtrw();
+  }
+
+  function renderRtrwLayerCatalog(layers) {
+    var select = document.getElementById('rtrw-layer-select');
+    var status = document.getElementById('rtrw-layer-status');
+    if (!select) return;
+    rtrwLayerCatalog = layers;
+    var names = layers.map(function (item) { return item.name; });
+    var groups = ['Nasional', 'Provinsi', 'Kabupaten/kota', 'Lainnya'];
+    select.innerHTML = '';
+    groups.forEach(function (groupName) {
+      var groupLayers = layers.filter(function (item) { return rtrwLayerGroup(item.name) === groupName; });
+      if (!groupLayers.length) return;
+      var group = document.createElement('optgroup');
+      group.label = groupName;
+      groupLayers.forEach(function (item) {
+        var option = document.createElement('option');
+        option.value = item.name;
+        option.textContent = item.title || rtrwLayerLabel(item.name);
+        group.appendChild(option);
+      });
+      select.appendChild(group);
+    });
+    if (!names.includes(activeRtrwLayerName)) activeRtrwLayerName = names.includes(RTRW_WMS_PREFIX + 'RTRW_Kab1') ? RTRW_WMS_PREFIX + 'RTRW_Kab1' : names[0];
+    select.value = activeRtrwLayerName;
+    if (status) {
+      var provinceCount = names.filter(function (name) { return rtrwLayerGroup(name) === 'Provinsi'; }).length;
+      var nationalCount = names.filter(function (name) { return rtrwLayerGroup(name) === 'Nasional'; }).length;
+      var kabupatenCount = names.filter(function (name) { return rtrwLayerGroup(name) === 'Kabupaten/kota'; }).length;
+      status.textContent = names.length + ' layer tersedia: ' + nationalCount + ' nasional, ' + provinceCount + ' provinsi, ' + kabupatenCount + ' kabupaten/kota.';
+    }
+    if (rtrwLayer) setRtrwLayer(activeRtrwLayerName);
+    else updateRtrwLegendImage(activeRtrwLayerName);
+  }
+
+  function loadRtrwLayerCatalog() {
+    var status = document.getElementById('rtrw-layer-status');
+    if (rtrwLayerCatalogPromise) return rtrwLayerCatalogPromise;
+    var target = RTRW_WMS_URL + '?service=WMS&request=GetCapabilities&version=1.3.0';
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timeout = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+    rtrwLayerCatalogPromise = fetch(RTRW_WMS_PROXY + encodeURIComponent(target), controller ? { signal: controller.signal } : undefined).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.text();
+    }).then(function (xmlText) {
+      var xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+      if (xml.querySelector('parsererror') || xml.documentElement.localName === 'ServiceExceptionReport') throw new Error('Dokumen GetCapabilities tidak valid.');
+      var layerNodes = Array.prototype.slice.call(xml.getElementsByTagNameNS ? xml.getElementsByTagNameNS('*', 'Layer') : xml.getElementsByTagName('Layer'));
+      var layers = layerNodes.map(function (node) {
+        var directChild = function (parent, localName) {
+          return Array.prototype.find.call(parent.children || [], function (child) { return child.localName === localName || child.nodeName === localName; }) || null;
+        };
+        var nameNode = directChild(node, 'Name');
+        var titleNode = directChild(node, 'Title');
+        var bbox = directChild(node, 'EX_GeographicBoundingBox');
+        var bounds = null;
+        if (bbox) {
+          var westNode = directChild(bbox, 'westBoundLongitude');
+          var eastNode = directChild(bbox, 'eastBoundLongitude');
+          var southNode = directChild(bbox, 'southBoundLatitude');
+          var northNode = directChild(bbox, 'northBoundLatitude');
+          var west = Number(westNode && westNode.textContent);
+          var east = Number(eastNode && eastNode.textContent);
+          var south = Number(southNode && southNode.textContent);
+          var north = Number(northNode && northNode.textContent);
+          if ([west, east, south, north].every(Number.isFinite)) bounds = L.latLngBounds([south, west], [north, east]);
+        }
+        var name = (nameNode && nameNode.textContent || '').trim();
+        return { name: name, title: (titleNode && titleNode.textContent || '').trim(), bounds: bounds };
+      }).filter(function (item, index, all) {
+        return /^data_spasial_dasar:RTRW_/i.test(item.name) && all.findIndex(function (other) { return other.name === item.name; }) === index;
+      }).sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); });
+      if (!layers.length) throw new Error('Tidak ada layer RTRW pada GetCapabilities.');
+      renderRtrwLayerCatalog(layers);
+      return layers;
+    }).catch(function () {
+      if (status) status.textContent = 'Daftar layer KKP belum dapat dimuat. RTRW Kabupaten/Kota tetap tersedia.';
+      rtrwLayerCatalogPromise = null;
+      return [];
+    }).finally(function () {
+      if (timeout) clearTimeout(timeout);
+    });
+    return rtrwLayerCatalogPromise;
+  }
+
   function updateRtrwLegendSheet(show) {
     var sheet = document.getElementById('rtrw-legend-sheet');
     if (!sheet || !window.SheetDrag) return;
     if (show) {
-      var image = document.getElementById('rtrw-sheet-legend-image');
-      if (image && !image.dataset.loaded) {
-        var params = new URLSearchParams({
-          service: 'WMS', version: '1.3.0', request: 'GetLegendGraphic',
-          format: 'image/png', layer: 'data_spasial_dasar:RTRW_Kab1',
-          legend_options: 'fontName:Arial;fontSize:12;forceLabels:on;dpi:120'
-        });
-        image.onload = function () { image.dataset.loaded = 'true'; };
-        image.onerror = function () {
-          image.hidden = true;
-          if (image.nextElementSibling) image.nextElementSibling.hidden = false;
-        };
-        image.src = 'https://portaldata.kkp.go.id/gis/wms?' + params.toString();
+      var select = document.getElementById('rtrw-layer-select');
+      if (select && !select.dataset.bound) {
+        select.addEventListener('change', function () { setRtrwLayer(select.value); });
+        select.dataset.bound = 'true';
       }
+      loadRtrwLayerCatalog();
+      updateRtrwLegendImage(activeRtrwLayerName);
       window.SheetDrag.buka('rtrw-legend');
     } else {
       window.SheetDrag.close('rtrw-legend');
@@ -4594,26 +4735,48 @@ const SAWAH_COLOR = '#87cf15';
 
   function toggleRtrwLayer(show) {
     if (show) {
-      if (!rtrwLayer) {
-        rtrwLayer = L.tileLayer.wms('https://portaldata.kkp.go.id/gis/wms', {
-          layers: 'data_spasial_dasar:RTRW_Kab1',
-          styles: '',
-          format: 'image/png',
-          transparent: true,
-          version: '1.3.0',
-          crs: L.CRS.EPSG3857,
-          tileSize: 256,
-          maxZoom: 19,
-          attribution: 'KKP Portal Data'
-        });
-      }
+      if (!rtrwLayer) setRtrwLayer(activeRtrwLayerName);
       if (!map.hasLayer(rtrwLayer)) rtrwLayer.addTo(map);
+      var selectedLayer = rtrwLayerCatalog.find(function (item) { return item.name === activeRtrwLayerName; });
+      if (selectedLayer && selectedLayer.bounds && selectedLayer.bounds.isValid()) map.flyToBounds(selectedLayer.bounds, { padding: [28, 28], maxZoom: 15, duration: 0.8 });
       updateRtrwLegendSheet(true);
     } else if (rtrwLayer && map.hasLayer(rtrwLayer)) {
       map.removeLayer(rtrwLayer);
       updateRtrwLegendSheet(false);
     }
   }
+
+  function rtrwGetFeatureInfo(event) {
+    if (!rtrwLayer || !map.hasLayer(rtrwLayer) || !event || !event.latlng) return;
+    var requestId = ++rtrwFeatureInfoRequest;
+    var size = map.getSize();
+    var point = map.latLngToContainerPoint(event.latlng, map.getZoom());
+    var bounds = map.getBounds();
+    var sw = L.CRS.EPSG3857.project(bounds.getSouthWest());
+    var ne = L.CRS.EPSG3857.project(bounds.getNorthEast());
+    var params = new URLSearchParams({
+      service: 'WMS', version: '1.3.0', request: 'GetFeatureInfo',
+      layers: activeRtrwLayerName, query_layers: activeRtrwLayerName, styles: '',
+      format: 'image/png', transparent: 'true', crs: 'EPSG:3857',
+      bbox: [sw.x, sw.y, ne.x, ne.y].join(','), width: String(size.x), height: String(size.y),
+      i: String(Math.round(point.x)), j: String(Math.round(point.y)), info_format: 'application/json', feature_count: '20'
+    });
+    var url = RTRW_WMS_URL + '?' + params.toString();
+    var status = document.getElementById('rtrw-layer-status');
+    if (status) status.textContent = 'Mengambil detail RTRW pada titik yang diklik…';
+    fetch(RTRW_WMS_PROXY + encodeURIComponent(url)).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (data) {
+      if (requestId !== rtrwFeatureInfoRequest || activeRtrwLayerName !== params.get('layers')) return;
+      var features = data && (data.features || data.results) || [];
+      if (window.GeoIntel && typeof window.GeoIntel.showRtrwFeatureInfo === 'function') window.GeoIntel.showRtrwFeatureInfo(features, activeRtrwLayerName, event.latlng);
+      if (status) status.textContent = features.length ? features.length + ' fitur ditemukan pada titik yang diklik.' : 'Tidak ada fitur RTRW pada titik ini.';
+    }).catch(function () {
+      if (requestId === rtrwFeatureInfoRequest && status) status.textContent = 'Detail RTRW gagal dimuat. Coba klik peta lagi.';
+    });
+  }
+  map.on('click', rtrwGetFeatureInfo);
 
   var WOFI_API_KEY = 'bmkg_live_76d8ec408e1d181882cb062c41c38a73323955be50e8f3b8846d615c37f80b47';
   var WOFI_TILE_URL = 'https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1797218150&palette=nexrad&token=d0e453b8dac0598aca43bc924943ef9580521308c57d93396e6a1e51dfb3006a&exp=1797219180';

@@ -165,6 +165,7 @@
   function setInsight(id, value, detail, extra) {
     insightState[id] = Object.assign({ value: value, detail: detail }, extra || {});
     renderInsightCards();
+    if (id === 'rtrw') renderRtrwSheetData();
   }
 
   var RTRW_WMS_URL = 'https://portaldata.kkp.go.id/gis/wms';
@@ -232,7 +233,7 @@
     var features = state.features || [];
     var legendParams = new URLSearchParams({
       service: 'WMS', version: '1.3.0', request: 'GetLegendGraphic',
-      format: 'image/png', layer: RTRW_WMS_LAYER,
+      format: 'image/png', layer: state.layerName || RTRW_WMS_LAYER,
       legend_options: 'fontName:Arial;fontSize:12;forceLabels:on;dpi:120'
     });
     var legendUrl = RTRW_WMS_URL + '?' + legendParams.toString();
@@ -278,27 +279,61 @@
     return html + '<span class="gi-source">Sumber: Portal Data KKP</span></article>';
   }
 
+  function renderRtrwSheetData() {
+    var host = document.querySelector('[data-rtrw-sheet-data]');
+    var state = insightState.rtrw || {};
+    var features = state.features || [];
+    if (!host) return;
+    var layerName = state.layerName || RTRW_WMS_LAYER;
+    var shortLayerName = layerName.replace(/^data_spasial_dasar:/, '');
+    var html = '<h3>Data RTRW pada titik terpilih</h3><p class="gi-rtrw-data-meta">Layer: ' + esc(shortLayerName.replace(/_/g, ' ')) + '</p>';
+    if (state.loading || !state.value) {
+      html += '<p class="gi-muted">Memeriksa atribut zona dari Portal Data KKP...</p>';
+    } else if (!features.length) {
+      html += '<p class="gi-muted">' + esc(state.detail || 'Tidak ada atribut zona untuk titik ini.') + '</p>';
+    } else {
+      var coords = current ? Math.abs(current.lat).toFixed(5) + (current.lat < 0 ? '°LS' : '°LU') + ', ' + Math.abs(current.lng).toFixed(5) + (current.lng < 0 ? '°BB' : '°BT') : '';
+      html += '<p class="gi-rtrw-data-meta">' + features.length + ' fitur pada titik ini' + (features.length === 20 ? ' (batas 20 fitur per permintaan)' : '') + (coords ? ' · ' + esc(coords) : '') + '</p>';
+      html += '<p class="gi-muted">Buka tiap zona untuk melihat semua atribut yang dikembalikan oleh GetFeatureInfo.</p>';
+      html += features.map(function (feature, index) {
+        var attrs = feature.properties || feature.attributes || {};
+        var keys = Object.keys(attrs).filter(function (key) { return attrs[key] != null && String(attrs[key]).trim() !== ''; });
+        var titleKey = keys.find(function (key) { return /(rencana.*tata|zon|peruntuk|pola|fungsi|system|kawasan|nama)/i.test(key); });
+        var title = titleKey ? String(attrs[titleKey]) : 'Zona ' + (index + 1);
+        var rows = keys.map(function (key) {
+          var value = attrs[key];
+          if (typeof value === 'object') value = JSON.stringify(value);
+          return '<div class="gi-row"><span>' + esc(fieldNames[key] || key.replace(/_/g, ' ')) + '<small>' + esc(key) + '</small></span><b>' + esc(value) + '</b></div>';
+        }).join('');
+        return '<details class="gi-rtrw-data-feature"><summary><span>' + esc(title) + '</span><b>' + keys.length + ' atribut</b></summary><div class="gi-rtrw-data-fields">' + (rows || '<p class="gi-muted">Atribut tidak tersedia.</p>') + '</div></details>';
+      }).join('');
+    }
+    host.innerHTML = html;
+  }
+
   function loadRtrw(point, token) {
     if (!window.L || !L.CRS || !L.CRS.EPSG3857) return Promise.resolve();
+    var layerName = window.activeRtrwWmsLayer && /^data_spasial_dasar:RTRW_/i.test(window.activeRtrwWmsLayer) ? window.activeRtrwWmsLayer : RTRW_WMS_LAYER;
+    clearRtrwPolygon();
     var projected = L.CRS.EPSG3857.project(L.latLng(point.lat, point.lng));
     var radius = 50, size = 101, pixel = 50;
     var params = new URLSearchParams({
       service: 'WMS', version: '1.3.0', request: 'GetFeatureInfo',
-      layers: RTRW_WMS_LAYER, query_layers: RTRW_WMS_LAYER, styles: '',
+      layers: layerName, query_layers: layerName, styles: '',
       format: 'image/png', transparent: 'true', crs: 'EPSG:3857',
       bbox: [projected.x - radius, projected.y - radius, projected.x + radius, projected.y + radius].join(','),
       width: String(size), height: String(size), i: String(pixel), j: String(pixel),
-      info_format: 'application/json', feature_count: '5'
+      info_format: 'application/json', feature_count: '20'
     });
     var target = RTRW_WMS_URL + '?' + params.toString();
     var proxy = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(target);
-    setInsight('rtrw', 'Memuat…', 'Rencana Tata Ruang Wilayah · KKP', { loading: true, features: [] });
+    setInsight('rtrw', 'Memuat…', 'Rencana Tata Ruang Wilayah · KKP', { loading: true, features: [], layerName: layerName });
     return withTimeout(proxy, 18000).then(function (data) {
       if (token !== requestId) return;
       var features = data && (data.features || data.results) || [];
       if (!Array.isArray(features)) features = [];
       if (!features.length) {
-        setInsight('rtrw', 'Tidak ditemukan', 'Tidak ada zona RTRW KKP pada titik ini', { features: [] });
+        setInsight('rtrw', 'Tidak ditemukan', 'Tidak ada zona RTRW KKP pada titik ini', { features: [], layerName: layerName });
       } else {
         var first = features[0].properties || features[0].attributes || {};
         var labelKey = Object.keys(first).find(function (key) {
@@ -308,7 +343,7 @@
         var label = labelKey ? String(first[labelKey]) : features.length + ' zona';
         var crsName = data.crs && data.crs.properties && data.crs.properties.name || data.crs && data.crs.name || '';
         var geoJsonFeatures = features.map(function (feature) { return rtrwGeoJsonFeature(feature, crsName); }).filter(Boolean);
-        setInsight('rtrw', label, (features.length > 1 ? features.length + ' fitur' : 'Zona pada titik terpilih') + ' · RTRW KKP', { features: features, geoJsonFeatures: geoJsonFeatures });
+        setInsight('rtrw', label, (features.length > 1 ? features.length + ' fitur' : 'Zona pada titik terpilih') + ' · RTRW KKP', { features: features, geoJsonFeatures: geoJsonFeatures, layerName: layerName });
         if (geoJsonFeatures.length) showRtrwPolygon(geoJsonFeatures[0]);
       }
       var host = document.getElementById('gi-panel-wilayah');
@@ -316,7 +351,7 @@
       if (cardHost) cardHost.innerHTML = renderRtrwCard();
     }).catch(function () {
       if (token !== requestId) return;
-      setInsight('rtrw', 'Gagal dimuat', 'Layanan RTRW KKP tidak merespons', { features: [] });
+      setInsight('rtrw', 'Gagal dimuat', 'Layanan RTRW KKP tidak merespons', { features: [], layerName: layerName });
       var host = document.getElementById('gi-panel-wilayah');
       var cardHost = host && host.querySelector('[data-gi-rtrw-card]');
       if (cardHost) cardHost.innerHTML = renderRtrwCard();
@@ -1938,7 +1973,31 @@
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
-  window.GeoIntel = { open: open, getRequestId: function () { return requestId; }, getLocation: function () { return current ? { lat: current.lat, lng: current.lng } : null; }, setInsight: setInsight };
+  window.GeoIntel = {
+    open: open,
+    getRequestId: function () { return requestId; },
+    getLocation: function () { return current ? { lat: current.lat, lng: current.lng } : null; },
+    setInsight: setInsight,
+    showRtrwFeatureInfo: function (features, layerName) {
+      features = Array.isArray(features) ? features : [];
+      if (!features.length) return;
+      var first = features[0].properties || features[0].attributes || {};
+      var key = Object.keys(first).find(function (name) { return /(rencana.*tata|zon|peruntuk|pola|fungsi|rtrw|nama|jenis|kawasan|system)/i.test(name) && first[name] != null; });
+      var label = key ? String(first[key]) : features.length + ' fitur RTRW';
+      var crsName = '';
+      var geoJsonFeatures = features.map(function (feature) { return rtrwGeoJsonFeature(feature, crsName); }).filter(Boolean);
+      setInsight('rtrw', label, 'Hasil GetFeatureInfo pada titik yang diklik', {
+        features: features, geoJsonFeatures: geoJsonFeatures, layerName: layerName, value: label
+      });
+      if (geoJsonFeatures.length) showRtrwPolygon(geoJsonFeatures[0]);
+    },
+    clearRtrwSelection: clearRtrwPolygon,
+    refreshRtrw: function () {
+      var panel = document.getElementById('geointel-sheet');
+      if (current && panel && panel.classList.contains('geointel-open')) return loadRtrw(current, requestId);
+      return Promise.resolve();
+    }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();

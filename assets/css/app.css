@@ -19329,6 +19329,24 @@ body:is(
 #rtrw-legend-sheet .rtrw-sheet-actions button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-secondary); font: inherit; font-size: 16px; cursor: pointer; }
 #rtrw-legend-sheet .rtrw-sheet-body { min-height: 0; flex: 1 1 auto; overflow: auto; padding: 12px 14px 18px; -webkit-overflow-scrolling: touch; }
 #rtrw-legend-sheet .rtrw-sheet-intro { margin: 0 0 12px; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+#rtrw-legend-sheet .rtrw-layer-picker { margin: 0 0 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); }
+#rtrw-legend-sheet .rtrw-layer-picker label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 11px; font-weight: 700; }
+#rtrw-legend-sheet .rtrw-layer-picker select { box-sizing: border-box; width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; }
+#rtrw-legend-sheet .rtrw-layer-picker select:focus-visible { outline: 2px solid #137f89; outline-offset: 2px; }
+#rtrw-legend-sheet .rtrw-layer-picker > p { margin: 7px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.4; }
+#rtrw-legend-sheet .rtrw-sheet-data { margin: 0 0 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); }
+#rtrw-legend-sheet .rtrw-sheet-data h3 { margin: 0 0 5px; color: var(--text-primary); font-size: 12px; }
+#rtrw-legend-sheet .rtrw-sheet-data > p { margin: 5px 0; }
+#rtrw-legend-sheet .gi-rtrw-data-meta { color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
+#rtrw-legend-sheet .gi-rtrw-data-feature { border-top: 1px solid var(--border-color); }
+#rtrw-legend-sheet .gi-rtrw-data-feature > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; color: var(--text-primary); font-size: 11px; font-weight: 650; cursor: pointer; }
+#rtrw-legend-sheet .gi-rtrw-data-feature > summary span { min-width: 0; overflow-wrap: anywhere; }
+#rtrw-legend-sheet .gi-rtrw-data-feature > summary b { flex: 0 0 auto; color: var(--text-tertiary); font-size: 9px; }
+#rtrw-legend-sheet .gi-rtrw-data-fields { padding: 2px 0 9px; }
+#rtrw-legend-sheet .gi-rtrw-data-fields .gi-row { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 3px; padding: 8px 0; }
+#rtrw-legend-sheet .gi-rtrw-data-fields .gi-row > span { display: grid; gap: 2px; }
+#rtrw-legend-sheet .gi-rtrw-data-fields .gi-row small { color: var(--text-tertiary); font-size: 9px; }
+#rtrw-legend-sheet .gi-rtrw-data-fields .gi-row > b { max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 #rtrw-legend-sheet .gi-rtrw-legend { min-width: 0; margin-top: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; }
 #rtrw-legend-sheet .gi-rtrw-legend-image-wrap { box-sizing: border-box; width: 100%; max-height: min(52vh, 520px); overflow-y: auto; overflow-x: hidden; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); }
 #rtrw-legend-sheet .gi-rtrw-legend-image-wrap img { display: block; width: 100%; max-width: 100%; height: auto; }
