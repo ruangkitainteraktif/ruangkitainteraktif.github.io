@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261218-hide-nearest-port">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261218-rtrw-desktop-resize">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -931,6 +931,29 @@
         <div id="hs-sheet-table"></div>
         <div id="hs-sheet-luas"></div>
         <div id="hs-sheet-co2"></div>
+      </div>
+    </div>
+
+    <!-- Panel legenda RTRW: sisi kanan pada desktop, bottom sheet pada mobile. -->
+    <div id="rtrw-legend-sheet" aria-label="Legenda RTRW KKP">
+      <div class="rtrw-sheet-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel legenda RTRW"></div>
+      <div class="rtrw-sheet-handle"></div>
+      <div class="rtrw-sheet-head">
+        <div class="rtrw-sheet-title" onclick="if(document.getElementById('rtrw-legend-sheet').classList.contains('sheet-minimized')) restoreRtrwLegendSheet()">RTRW<span>Rencana Tata Ruang Wilayah</span></div>
+        <div class="rtrw-sheet-actions">
+          <button type="button" class="rtrw-sheet-minimize" aria-label="Minimalkan legenda RTRW" title="Minimalkan legenda RTRW" onclick="minimizeRtrwLegendSheet()">−</button>
+          <button type="button" class="rtrw-sheet-close" aria-label="Tutup legenda RTRW" title="Tutup legenda RTRW" onclick="closeRtrwLegendSheet()">&times;</button>
+        </div>
+      </div>
+      <div class="rtrw-sheet-body">
+        <p class="rtrw-sheet-intro">Warna pada peta menunjukkan kategori rencana tata ruang dari Portal Data KKP.</p>
+        <div class="gi-rtrw-legend">
+          <b>Arti simbol</b>
+          <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Garis merah dan arsiran kuning menandai polygon RTRW yang dipilih dari informasi lokasi.</span></div>
+          <div class="gi-rtrw-legend-image-wrap"><img id="rtrw-sheet-legend-image" alt="Legenda resmi RTRW dari Portal Data KKP"><p class="gi-muted" hidden>Legenda KKP tidak tersedia saat ini.</p></div>
+          <small>Warna dan nama kategori mengikuti simbolisasi layer KKP.</small>
+          <span class="gi-source">Sumber: Portal Data KKP</span>
+        </div>
       </div>
     </div>
 
@@ -4522,9 +4545,9 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <!-- sheet-drag.js SEQBELUM map-core.js: map-core, hotspot,
          geopangan, attribute-table, ai-analysis, dan polygon-analysis
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
-    <script src="assets/js/sheet-drag.js?v=20261214-geointel-minimize-pill-v1"></script>
+    <script src="assets/js/sheet-drag.js?v=20261218-rtrw-desktop-resize"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261218-rtrw-quicklayer"></script>
+  <script src="assets/js/map-core.js?v=20261218-rtrw-geointel-size"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
     <script src="assets/js/layer-loading.js?v=20261012-persil-gistaru"></script>
@@ -4595,7 +4618,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261218-hide-nearest-port"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261218-rtrw-legend-readable"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
@@ -4734,7 +4757,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/sppg-district.js"></script>
   <script src="assets/js/water-need.js?v=2"></script>
   <script src="assets/js/ai-analysis.js?v=20261212-cctv-geojson-path"></script>
-    <script src="assets/js/sheet-donation-ads.js?v=20261213-wofi-donation-ads-v1"></script>
+    <script src="assets/js/sheet-donation-ads.js?v=20261218-rtrw-donation"></script>
 
   <script src="assets/js/population-chart.js"></script>
   <script src="assets/js/app-walkthrough.js?v=20261207-hide-guide-mobile-dock"></script>

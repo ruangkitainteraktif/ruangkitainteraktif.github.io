@@ -4552,6 +4552,46 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   var rtrwLayer = null;
+  function updateRtrwLegendSheet(show) {
+    var sheet = document.getElementById('rtrw-legend-sheet');
+    if (!sheet || !window.SheetDrag) return;
+    if (show) {
+      var image = document.getElementById('rtrw-sheet-legend-image');
+      if (image && !image.dataset.loaded) {
+        var params = new URLSearchParams({
+          service: 'WMS', version: '1.3.0', request: 'GetLegendGraphic',
+          format: 'image/png', layer: 'data_spasial_dasar:RTRW_Kab1',
+          legend_options: 'fontName:Arial;fontSize:12;forceLabels:on;dpi:120'
+        });
+        image.onload = function () { image.dataset.loaded = 'true'; };
+        image.onerror = function () {
+          image.hidden = true;
+          if (image.nextElementSibling) image.nextElementSibling.hidden = false;
+        };
+        image.src = 'https://portaldata.kkp.go.id/gis/wms?' + params.toString();
+      }
+      window.SheetDrag.buka('rtrw-legend');
+    } else {
+      window.SheetDrag.close('rtrw-legend');
+    }
+  }
+
+  window.closeRtrwLegendSheet = function () {
+    if (window.SheetDrag) window.SheetDrag.close('rtrw-legend');
+  };
+  window.minimizeRtrwLegendSheet = function () {
+    if (window.SheetDrag) window.SheetDrag.toggleMinimize('rtrw-legend');
+  };
+  window.restoreRtrwLegendSheet = function () {
+    if (window.SheetDrag) window.SheetDrag.restore('rtrw-legend');
+  };
+  window.SheetDrag && window.SheetDrag.register('rtrw-legend', {
+    el: 'rtrw-legend-sheet', openClass: 'sheet-open', minClass: 'sheet-minimized',
+    bodyOpen: 'rtrw-legend-sheet-open', bodyMin: 'rtrw-legend-sheet-minimized',
+    handle: '.rtrw-sheet-handle', header: '.rtrw-sheet-head', minButton: '.rtrw-sheet-minimize',
+    labelMin: 'Minimalkan legenda RTRW', labelOpen: 'Perluas legenda RTRW'
+  });
+
   function toggleRtrwLayer(show) {
     if (show) {
       if (!rtrwLayer) {
@@ -4568,8 +4608,10 @@ const SAWAH_COLOR = '#87cf15';
         });
       }
       if (!map.hasLayer(rtrwLayer)) rtrwLayer.addTo(map);
+      updateRtrwLegendSheet(true);
     } else if (rtrwLayer && map.hasLayer(rtrwLayer)) {
       map.removeLayer(rtrwLayer);
+      updateRtrwLegendSheet(false);
     }
   }
 

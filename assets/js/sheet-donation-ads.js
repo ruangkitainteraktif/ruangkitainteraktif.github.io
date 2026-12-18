@@ -10,6 +10,7 @@
     '#transjakarta-sheet .tj-sheet-body',
     '#gunung-track-sheet .tj-sheet-body',
     '#transjogja-sheet .tj-sheet-body',
+    '#rtrw-legend-sheet .rtrw-sheet-body',
     '#geotoolsSheetBody',
     '#geodataSheetBody',
     '#gi-sheet-body',
