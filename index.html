@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261218-rtrw-desktop-resize">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261218-cctv-no-scroll">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1159,13 +1159,18 @@
           <div class="gi-food-market-list gi-port-list-wrap" data-gi-port-list></div>
           <span class="gi-source">Sumber: <a href="https://maritim.bmkg.go.id/marine2026-data/meta/pelabuhan.json" target="_blank" rel="noopener noreferrer">BMKG Maritim</a></span>
         </article>
-        <div class="gi-utility-big-card">
-          <h3 class="gi-agri-section-title">Data BIG di sekitar</h3>
-          <p class="gi-food-meta">Layer ditampilkan pada bagian Sarana dan Prasarana, dalam radius 5 km dari titik pilihan.</p>
-          <p class="gi-food-market-count" data-gi-big-utility-count>Pilih lokasi untuk mencari fasilitas sekitar.</p>
+        <article class="gi-result gi-food-market-card gi-utility-big-card">
+          <div class="gi-food-market-head"><div><h3>Sarana dan prasarana sekitar</h3><p class="gi-food-meta">Fasilitas terdekat dalam radius 5 km.</p></div></div>
+          <p class="gi-food-market-count" data-gi-big-utility-count>Pilih lokasi untuk mencari sarana dan prasarana sekitar.</p>
           <div class="gi-food-market-list gi-big-utility-list" data-gi-big-utility-list></div>
           <span class="gi-source">Sumber: <a href="https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SARANA_PRASARANA/MapServer" target="_blank" rel="noopener noreferrer">BIG Satu Peta Indonesia</a></span>
-        </div>
+        </article>
+        <article class="gi-result gi-food-market-card gi-utility-places-card">
+          <div class="gi-food-market-head"><div><h3>Fasilitas sekitar</h3><p class="gi-food-meta">Tempat umum terdekat dari lokasi pilihan.</p></div></div>
+          <p class="gi-food-market-count" data-gi-places-count>Pilih lokasi untuk mencari fasilitas sekitar.</p>
+          <div class="gi-food-market-list" data-gi-places-list></div>
+          <span class="gi-source">Sumber: <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · OpenStreetMap</span>
+        </article>
         <article class="gi-result gi-food-market-card gi-utility-cctv-card">
           <div class="gi-food-market-head"><div><h3>CCTV sekitar</h3><p class="gi-food-meta">Titik CCTV GeoWatch dalam radius 1 km dari lokasi pilihan.</p></div><button type="button" data-gi-cctv-toggle aria-pressed="false">Tampilkan</button></div>
           <p class="gi-food-market-count" data-gi-cctv-count>Pilih lokasi untuk mencari CCTV terdekat.</p>
@@ -4618,7 +4623,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261218-rtrw-legend-readable"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261218-insight-cctv-order"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>

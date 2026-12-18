@@ -70,6 +70,7 @@
   var nearbyCctv = [], cctvMarkerLayer = null, cctvMarkersVisible = false, nearbyCctvLoading = false;
   var cctvGeoJsonPromise = null;
   var nearbyPorts = [], nearbyPortsLoading = false, bmkgPortsPromise = null, selectedPortCode = '', portMarkerLayer = null;
+  var nearbyPlaces = [], nearbyPlacesLoading = false, nearbyPlacesError = false, nearbyPlacesMarkerLayer = null, selectedNearbyPlaceIndex = -1;
   var bigUtilityResults = [], bigUtilityLoading = false;
   var bigUtilityHighlightLayer = null, activeBigUtilityKey = '';
   var bigUtilityInsightExpanded = { Sarana: false, Prasarana: false };
@@ -141,6 +142,12 @@
       '</div>' +
       '<div class="gi-summary-utility"><h3>Utilitas sekitar</h3>' +
         row('&#128249;', 'CCTV terdekat', insightState.cctv && insightState.cctv.value || 'Memuat…', insightState.cctv && insightState.cctv.detail || 'GeoWatch · radius 1 km', 'blue') +
+        '<details class="gi-summary-utility-group" data-gi-utility-summary="Geoapify"' + (bigUtilityInsightExpanded.Geoapify ? ' open' : '') + '><summary><span class="gi-summary-row-icon" aria-hidden="true">⌖</span><span class="gi-summary-row-label"><b>Fasilitas sekitar</b><small>Geoapify · ' + esc(nearbyPlacesLoading ? 'sedang mencari' : nearbyPlacesError ? 'data tidak tersedia' : 'tempat terdekat') + '</small></span><strong>' + esc(nearbyPlacesLoading ? 'Memuat…' : nearbyPlacesError ? 'Gagal' : nearbyPlaces.length + ' tempat') + '</strong><span class="gi-summary-utility-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="gi-summary-utility-rows">' +
+          (nearbyPlaces.length ? nearbyPlaces.slice(0, 3).map(function (item, index) {
+            return '<div class="gi-summary-place-row"><span><b>' + esc(item.name) + '</b><small>' + esc(item.categoryLabel) + ' · ' + item.distance.toFixed(1) + ' km</small></span><button type="button" data-gi-place-highlight="' + index + '" aria-pressed="' + (selectedNearbyPlaceIndex === index ? 'true' : 'false') + '">' + (selectedNearbyPlaceIndex === index ? 'Ditandai' : 'Sorot') + '</button></div>';
+          }).join('') : '<p class="gi-muted">' + esc(nearbyPlacesLoading ? 'Hasil Geoapify sedang dimuat.' : nearbyPlacesError ? 'Layanan Geoapify tidak merespons.' : 'Belum ada hasil untuk titik ini.') + '</p>') +
+          (nearbyPlaces.length ? '<button type="button" class="gi-summary-places-open" data-gi-open="utility">Lihat semua di Utilitas</button>' : '') +
+        '</div></details>' +
         ['Sarana', 'Prasarana'].map(function (type) {
           var layers = bigUtilityResults.filter(function (item) { return item.type === type; });
           if (!layers.length) return '<details class="gi-summary-utility-group" data-gi-utility-summary="' + type + '"><summary><span class="gi-summary-row-icon" aria-hidden="true">&#9881;</span><span class="gi-summary-row-label"><b>' + type + '</b><small>Mencari layer BIG dalam radius 5 km</small></span><strong>Memuat…</strong><span class="gi-summary-utility-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary></details>';
@@ -408,11 +415,110 @@
     });
   }
 
+  function nearbyPlaceCategoryLabel(categories) {
+    var labels = [
+      [/commercial\.supermarket/, 'Supermarket'], [/commercial\.convenience/, 'Minimarket'],
+      [/education\.school/, 'Sekolah'], [/education\.university/, 'Universitas'],
+      [/healthcare\.hospital/, 'Rumah sakit'], [/service\.financial\.atm/, 'ATM'],
+      [/accommodation\.hotel/, 'Hotel'], [/commercial\.books/, 'Toko buku']
+    ];
+    for (var i = 0; i < labels.length; i++) {
+      if ((categories || []).some(function (category) { return labels[i][0].test(category); })) return labels[i][1];
+    }
+    return 'Fasilitas umum';
+  }
+
+  function renderNearbyPlaces(token) {
+    if (token !== requestId) return;
+    var count = document.querySelector('[data-gi-places-count]');
+    var list = document.querySelector('[data-gi-places-list]');
+    var showMorePlaces = !!(list && list.querySelector('.gi-nearby-place-more[open]'));
+    if (count) count.textContent = nearbyPlacesLoading ? 'Mencari fasilitas terdekat…' : nearbyPlacesError
+      ? 'Data fasilitas belum dapat dimuat.'
+      : nearbyPlaces.length ? nearbyPlaces.length + ' fasilitas terdekat ditemukan.' : 'Tidak ada fasilitas untuk titik ini.';
+    if (list) list.innerHTML = nearbyPlacesLoading ? '<p class="gi-muted">Mengambil data supermarket, sekolah, rumah sakit, ATM, hotel, dan toko buku…</p>'
+      : nearbyPlacesError ? '<p class="gi-muted">Geoapify tidak merespons. Coba pilih titik lain.</p>'
+      : nearbyPlaces.length ? '<ul class="gi-nearby-place-list">' + nearbyPlaces.slice(0, 5).map(renderNearbyPlaceRow).join('') + '</ul>'
+        + (nearbyPlaces.length > 5 ? '<details class="gi-nearby-place-more"' + (showMorePlaces ? ' open' : '') + '><summary>Lihat ' + (nearbyPlaces.length - 5) + ' fasilitas lainnya</summary><ul class="gi-nearby-place-list">' + nearbyPlaces.slice(5).map(function (item, index) { return renderNearbyPlaceRow(item, index + 5); }).join('') + '</ul></details>' : '')
+      : '<p class="gi-muted">Coba pilih titik lain untuk mencari fasilitas.</p>';
+    renderInsightCards();
+  }
+
+  function renderNearbyPlaceRow(item, index) {
+    var selected = selectedNearbyPlaceIndex === index;
+    return '<li><div><b>' + esc(item.name) + '</b><small>' + esc(item.categoryLabel) + ' · ' + item.distance.toFixed(1) + ' km</small>' + (item.address ? '<small>' + esc(item.address) + '</small>' : '') + '</div><button type="button" class="gi-nearby-place-highlight' + (selected ? ' is-active' : '') + '" data-gi-place-highlight="' + index + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' + (selected ? 'Tandai aktif' : 'Sorot di peta') + '</button></li>';
+  }
+
+  function clearNearbyPlaceHighlight() {
+    var activeMap = window.map || window._map;
+    if (activeMap && nearbyPlacesMarkerLayer && activeMap.hasLayer(nearbyPlacesMarkerLayer)) activeMap.removeLayer(nearbyPlacesMarkerLayer);
+    if (nearbyPlacesMarkerLayer) nearbyPlacesMarkerLayer.clearLayers();
+    nearbyPlacesMarkerLayer = null;
+    selectedNearbyPlaceIndex = -1;
+  }
+
+  function showNearbyPlace(index) {
+    var item = nearbyPlaces[Number(index)];
+    var activeMap = window.map || window._map;
+    if (!item || !activeMap || !window.L) return;
+    if (selectedNearbyPlaceIndex === Number(index)) clearNearbyPlaceHighlight();
+    else {
+      clearNearbyPlaceHighlight();
+      selectedNearbyPlaceIndex = Number(index);
+      nearbyPlacesMarkerLayer = window.L.layerGroup();
+      var icon = window.L.divIcon({ className: 'gi-nearby-place-marker-wrap', html: '<span class="gi-nearby-place-marker" aria-hidden="true">●</span>', iconSize: [32, 32], iconAnchor: [16, 29], popupAnchor: [0, -26] });
+      var marker = window.L.marker([item.lat, item.lng], { icon: icon, title: item.name, alt: item.categoryLabel + ': ' + item.name }).addTo(nearbyPlacesMarkerLayer);
+      marker.bindPopup('<b>' + esc(item.name) + '</b><br>' + esc(item.categoryLabel) + '<br>' + esc(item.address || 'Alamat tidak tersedia') + '<br>' + item.distance.toFixed(1) + ' km dari pin');
+      nearbyPlacesMarkerLayer.addTo(activeMap);
+      activeMap.flyTo([item.lat, item.lng], Math.max(activeMap.getZoom(), 16), { duration: 0.6 });
+      marker.openPopup();
+    }
+    renderNearbyPlaces(requestId);
+  }
+
+  function loadNearbyPlaces(point, token) {
+    clearNearbyPlaceHighlight();
+    nearbyPlaces = [];
+    nearbyPlacesLoading = true;
+    nearbyPlacesError = false;
+    renderNearbyPlaces(token);
+    var params = new URLSearchParams({
+      categories: 'commercial.supermarket,commercial.convenience,education.school,education.university,healthcare.hospital,service.financial.atm,accommodation.hotel,commercial.books',
+      bias: 'proximity:' + point.lng + ',' + point.lat,
+      limit: '50', lang: 'id', apiKey: '9babe437b7aa4d84b359813bfdd4ff7a'
+    });
+    withTimeout('https://api.geoapify.com/v2/places?' + params.toString(), 15000).then(function (data) {
+      if (token !== requestId) return;
+      nearbyPlaces = (data.features || []).map(function (feature) {
+        var props = feature.properties || {}, coords = feature.geometry && feature.geometry.coordinates || [];
+        var lng = Number(coords[0] != null ? coords[0] : props.lon), lat = Number(coords[1] != null ? coords[1] : props.lat);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        var categories = Array.isArray(props.categories) ? props.categories : [];
+        return {
+          name: props.name || (props.datasource && props.datasource.raw && props.datasource.raw.name) || props.address_line1 || 'Tempat tanpa nama',
+          categoryLabel: nearbyPlaceCategoryLabel(categories),
+          address: props.address_line2 || props.formatted || '',
+          lat: lat, lng: lng, distance: pointDistanceKm(point.lat, point.lng, lat, lng)
+        };
+      }).filter(Boolean).sort(function (a, b) { return a.distance - b.distance; }).slice(0, 50);
+      nearbyPlacesLoading = false;
+      renderNearbyPlaces(token);
+    }).catch(function () {
+      if (token !== requestId) return;
+      nearbyPlacesLoading = false;
+      nearbyPlacesError = true;
+      renderNearbyPlaces(token);
+    });
+  }
+
   function renderBigUtilities(token) {
     var host = document.querySelector('[data-gi-big-utility-list]');
     var count = document.querySelector('[data-gi-big-utility-count]');
     if (token !== requestId) return;
-    if (count) count.textContent = bigUtilityLoading ? 'Memuat layer BIG...' : 'Pencarian radius 5 km selesai.';
+    var openSections = Object.create(null);
+    if (host) host.querySelectorAll('details[open][data-gi-big-open]').forEach(function (details) { openSections[details.getAttribute('data-gi-big-open')] = true; });
+    var totalFeatures = bigUtilityResults.reduce(function (sum, item) { return sum + item.count; }, 0);
+    if (count) count.textContent = bigUtilityLoading ? 'Memuat data BIG...' : totalFeatures.toLocaleString('id-ID') + ' fitur dalam radius 5 km.';
     if (!host) return;
     if (bigUtilityLoading && !bigUtilityResults.length) { host.innerHTML = '<p class="gi-muted">Mencari sarana dan prasarana di sekitar titik...</p>'; return; }
     host.innerHTML = ['Sarana', 'Prasarana'].map(function (type) {
@@ -426,7 +532,9 @@
         group.items.push(item);
       });
       var categories = groups.map(function (group) {
-        return '<section class="gi-big-utility-group"><h4>' + esc(group.name) + '</h4>' + group.items.map(function (item) {
+        var groupTotal = group.items.reduce(function (sum, item) { return sum + item.count; }, 0);
+        var groupKey = type + ':' + group.name;
+        return '<details class="gi-big-utility-group" data-gi-big-open="' + esc(groupKey) + '"' + (openSections[groupKey] ? ' open' : '') + '><summary><b>' + esc(group.name) + '</b><span>' + groupTotal.toLocaleString('id-ID') + ' fitur</span></summary>' + group.items.map(function (item) {
           var records = item.features || [];
           var details = item.error ? '<p class="gi-muted">Data layer ini belum dapat dimuat.</p>' : !records.length ? '<p class="gi-muted">Tidak ada fitur dalam radius 5 km.</p>' : '<div class="gi-big-utility-records">' + records.map(function (feature, index) {
             var attrs = feature.attributes || {}, fields = getFields(attrs);
@@ -435,10 +543,12 @@
               return '<div><span>' + esc(fieldNames[field] || field.replace(/_/g, ' ')) + '</span><strong>' + esc(value) + '</strong></div>';
             }).join('') : '<p class="gi-muted">Atribut tidak tersedia.</p>') + '<button type="button" class="gi-big-utility-highlight' + (activeBigUtilityKey === item.id + ':' + index ? ' is-active' : '') + '" data-gi-big-utility-highlight="' + item.id + ':' + index + '" aria-pressed="' + (activeBigUtilityKey === item.id + ':' + index ? 'true' : 'false') + '">Sorot di peta</button></article>';
           }).join('') + (item.count > records.length ? '<p class="gi-muted">Menampilkan ' + records.length + ' dari ' + item.count.toLocaleString('id-ID') + ' fitur.</p>' : '') + '</div>';
-          return '<article class="gi-result gi-food-market-card gi-big-utility-layer-card"><div class="gi-food-market-head"><div><h3>' + esc(item.label) + '</h3><p class="gi-food-meta">' + esc(group.name) + ' · radius 5 km</p></div></div><p class="gi-food-market-count">' + esc(item.error ? 'Data belum dapat dimuat' : item.count.toLocaleString('id-ID') + ' fitur ditemukan') + '</p><div class="gi-big-utility-layer-details">' + details + '</div></article>';
-        }).join('') + '</section>';
+          var layerKey = type + ':' + item.id;
+          return '<details class="gi-big-utility-layer" data-gi-big-open="' + esc(layerKey) + '"' + (openSections[layerKey] ? ' open' : '') + '><summary><span>' + esc(item.label) + '</span><b>' + esc(item.error ? 'Gagal dimuat' : item.count.toLocaleString('id-ID') + ' fitur') + '</b></summary><div class="gi-big-utility-layer-details">' + details + '</div></details>';
+        }).join('') + '</details>';
       }).join('');
-      return '<section class="gi-big-utility-type"><header><h3>' + type + '</h3><p>' + total.toLocaleString('id-ID') + ' fitur · ' + layers.filter(function (item) { return item.count > 0; }).length + ' dari ' + layers.length + ' layer · radius 5 km</p></header>' + categories + '</section>';
+      var typeKey = 'type:' + type;
+      return '<details class="gi-big-utility-type" data-gi-big-open="' + esc(typeKey) + '"' + (openSections[typeKey] ? ' open' : '') + '><summary class="gi-food-market-head"><div><h3>' + type + '</h3><p class="gi-food-meta">' + layers.filter(function (item) { return item.count > 0; }).length + ' dari ' + layers.length + ' layer berisi data · radius 5 km</p></div><strong>' + total.toLocaleString('id-ID') + ' fitur</strong></summary><div class="gi-big-utility-type-content">' + categories + '</div></details>';
     }).join('') + (bigUtilityLoading ? '<p class="gi-muted">Masih memuat layer lainnya...</p>' : '');
   }
   function clearBigUtilityHighlight() {
@@ -1620,6 +1730,7 @@
     }
     if (id === 'agri' && current && window.GeoIntelAgriculture) window.GeoIntelAgriculture.load(current, requestId);
     if (id === 'utility' && current) {
+      renderNearbyPlaces(requestId);
       renderNearbyPorts(requestId);
       renderNearbyCctv(requestId);
       renderBigUtilities(requestId);
@@ -1691,6 +1802,7 @@
     }
     loadNearbyCctv(point, token);
     loadNearbyPorts(point, token);
+    loadNearbyPlaces(point, token);
     loadBigUtilities(point, token);
     selectCategory('insight');
   }
@@ -1720,6 +1832,7 @@
       var portSelect = event.target.closest('[data-gi-port-select]');
       var rtrwToggle = event.target.closest('[data-gi-rtrw-toggle]');
       var bigUtilityHighlight = event.target.closest('[data-gi-big-utility-highlight]');
+      var nearbyPlaceHighlight = event.target.closest('[data-gi-place-highlight]');
       if (gpsButton) updateFromGps(gpsButton);
       else if (copyCoordinates) copyCurrentCoordinates(copyCoordinates);
       else if (openCategory) selectCategory(openCategory.getAttribute('data-gi-open'));
@@ -1730,6 +1843,7 @@
       else if (portSelect) showNearbyPort(portSelect.getAttribute('data-gi-port-select'));
       else if (rtrwToggle) toggleRtrwPolygon(rtrwToggle);
       else if (bigUtilityHighlight) highlightBigUtilityFeature(bigUtilityHighlight.getAttribute('data-gi-big-utility-highlight'), bigUtilityHighlight);
+      else if (nearbyPlaceHighlight) showNearbyPlace(nearbyPlaceHighlight.getAttribute('data-gi-place-highlight'));
       else if (cctvOpen) {
         var cctvApi = window.GeoWatchCCTV;
         var selectedCctv = nearbyCctv.find(function (item) { return String(item.id) === cctvOpen.getAttribute('data-gi-cctv-open'); });
@@ -1747,6 +1861,7 @@
         disasterLoadToken = 0;
         selectedPortCode = '';
         clearNearbyPortMarker();
+        clearNearbyPlaceHighlight();
         clearBigUtilityHighlight();
         clearRtrwPolygon();
         if (window.GeoLokasi && typeof window.GeoLokasi.hapusPinMarker === 'function') {
