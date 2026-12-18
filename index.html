@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261218-rtrw-detail-stack">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261218-inflation-chart">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1106,6 +1106,11 @@
       <section data-gi-panel="iklim" id="gi-panel-iklim" role="tabpanel" hidden></section>
       <section data-gi-panel="bencana" id="gi-panel-bencana" role="tabpanel" hidden></section>
       <section data-gi-panel="pertanian" id="gi-panel-pertanian" role="tabpanel" hidden>
+        <article class="gi-result gi-food-source-card gi-inflation-card">
+          <h3>Inflasi provinsi</h3>
+          <div data-gi-inflation-content><p class="gi-muted">Pilih lokasi untuk memuat data inflasi.</p></div>
+          <span class="gi-source">Layanan ini menggunakan API <a href="https://www.bps.go.id/" target="_blank" rel="noopener noreferrer">Badan Pusat Statistik (BPS)</a>.</span>
+        </article>
         <article class="gi-result gi-food-market-card">
           <div class="gi-food-market-head"><div><h3>Pasar sekitar</h3><p class="gi-food-meta">Sebaran Pasar Kemendag dalam radius 5 km dari titik analisis.</p></div><button type="button" data-gi-markets-toggle aria-pressed="false">Tampilkan</button></div>
           <p class="gi-food-market-count" data-gi-markets-count>Aktifkan untuk mencari pasar terdekat.</p>
@@ -4628,7 +4633,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261218-rtrw-feature-click"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261218-inflasi-chart"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
@@ -4761,7 +4766,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/likuifaksi.js"></script>
   <script src="assets/js/karst.js"></script>
   <script src="assets/js/concessions-layer.js"></script>
-  <script src="assets/js/geopangan.js?v=20261002"></script>
+  <script src="assets/js/geopangan.js?v=20261218-inflasi-bps-seri-chart"></script>
   <script src="assets/js/geofarm-dasimetri.js?v=4"></script>
   <script src="assets/js/sp2kp-geopangan.js"></script>
   <script src="assets/js/sppg-district.js"></script>

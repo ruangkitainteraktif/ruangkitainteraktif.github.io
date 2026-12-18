@@ -8,6 +8,7 @@
   var BPS_INFLASI_URL_126 = 'https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/0000/var/2263/th/126/key/4c135b6a06a97bd32fd0476067e0a5dd';
   var BPS_INFLASI_BULANAN_URL_125 = 'https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/0000/var/2262/th/125/key/4c135b6a06a97bd32fd0476067e0a5dd';
   var BPS_INFLASI_BULANAN_URL_126 = 'https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/0000/var/2262/th/126/key/4c135b6a06a97bd32fd0476067e0a5dd';
+  var BPS_INFLASI_BULANAN_SERI_URL_126 = BPS_INFLASI_URL_126.replace('/var/2263/', '/var/1/');
 
   var PROXY_LIST = [
     function (url) { return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url); }
@@ -210,9 +211,10 @@
       fetchBpsWithProxy(BPS_INFLASI_URL_125).catch(function (err) { console.warn('[Geopangan] Inflasi BPS 2025 gagal:', err); return null; }),
       fetchBpsWithProxy(BPS_INFLASI_URL_126).catch(function (err) { console.warn('[Geopangan] Inflasi BPS 2026 gagal:', err); return null; }),
       fetchBpsWithProxy(BPS_INFLASI_BULANAN_URL_125).catch(function (err) { console.warn('[Geopangan] Inflasi bulanan BPS 2025 gagal:', err); return null; }),
-      fetchBpsWithProxy(BPS_INFLASI_BULANAN_URL_126).catch(function (err) { console.warn('[Geopangan] Inflasi bulanan BPS 2026 gagal:', err); return null; })
+      fetchBpsWithProxy(BPS_INFLASI_BULANAN_URL_126).catch(function (err) { console.warn('[Geopangan] Inflasi bulanan BPS 2026 gagal:', err); return null; }),
+      fetchBpsWithProxy(BPS_INFLASI_BULANAN_SERI_URL_126).catch(function (err) { console.warn('[Geopangan] Seri bulanan BPS var/1 gagal:', err); return null; })
     ]).then(function (results) {
-      var all = [], allBulanan = [];
+      var all = [], allBulanan = [], allBulananSeri = [], bulananSeriLabel = 'Inflasi bulanan';
       results.forEach(function (json, resultIndex) {
         if (!json || json.status !== 'OK' || !json.datacontent || !json.var || !json.tahun || !json.turtahun || !json.vervar) return;
         var dc = json.datacontent;
@@ -237,7 +239,11 @@
             var key = String(vervar.val) + String(varId) + String(turvarId) + String(yearId) + String(turtahun.val);
             var value = Number(dc[key]);
             if (!isFinite(value)) return;
-            (resultIndex >= 2 ? allBulanan : all).push({ provKey: normalize(provName), year: yearNum, month: month, val: value });
+            var entry = { provKey: normalize(provName), year: yearNum, month: month, val: value };
+            if (resultIndex === 4) {
+              allBulananSeri.push(entry);
+              bulananSeriLabel = json.var[0].label || json.var[0].name || bulananSeriLabel;
+            } else (resultIndex >= 2 ? allBulanan : all).push(entry);
           });
         });
       });
@@ -256,14 +262,42 @@
       }
       var annual = buildInflasiMap(all);
       var bulanan = buildInflasiMap(allBulanan);
-      var result = { latest: annual.latest, monthly: annual.monthly, latestBulanan: bulanan.latest, monthlyBulanan: bulanan.monthly };
+      var bulananSeri = buildInflasiMap(allBulananSeri);
+      var result = { latest: annual.latest, monthly: annual.monthly, latestBulanan: bulanan.latest, monthlyBulanan: bulanan.monthly, latestBulananSeri: bulananSeri.latest, monthlyBulananSeri: bulananSeri.monthly, bulananSeriLabel: bulananSeriLabel };
       // Jangan cache kegagalan sementara. Dengan begitu tombol "Tampilkan"
       // dapat mencoba lagi apabila API BPS/proxy sempat tidak tersedia.
-      if (all.length || allBulanan.length) inflasiCache = result;
+      if (all.length || allBulanan.length || allBulananSeri.length) inflasiCache = result;
       else console.warn('[Geopangan] Respons BPS tidak menghasilkan data inflasi yang dapat dipetakan.');
       return result;
     }).catch(function () { return { latest: {}, monthly: {} }; });
   }
+
+  // Shared with GeoLocation so its summaries use the same BPS series and cache.
+  window.getGeoPanganInflation = function (provinceName) {
+    function provinceKey(value) {
+      var key = normalize(value).replace(/^(provinsi|province)\s+/, '').replace(/[^a-z0-9]/g, '');
+      if (key.indexOf('daerahistimewa') === 0) key = 'di' + key.slice('daerahistimewa'.length);
+      if (key === 'yogyakarta' || key === 'diy') key = 'diyogyakarta';
+      if (key === 'jakarta' || key === 'jakartaraya') key = 'dkijakarta';
+      return key;
+    }
+    var target = provinceKey(provinceName);
+    if (!target) return Promise.resolve(null);
+    return fetchInflasiData().then(function (data) {
+      var sourceKey = Object.keys(data.latest || {}).find(function (key) { return provinceKey(key) === target; });
+      if (!sourceKey) return null;
+      return {
+        province: BPS_VERVAR_TO_PROV[Object.keys(BPS_VERVAR_TO_PROV).find(function (code) { return normalize(BPS_VERVAR_TO_PROV[code]) === sourceKey; })] || provinceName,
+        annual: data.latest[sourceKey] || null,
+        monthly: data.latestBulanan && data.latestBulanan[sourceKey] || null,
+        annualSeries: data.monthly && data.monthly[sourceKey] || [],
+        monthlySeries: data.monthlyBulananSeri && data.monthlyBulananSeri[sourceKey] && data.monthlyBulananSeri[sourceKey].length
+          ? data.monthlyBulananSeri[sourceKey] : data.monthlyBulanan && data.monthlyBulanan[sourceKey] || [],
+        monthlySeriesLabel: data.bulananSeriLabel || 'Inflasi bulanan',
+        source: 'BPS'
+      };
+    });
+  };
 
   function fmtDate(d) { return d.toISOString().slice(0, 10); }
 

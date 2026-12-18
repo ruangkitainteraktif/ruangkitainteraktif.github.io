@@ -75,6 +75,7 @@
   var bigUtilityHighlightLayer = null, activeBigUtilityKey = '';
   var bigUtilityInsightExpanded = { Sarana: false, Prasarana: false };
   var insightState = {};
+  var inflationChart = null, inflationChartData = null;
   var fieldNames = {
     NAMOBJ: 'Nama', UMUROBJ: 'Umur geologi', SIMOBJ: 'Simbol', FCODE: 'Kode',
     WADMKD: 'Desa', WADMKK: 'Kabupaten/kota', WADMPR: 'Provinsi',
@@ -134,6 +135,7 @@
         row('⌂', 'Banjir', insightState.banjir && insightState.banjir.value || 'Memuat…', insightState.banjir && insightState.banjir.detail || 'Indeks bahaya BNPB', 'blue') +
       '</div>' +
       '<div class="gi-summary-food-security"><h3>Ketahanan pangan</h3>' +
+        row('&#128200;', 'Inflasi provinsi', insightState.inflasi && insightState.inflasi.value || 'Memuat…', insightState.inflasi && insightState.inflasi.detail || 'BPS · tingkat provinsi', 'gold') +
         row('&#127978;', 'Pasar sekitar', insightState.pasar && insightState.pasar.value || 'Memuat…', insightState.pasar && insightState.pasar.detail || 'Sebaran Pasar Kemendag · radius 5 km', 'gold') +
         row('&#127968;', 'SPPG sekitar', insightState.sppg && insightState.sppg.value || 'Memuat…', insightState.sppg && insightState.sppg.detail || 'Dataset Sebaran SPPG · radius 5 km', 'purple') +
         row('&#127807;', 'FSVA wilayah', insightState.fsva && insightState.fsva.value || 'Memuat…', insightState.fsva && insightState.fsva.detail || 'FSVA 2025 · Badan Pangan Nasional', 'green') +
@@ -1145,13 +1147,14 @@
     var host = document.getElementById('gi-panel-wilayah');
     if (!host) return Promise.resolve(null);
     host.innerHTML = '<p class="gi-loading">Memuat nama wilayah…</p><div data-gi-rtrw-card>' + renderRtrwCard() + '</div>';
-    var url = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&featureTypes=&location='
+    var url = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&langCode=id&featureTypes=&location='
       + encodeURIComponent(point.lng + ',' + point.lat);
     return withTimeout(url, 10000).then(function (data) {
       if (token !== requestId) return null;
       var a = data && data.address;
       if (a) current.address = a;
       if (!a) {
+        loadInflationInsight(null, token);
         setInsight('wilayah', 'Wilayah tidak ditemukan', 'Coba pasang pin pada titik yang lebih dekat ke daratan');
         host.innerHTML = '<article class="gi-result"><h3>Geocode wilayah</h3><p class="gi-muted">Tidak ada alamat wilayah untuk titik ini.</p><span class="gi-source">Sumber: ArcGIS World Geocoding Service</span></article><div data-gi-rtrw-card>' + renderRtrwCard() + '</div>';
         return null;
@@ -1159,6 +1162,7 @@
       var placeName = a.Neighborhood || a.District || a.City || a.Subregion || a.Region || 'Lokasi terpilih';
       var placeDetail = [a.City, a.Subregion, a.Region].filter(Boolean).filter(function (value, index, list) { return list.indexOf(value) === index; }).join(' · ');
       setInsight('wilayah', placeName, placeDetail || a.Match_addr || 'Detail administrasi tersedia');
+      loadInflationInsight(a, token);
       var rows = [
         ['Alamat', a.Match_addr || a.LongLabel],
         ['Desa / kelurahan', a.Neighborhood || a.District],
@@ -1189,10 +1193,81 @@
       return a;
     }).catch(function () {
       if (token === requestId) {
+        loadInflationInsight(null, token);
         setInsight('wilayah', 'Wilayah belum tersedia', 'Layanan geocode belum merespons');
         host.innerHTML = '<article class="gi-result"><h3>Geocode wilayah</h3><p class="gi-muted">Layanan geocode belum merespons.</p><span class="gi-source">Sumber: ArcGIS World Geocoding Service</span></article><div data-gi-rtrw-card>' + renderRtrwCard() + '</div>';
       }
       return null;
+    });
+  }
+
+  function loadInflationInsight(address, token) {
+    var province = address && address.Region;
+    var card = document.querySelector('[data-gi-inflation-content]');
+    inflationChartData = null;
+    if (inflationChart) { inflationChart.destroy(); inflationChart = null; }
+    if (!province || typeof window.getGeoPanganInflation !== 'function') {
+      setInsight('inflasi', 'Data belum tersedia', province ? 'Sumber BPS belum siap dimuat' : 'Provinsi tidak teridentifikasi');
+      if (card) card.innerHTML = '<p class="gi-muted">Data inflasi belum tersedia untuk wilayah ini.</p>';
+      return;
+    }
+    setInsight('inflasi', 'Memuat data...', 'BPS - ' + province);
+    if (card) card.innerHTML = '<p class="gi-muted">Memuat grafik inflasi...</p>';
+    window.getGeoPanganInflation(province).then(function (data) {
+      if (token !== requestId) return;
+      if (!data || (!data.annual && !data.monthly && !(data.annualSeries || []).length && !(data.monthlySeries || []).length)) throw new Error('Data inflasi tidak ditemukan');
+      inflationChartData = data;
+      var annual = data.annual;
+      var headline = annual || data.monthly;
+      var rate = headline && Number.isFinite(headline.val) ? headline.val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Tidak tersedia';
+      var period = headline ? headline.month + '/' + headline.year : 'periode terbaru';
+      setInsight('inflasi', rate, (annual ? 'Tahunan (y-on-y)' : 'Bulanan (m-to-m)') + ' - ' + period + ' - BPS', { annual: annual, monthly: data.monthly, province: data.province || province });
+      if (card) card.innerHTML = '<div class="gi-inflation-chart-wrap"><canvas data-gi-inflation-chart role="img" aria-label="Grafik inflasi tahunan dan bulanan provinsi ' + esc(data.province || province) + '"></canvas></div>'
+        + '<p class="gi-food-meta">' + esc(data.province || province) + ' - tingkat provinsi - BPS</p>';
+      if (tabs && tabs.value === 'pertanian') renderInflationChart();
+    }).catch(function () {
+      if (token !== requestId) return;
+      setInsight('inflasi', 'Data tidak tersedia', 'BPS - ' + province);
+      if (card) card.innerHTML = '<p class="gi-muted">Data inflasi BPS belum tersedia untuk ' + esc(province) + '.</p>';
+    });
+  }
+
+  function renderInflationChart() {
+    if (!inflationChartData || !window.Chart) return;
+    var canvas = document.querySelector('[data-gi-inflation-chart]');
+    if (!canvas || !canvas.getBoundingClientRect().width) return;
+    if (inflationChart) { inflationChart.destroy(); inflationChart = null; }
+    var data = inflationChartData;
+    var annual = data.annualSeries || [];
+    var monthly = data.monthlySeries || [];
+    var labels = Array.from(new Set(annual.concat(monthly).map(function (item) { return item.label; })));
+    if (!labels.length) return;
+    function values(series) {
+      var index = Object.create(null);
+      series.forEach(function (item) { index[item.label] = item.val; });
+      return labels.map(function (label) { return Object.prototype.hasOwnProperty.call(index, label) ? index[label] : null; });
+    }
+    var monthlyName = /indeks|ihk/i.test(data.monthlySeriesLabel || '') ? 'IHK bulanan' : 'Inflasi bulanan (m-to-m)';
+    var monthlyIsIndex = monthlyName === 'IHK bulanan';
+    inflationChart = new window.Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: { labels: labels, datasets: [
+        { label: 'Inflasi tahunan (y-on-y)', data: values(annual), borderColor: '#d68b36', backgroundColor: 'rgba(214,139,54,.12)', pointBackgroundColor: '#d68b36', borderWidth: 2, pointRadius: 2.5, pointHoverRadius: 5, tension: .28, spanGaps: false, yAxisID: 'y' },
+        { label: monthlyName, data: values(monthly), borderColor: '#13828b', backgroundColor: 'rgba(19,130,139,.1)', pointBackgroundColor: '#13828b', borderWidth: 2, pointRadius: 2.5, pointHoverRadius: 5, tension: .28, spanGaps: false, yAxisID: monthlyIsIndex ? 'yIndex' : 'y' }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 7, padding: 12, font: { size: 10 } } },
+          tooltip: { callbacks: { label: function (context) { return context.dataset.label + ': ' + (context.parsed.y == null ? '-' : context.parsed.y.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (context.dataset.yAxisID === 'yIndex' ? '' : '%')); } } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0, font: { size: 9 } } },
+          y: { title: { display: true, text: 'Inflasi (%)', font: { size: 9 } }, grid: { color: 'rgba(120,140,150,.12)' }, ticks: { font: { size: 9 }, callback: function (value) { return value + '%'; } } },
+          yIndex: { display: monthlyIsIndex, position: 'right', title: { display: monthlyIsIndex, text: 'IHK', font: { size: 9 } }, grid: { drawOnChartArea: false } }
+        }
+      }
     });
   }
 
@@ -1762,6 +1837,7 @@
       Promise.resolve(addressRequest).then(function (address) {
         if (token === requestId) window.GeoIntelFoodPrices.load(address || {}, token);
       });
+      renderInflationChart();
     }
     if (id === 'agri' && current && window.GeoIntelAgriculture) window.GeoIntelAgriculture.load(current, requestId);
     if (id === 'utility' && current) {

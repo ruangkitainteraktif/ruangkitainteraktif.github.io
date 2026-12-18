@@ -18190,6 +18190,9 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 .gi-food-status { margin: 5px 2px 11px; color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
 .gi-food-search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 10px 2px; }
 .gi-food-source-card h3 { margin-bottom: 5px; }
+.gi-inflation-chart-wrap { position: relative; width: 100%; height: 220px; margin: 10px 0 4px; }
+.gi-inflation-chart-wrap canvas { display: block; max-width: 100%; }
+.gi-inflation-card .gi-food-meta { margin: 5px 0 0; text-align: center; }
 .gi-food-source-card h3 a { color: inherit; text-decoration: none; }
 .gi-food-source-card h3 a:hover { color: #137f89; text-decoration: underline; }
 .gi-food-meta { margin: 0 0 9px; color: var(--text-tertiary); font-size: 10px; line-height: 1.4; }
@@ -19382,4 +19385,3 @@ body:is(
 #rtrw-legend-sheet.sheet-minimized .rtrw-sheet-actions { flex: 0 0 auto; gap: 6px; }
 #rtrw-legend-sheet.sheet-minimized .rtrw-sheet-actions button { box-sizing: border-box; width: 26px; min-width: 26px; height: 26px; min-height: 26px; }
 body.sheet-terbuka #rtrw-legend-sheet.sheet-minimized { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
-
