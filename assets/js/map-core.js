@@ -7352,6 +7352,8 @@ const SAWAH_COLOR = '#87cf15';
 
   var tomTomTrafficLayer = null;
   window.toggleTomTomTraffic = function (visible) {
+    var refreshButton = document.getElementById('quickLayerRefresh');
+    if (refreshButton) refreshButton.hidden = !visible;
     if (typeof map === 'undefined' || !map || !window.L) return;
     if (visible) {
       if (!tomTomTrafficLayer) {
@@ -10631,6 +10633,8 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
   }
 
   document.addEventListener('DOMContentLoaded', function() {
+    var quickLayerRefresh = document.getElementById('quickLayerRefresh');
+    if (quickLayerRefresh) quickLayerRefresh.addEventListener('click', function () { window.location.reload(); });
     var btn = document.getElementById('layerCatalogBtn');
     if (btn) btn.addEventListener('click', function(e) { e.stopPropagation(); toggleLayerCatalog(); });
 
