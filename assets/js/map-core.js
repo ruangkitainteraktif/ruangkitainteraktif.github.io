@@ -7350,6 +7350,22 @@ const SAWAH_COLOR = '#87cf15';
   var BHUMI_IDENTIFY_CORE = [];
   var BHUMI_IDENTIFY_STORAGE_KEY = 'ruangkita-bhumi-identify-layers';
 
+  var tomTomTrafficLayer = null;
+  window.toggleTomTomTraffic = function (visible) {
+    if (typeof map === 'undefined' || !map || !window.L) return;
+    if (visible) {
+      if (!tomTomTrafficLayer) {
+        tomTomTrafficLayer = L.tileLayer(
+          'https://api.tomtom.com/traffic/map/4/tile/flow/reduced-sensitivity/{z}/{x}/{y}.png?key=QXxGNAzqnVkPP81bsqpTCbEfHceX9FHA',
+          { minZoom: 0, maxZoom: 22, opacity: 0.8, attribution: '&copy; TomTom' }
+        );
+      }
+      if (!map.hasLayer(tomTomTrafficLayer)) tomTomTrafficLayer.addTo(map);
+    } else if (tomTomTrafficLayer && map.hasLayer(tomTomTrafficLayer)) {
+      map.removeLayer(tomTomTrafficLayer);
+    }
+  };
+
   var LAYER_CATALOG_DATA = [
     {
       cat: 'Basemap',
@@ -7419,6 +7435,7 @@ const SAWAH_COLOR = '#87cf15';
      * modul dan panel kendali sendiri. */
       cat: 'Transportasi',
       layers: [
+        { id: 'toggleTomTomTraffic', label: 'Arus Lalu Lintas (TomTom)' },
         { id: 'toggleTransjakarta', label: 'TransJakarta Network' },
         { id: 'toggleTransjogja', label: 'TransJogja Network' }
       ]
@@ -10114,6 +10131,7 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
           (id === 'toggleBmkgCurahHujan' && typeof window.toggleBmkgCurahHujan === 'function') ||
           (id === 'toggleBmkgHariHujan' && typeof window.toggleBmkgHariHujan === 'function') ||
           (id === 'toggleBmkgNormalHujan' && typeof window.toggleBmkgNormalHujan === 'function') ||
+          (id === 'toggleTomTomTraffic' && typeof window.toggleTomTomTraffic === 'function') ||
           (id.indexOf('isric-soil-') === 0 && typeof window.toggleIsricSoilLayer === 'function') ||
           (id.indexOf('isee-soil-') === 0 && typeof window.toggleIseeSoilLayer === 'function') ||
           (id === 'toggleHujanLayer') ||
@@ -10272,6 +10290,9 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
         }
         if (id === 'toggleBmkgNormalHujan' && typeof window.toggleBmkgNormalHujan === 'function') {
           window.toggleBmkgNormalHujan(cb.checked);
+        }
+        if (id === 'toggleTomTomTraffic' && typeof window.toggleTomTomTraffic === 'function') {
+          window.toggleTomTomTraffic(cb.checked);
         }
         if (id.indexOf('isric-soil-') === 0 && typeof window.toggleIsricSoilLayer === 'function') {
           window.toggleIsricSoilLayer(id, cb.checked);
