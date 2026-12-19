@@ -7845,6 +7845,7 @@
       border-radius: 10px; background: var(--bg-secondary);
       cursor: pointer; transition: all .15s ease;
     }
+    .dm-legend-menu { width: 100%; color: inherit; font: inherit; text-align: left; }
     .dm-sidebar-option:hover { border-color: var(--accent); background: var(--bg-card-hover); }
     .dm-sidebar-option-icon {
       width: 32px; height: 32px; border-radius: 8px;
