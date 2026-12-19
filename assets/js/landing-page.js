@@ -13,6 +13,10 @@
   var weatherValue = root.querySelector('#rkWeatherWidgetValue');
   var weatherStatus = root.querySelector('#rkWeatherWidgetStatus');
   var mapViewKey = 'ruangkita_map_view_active';
+  var floatingActions = root.querySelector('.rk-landing-fab-group');
+  if (floatingActions) {
+    window.setTimeout(function () { floatingActions.classList.add('is-compact'); }, 4500);
+  }
 
   // Keep the map open after refresh in the same tab. A fresh tab/session
   // still starts at the landing page.
