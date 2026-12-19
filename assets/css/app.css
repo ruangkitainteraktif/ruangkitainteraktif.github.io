@@ -2755,6 +2755,14 @@
     }
     .ai-trigger-btn:hover { background: rgba(168,85,247,.2); transform: scale(1.08); }
     .ai-trigger-btn.active { background: #a855f7; color: #fff; }
+    .unified-search .attr-table-search-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; flex: 0 0 28px;
+      background: rgba(8,126,170,.1); color: #087eaa; cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+    .unified-search .attr-table-search-btn:hover { background: rgba(8,126,170,.2); transform: scale(1.08); }
+    .unified-search .attr-table-search-btn svg { width: 16px; height: 16px; }
 
     /* â”€â”€ AI Analysis Sheet â”€â”€ */
     #ai-sheet {

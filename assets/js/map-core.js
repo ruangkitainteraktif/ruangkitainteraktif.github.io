@@ -7302,17 +7302,20 @@ const SAWAH_COLOR = '#87cf15';
     updateActiveLayersBadge();
   }
 
-  /* ── Attribute Table Picker FAB Button ── */
+  /* ── Attribute Table Picker on Unified Search ── */
   function createAttrTableFAB() {
-    if (!__fabItems) __fabItems = document.querySelector('.map-fab-items');
-    if (!__fabItems) return;
-    var item = L.DomUtil.create('button', 'map-fab-item attr-table-fab');
+    var searchInner = document.querySelector('#unifiedSearch .unified-search-inner');
+    var aiButton = document.getElementById('aiAnalysisBtn');
+    if (!searchInner || searchInner.querySelector('.attr-table-search-btn')) return;
+    var item = L.DomUtil.create('button', 'attr-table-search-btn');
+    item.type = 'button';
     item.title = 'Semua Tabel';
+    item.setAttribute('aria-label', 'Buka Semua Tabel');
     item.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>';
-    __fabItems.appendChild(item);
+    if (aiButton && aiButton.parentNode === searchInner) aiButton.after(item);
+    else searchInner.appendChild(item);
     item.addEventListener('click', function (e) {
       e.stopPropagation();
-      closeFAB();
       if (typeof window.openAttrTablePicker === 'function') window.openAttrTablePicker();
     });
   }
@@ -9944,7 +9947,7 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
           html += '<div class="lc-item-actions">';
           /* Layer dari kategori dinamis (IGTPR) adalah WMS tile raster tanpa
              tabel atribut, jadi tombol tabel atribut disembunyikan. */
-          if (!l.dynamicKey && l.id !== 'toggleHwsdIndonesia' && l.id.indexOf('kwshutan-planologi') !== 0 && l.id.indexOf('brmp-provitas') !== 0 && l.id.indexOf('brmp-ip') !== 0 && l.id.indexOf('brmp-sc') !== 0 && (l.id.indexOf('isee-soil-') !== 0 || l.id === 'isee-soil-boundaries')) {
+          if ((!l.dynamicKey || l.dynamicAttrTable) && l.id !== 'toggleHwsdIndonesia' && l.id.indexOf('kwshutan-planologi') !== 0 && l.id.indexOf('brmp-provitas') !== 0 && l.id.indexOf('brmp-ip') !== 0 && l.id.indexOf('brmp-sc') !== 0 && (l.id.indexOf('isee-soil-') !== 0 || l.id === 'isee-soil-boundaries')) {
             html += '<button type="button" class="lc-attr-btn' + ((isChecked || l.id === 'toggleJenisTanahJateng' || l.id === 'toggleGeologiArcGISOnline' || l.id === 'isee-soil-boundaries') ? ' lc-attr-btn-show' : '') + '" data-layer-id="' + l.id + '" title="Buka Tabel Atribut">';
             html += '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="1.5"/><line x1="2" y1="5.5" x2="14" y2="5.5"/><line x1="2" y1="9" x2="14" y2="9"/><line x1="5.5" y1="2" x2="5.5" y2="14"/><line x1="9" y1="2" x2="9" y2="14"/></svg>';
             html += '</button>';

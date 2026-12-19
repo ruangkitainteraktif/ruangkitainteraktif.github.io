@@ -221,11 +221,18 @@
       ? Promise.resolve().then(function () { return window.ensureDynamicCatalogLoaded(); }).catch(function () {})
       : Promise.resolve();
     const hubReady = getGeoportalConfig().catch(function () { return window.__geoportalLayersConfig || null; });
-    const settled = await Promise.all([dynamicReady, hubReady]);
+    const pulauReady = typeof window.searchPulauKecil === 'function'
+      ? window.searchPulauKecil(query, tokens).catch(function (error) {
+        console.warn('[UnifiedSearch] Gagal mencari pulau kecil:', error);
+        return [];
+      })
+      : Promise.resolve([]);
+    const settled = await Promise.all([dynamicReady, hubReady, pulauReady]);
     const catalogData = typeof window.getLayerCatalogData === 'function' ? window.getLayerCatalogData() : [];
     return {
       geoportal: searchGeoportalHubLayers(query, tokens, settled[1]),
-      catalog: searchMapCatalogLayers(query, tokens, catalogData)
+      catalog: searchMapCatalogLayers(query, tokens, catalogData),
+      pulauKecil: settled[2]
     };
   }
 
@@ -254,7 +261,7 @@
       const layerItems = await searchAllLayerCatalogs(stripped.query, unifiedTokens(stripped.query));
       const input = document.getElementById('unifiedSearchInput');
       if (sequence !== unifiedSearchSequence || !input || unifiedNormalize(input.value.trim()) !== query) return;
-      renderUnifiedResults(baseItems.concat(layerItems.geoportal, layerItems.catalog));
+      renderUnifiedResults(baseItems.concat(layerItems.pulauKecil, layerItems.geoportal, layerItems.catalog));
     } catch (error) {
       console.warn('[UnifiedSearch] Gagal mencari katalog layer:', error);
     }
@@ -278,6 +285,7 @@
     const kecItems = items.filter(i => i.type === 'kecamatan');
     const desaItems = items.filter(i => i.type === 'desa');
     const cctvItems = items.filter(i => i.type === 'cctv');
+    const pulauKecilItems = items.filter(i => i.type === 'pulau-kecil');
     const hubLayerItems = items.filter(i => i.type === 'geoportal-layer');
     const catalogLayerItems = items.filter(i => i.type === 'map-catalog-layer');
     let html = '';
@@ -290,6 +298,7 @@
       { items: cctvItems, label: 'CCTV', icon: '🎥' }
     ];
 
+    groupConfig.push({ items: pulauKecilItems, label: 'Pulau kecil', icon: 'P' });
     groupConfig.push({ items: hubLayerItems, label: 'GeoPortal Hub', icon: 'G' });
     groupConfig.push({ items: catalogLayerItems, label: 'Katalog Peta', icon: 'K' });
     const visibleItems = [];
@@ -308,6 +317,8 @@
           detail = `<small>${escapeGeoidHtml(item.kecamatan)}, ${escapeGeoidHtml(item.kabkot)}, ${escapeGeoidHtml(item.provinsi)}</small><small style="color:#999;font-size:10px">${escapeGeoidHtml(item.kode)}</small>`;
         } else if (item.type === 'cctv') {
           detail = `<small>${escapeGeoidHtml(item.area)}</small>`;
+        } else if (item.type === 'pulau-kecil') {
+          detail = `<small>${escapeGeoidHtml([item.kabupaten, item.provinsi].filter(Boolean).join(', '))}</small>`;
         } else if (item.type === 'geoportal-layer' || item.type === 'map-catalog-layer') {
           detail = `<small>${escapeGeoidHtml(item.category || '')}</small><small class="unified-ac-add-hint">+ Tambahkan ke Layer Aktif</small>`;
         }
@@ -358,6 +369,12 @@
     if (item.type === 'geoportal-layer' || item.type === 'map-catalog-layer') {
       const added = addLayerSearchResult(item);
       if (!added && window.showToast) window.showToast('Layer tidak dapat ditambahkan. Coba lagi dari katalog sumber.', 'error');
+      return;
+    }
+
+    if (item.type === 'pulau-kecil') {
+      const shown = typeof window.showPulauKecilSearchResult === 'function' && window.showPulauKecilSearchResult(item);
+      if (!shown && window.showToast) window.showToast('Marker pulau tidak dapat ditampilkan.', 'error');
       return;
     }
 

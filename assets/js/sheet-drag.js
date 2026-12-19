@@ -540,7 +540,7 @@
     }
     var delta = targetOffset - _desktopSheetPanX;
     if (Math.abs(delta) > 1 && m && typeof m.panBy === 'function') {
-      m.panBy([-delta, 0], { animate: false });
+      m.panBy([delta, 0], { animate: false });
     }
     _desktopSheetPanX = targetOffset;
   }
@@ -567,7 +567,7 @@
     }
     var delta = targetPanY - _mobileSheetPanY;
     if (Math.abs(delta) > 1 && m && typeof m.panBy === 'function') {
-      m.panBy([0, delta], { animate: false });
+      m.panBy([0, -delta], { animate: false });
     }
     _mobileSheetPanY = targetPanY;
   }
