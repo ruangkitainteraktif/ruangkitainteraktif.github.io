@@ -184,6 +184,7 @@
 
   <link rel="stylesheet" href="assets/css/geofarm-ebook.css?v=20261010-press-pages2-7">
   <link rel="stylesheet" href="assets/css/geotrans-mitradarat.css?v=20261010-geotrans-card-spacing">
+  <link rel="stylesheet" href="assets/css/internet-rakyat.css?v=20261219-internet-rakyat-v7">
   <link rel="stylesheet" href="assets/css/network-trip-planner.css?v=20261022-network-button-template">
   <link rel="stylesheet" href="assets/css/geoprocessing.css?v=20261107-gp-pane-v2">
   <script>
@@ -1043,6 +1044,7 @@
 
     <!-- GEOTOOLS BOTTOM SHEET -->
     <div id="geotools-sheet">
+      <div class="geotools-sheet-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel GeoTools" title="Tarik untuk mengubah lebar"></div>
       <div class="gs-sheet-handle"></div>
       <div class="gs-sheet-head">
         <span class="gs-sheet-title" onclick="if(document.getElementById('geotools-sheet').classList.contains('gs-sheet-minimized')) restoreGeotoolsSheet()">
@@ -2943,6 +2945,37 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
               </div>
             </details>
           
+            <details class="geotrans-card internet-rakyat-card" id="internetRakyatCard" aria-labelledby="internetRakyatTitle">
+              <summary class="gt-card-head">
+                <span class="gt-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0m-5 3a2 2 0 0 1 2 0M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg></span>
+                <span><b id="internetRakyatTitle">Internet Rakyat</b><small>Peta lokasi layanan dan cakupan area</small></span>
+              </summary>
+              <div class="internet-rakyat-body">
+                <section class="ir-overview" aria-label="Ringkasan data Internet Rakyat">
+                  <div class="ir-overview-copy"><span class="ir-kicker">PETA INFRASTRUKTUR</span><h3>Jangkauan Internet Rakyat</h3><p>Daftar dimuat per halaman. Geometri poligon baru dibuka saat dipilih atau ditampilkan.</p></div>
+                  <div class="ir-stats" aria-live="polite">
+                    <div><b id="irSiteCount">—</b><span>Situs</span></div>
+                    <div><b id="irPolygonCount">—</b><span>Poligon</span></div>
+                    <div><b id="irRegionCount">—</b><span>Wilayah</span></div>
+                  </div>
+                </section>
+                <div class="ir-controls">
+                  <label class="ir-search"><span class="ir-visually-hidden">Cari lokasi atau atribut</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="irSearch" type="search" placeholder="Cari lokasi, wilayah, atau ID" autocomplete="off"></label>
+                  <label class="ir-map-toggle"><input id="irMapToggle" type="checkbox"><span>Tampilkan layer halaman</span></label>
+                </div>
+                <p class="ir-status" id="irStatus" role="status" aria-live="polite">Buka modul untuk memuat data terbaru.</p>
+                <button class="ir-retry" id="irRetry" type="button" hidden>Coba muat lagi</button>
+                <div class="ir-table-wrap" role="region" aria-label="Tabel data Internet Rakyat; geser ke samping untuk melihat kolom lain" tabindex="0">
+                  <table class="ir-table">
+                    <thead><tr><th scope="col">Situs / area</th><th scope="col">Wilayah</th><th scope="col">Situs terkait / koordinat</th><th scope="col">Atribut</th></tr></thead>
+                    <tbody id="irTableBody"><tr><td colspan="4" class="ir-empty">Indeks ringan dimuat saat modul dibuka; detail halaman diambil saat diperlukan.</td></tr></tbody>
+                  </table>
+                </div>
+                <div class="ir-pager"><button id="irPrev" type="button" disabled>Sebelumnya</button><span id="irPage" aria-live="polite">—</span><button id="irNext" type="button" disabled>Berikutnya</button></div>
+                <section class="ir-detail" id="irDetail" aria-live="polite" hidden></section>
+                <footer class="ir-source"><span>Data: <a href="https://iramap.online/sites.json" target="_blank" rel="noopener noreferrer">lokasi situs</a> dan <a href="https://iramap.online/polygons.json" target="_blank" rel="noopener noreferrer">poligon cakupan</a> · iramap.online</span><span>Ketuk baris tabel untuk memusatkan dan menyorot area.</span></footer>
+              </div>
+            </details>
                   <div class="gt-card-category"><h3>Peta &amp; batas wilayah</h3><p>Jelajahi data geospasial, batas bidang, bangunan, dan elevasi.</p></div>
                   <details class="geotani-kta-card" id="geotani-geospasial-card" aria-labelledby="geotani-geospasial-title">
                     <summary class="gt-card-head">
@@ -4629,6 +4662,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/dem-analysis.js"></script>
     <script src="assets/js/cctv.js?v=20261212-cctv-source-validation"></script>
     <script src="assets/js/geotrans-mitradarat.js?v=20261010-geonusa-no-auto-layer"></script>
+    <script src="assets/js/internet-rakyat.js?v=20261219-internet-rakyat-v7"></script>
     <script src="assets/js/detail-subtab.js"></script>
      <script src="assets/js/alat-layers.js?v=20261217-import-toast-v1"></script>
      <script src="assets/js/mountain-track-catalog.js?v=20261208-gpx-catalog-download"></script>

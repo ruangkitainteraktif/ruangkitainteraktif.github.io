@@ -7598,6 +7598,7 @@
       color: var(--text-primary);
     }
     #geotools-sheet.gs-sheet-open { transform: translateX(0); visibility: visible; }
+  #geotools-sheet .geotools-sheet-resize-handle { display: none; }
     #geotools-sheet .gs-sheet-handle { display: none; }
     #geotools-sheet .gs-sheet-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -15951,6 +15952,31 @@ details[open] > .gt-card-head::after {
 /* Keep the PDF crop guide centered over the visible map when a desktop sheet
    reduces the map width. The crop keeps the same 205:194 print-template ratio. */
 @media (min-width: 769px) {
+  #geotools-sheet:not(.gs-sheet-minimized) > .geotools-sheet-resize-handle {
+    display: block !important;
+    position: absolute;
+    z-index: 1202;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 16px;
+    cursor: ew-resize;
+    touch-action: none;
+    background: linear-gradient(90deg, rgba(8, 139, 131, .16), transparent 12px);
+  }
+  #geotools-sheet:not(.gs-sheet-minimized) > .geotools-sheet-resize-handle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    width: 3px;
+    height: 42px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--text-secondary) 62%, transparent);
+    transform: translateY(-50%);
+  }
+  #geotools-sheet.desktop-sheet-resizing > .geotools-sheet-resize-handle::after,
+  #geotools-sheet > .geotools-sheet-resize-handle:hover::after { background: var(--accent); }
   body.sheet-terbuka .print-area-frame,
   body.sheet-terbuka .print-area-buttons,
   body.sheet-terbuka .print-instruction {

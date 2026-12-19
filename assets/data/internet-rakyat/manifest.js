@@ -1,0 +1,1 @@
+window.__IRA_MANIFEST__ = {"siteCount":3175,"polygonCount":211,"sitePageSize":100,"geometryPageSize":20,"regions":["BANTEN","DIY","DKI JAKARTA","JAWA BARAT","JAWA TENGAH","JAWA TIMUR","MALUKU","PAPUA"]};
