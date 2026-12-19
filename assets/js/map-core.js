@@ -1981,6 +1981,21 @@ L.control.scale({
     labelOpen: 'Perluas Alat'
   });
 
+  document.addEventListener('DOMContentLoaded', function() {
+    var drawMeasureCards = Array.from(document.querySelectorAll('.dm-sidebar-body > .dm-card'));
+    function syncDrawMeasureCards() {
+      var activeCard = drawMeasureCards.find(function(card) { return card.open; });
+      drawMeasureCards.forEach(function(card) {
+        if (activeCard && card !== activeCard) card.open = false;
+        card.hidden = !!activeCard && card !== activeCard;
+      });
+    }
+    drawMeasureCards.forEach(function(card) {
+      card.addEventListener('toggle', syncDrawMeasureCards);
+    });
+    syncDrawMeasureCards();
+  }, { once: true });
+
   function openDrawSidebar() {
     muatKategoriDinamis();
     buildLayerCatalogIfNeeded();
@@ -9240,10 +9255,13 @@ function syncLayerCatalogState() {
       getFeatures: function () { return flattenUploadedFeatures(entry); },
       getLatLng: function (item) { return item && item._ll ? item._ll : null; }
     });
-    /* Sheet Layer Aktif diminimalkan dulu supaya tidak menutupi sheet Tabel
-       -- perilaku yang sama dengan tombol tabel pada baris katalog. */
-    if (window.SheetDrag && window.SheetDrag.isOpen('al') && !window.SheetDrag.isMinimized('al')) {
-      window.SheetDrag.minimize('al');
+    /* Kecilkan panel yang dapat menutupi sheet Tabel sebelum membukanya. */
+    if (window.SheetDrag) {
+      ['al', 'catalog-popup'].forEach(function (sheetId) {
+        if (window.SheetDrag.isOpen(sheetId) && !window.SheetDrag.isMinimized(sheetId)) {
+          window.SheetDrag.minimize(sheetId);
+        }
+      });
     }
     window.openAttrTableForLayer(entry.id);
   }
@@ -9389,7 +9407,20 @@ function syncLayerCatalogState() {
                 });
               }
             } else {
-              bukaTabelFiturUnggahan(l);
+              var tableButton = tabelBtn;
+              tableButton.disabled = true;
+              tableButton.setAttribute('aria-busy', 'true');
+              tableButton.title = 'Memuat tabel atribut…';
+              tableButton.innerHTML = LOADING_ICON;
+              bukaTabelFiturUnggahan(l).finally(function () {
+                if (!tableButton.isConnected) return;
+                tableButton.disabled = false;
+                tableButton.removeAttribute('aria-busy');
+                tableButton.title = geoportalWfs
+                  ? 'Buka Tabel Atribut (memuat fitur dari WFS)'
+                  : 'Buka Tabel Atribut';
+                tableButton.innerHTML = ATTR_ICON;
+              });
             }
           });
           actions.appendChild(tabelBtn);
@@ -10583,8 +10614,37 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
     if (btn) btn.addEventListener('click', function(e) { e.stopPropagation(); toggleLayerCatalog(); });
 
     var mapCatalogCard = document.getElementById('mapCatalogCard');
+    var geoportalHubCard = document.getElementById('geoportalHubCard');
+    var mapCatalogPanel = document.getElementById('geodataMapCatalogPanel');
+    var geoportalHubPanel = document.getElementById('geodataGeoportalHubPanel');
+    var geodataToolsPanel = document.getElementById('geotoolsTabMuatData');
+    function syncGeoportalCardVisibility() {
+      var geodataToolCards = Array.from(document.querySelectorAll('#geotoolsTabMuatData > .geodata-tool-card'));
+      var activeToolCard = geodataToolCards.find(function (card) { return card.open; });
+      var activeTopCard = (mapCatalogCard && mapCatalogCard.open && mapCatalogCard) ||
+        (geoportalHubCard && geoportalHubCard.open && geoportalHubCard) || activeToolCard;
+
+      if (activeTopCard) {
+        [mapCatalogCard, geoportalHubCard].forEach(function (card) {
+          if (card && card !== activeTopCard) card.open = false;
+        });
+        geodataToolCards.forEach(function (card) {
+          if (card !== activeTopCard) card.open = false;
+          card.hidden = card !== activeTopCard;
+        });
+        if (mapCatalogPanel) mapCatalogPanel.hidden = activeTopCard !== mapCatalogCard;
+        if (geoportalHubPanel) geoportalHubPanel.hidden = activeTopCard !== geoportalHubCard;
+        if (geodataToolsPanel) geodataToolsPanel.hidden = !geodataToolCards.includes(activeTopCard);
+      } else {
+        if (mapCatalogPanel) mapCatalogPanel.hidden = false;
+        if (geoportalHubPanel) geoportalHubPanel.hidden = false;
+        if (geodataToolsPanel) geodataToolsPanel.hidden = false;
+        geodataToolCards.forEach(function (card) { card.hidden = false; });
+      }
+    }
     if (mapCatalogCard) {
       mapCatalogCard.addEventListener('toggle', function () {
+        syncGeoportalCardVisibility();
         if (!mapCatalogCard.open) return;
         muatKategoriDinamis();
         buildLayerCatalogIfNeeded();
@@ -10592,6 +10652,13 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
         if (dropdown) syncLayerCatalogState();
       });
     }
+    if (geoportalHubCard) geoportalHubCard.addEventListener('toggle', syncGeoportalCardVisibility);
+    document.addEventListener('toggle', function (event) {
+      if (event.target && event.target.matches('#geotoolsTabMuatData > .geodata-tool-card')) {
+        syncGeoportalCardVisibility();
+      }
+    }, true);
+    syncGeoportalCardVisibility();
 
     document.addEventListener('click', function(e) {
       if (_layerCatalogOpen && !e.target.closest('.layer-catalog-dropdown') && !e.target.closest('.layer-catalog-btn')) {

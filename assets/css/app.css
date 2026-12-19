@@ -9893,6 +9893,7 @@
   border-radius: 10px;
   background: var(--bg-card);
 }
+.dm-sidebar-body > .dm-card[hidden] { display: none !important; }
 /* Kartu pertama tidak menambah jarak ke atas: jarak menuju kartu itu
    datang dari padding sheet. Pada runtime sheet-donation-ads.js
    menyisipkan banner donasi di atas kartu pertama sehingga tidak ada lagi
@@ -11560,7 +11561,7 @@ details[open] > .gt-card-head::after {
     .geoportal-search-input.with-icon { padding-left: 32px; }
 
     /* jsTree tweaks â€” minimal, keep default theme */
-    #geoportalLayerList { flex: 1; overflow-y: auto; min-height: 0; }
+    #geoportalLayerList { flex: 0 0 auto; overflow: visible; min-height: 0; }
     #geoportalLayerList .jstree-container-ul { padding: 0; margin: 0; }
     #geoportalLayerList .jstree-node { padding-left: 8px; }
     #geoportalLayerList .jstree-anchor { line-height: 1.5; font-size: 12px; }
@@ -16715,56 +16716,60 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   place-items: center;
   padding: 16px;
   overflow: hidden;
-  background: rgba(25, 35, 34, .58);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(7, 21, 29, .72);
+  backdrop-filter: blur(8px) saturate(.82);
+  -webkit-backdrop-filter: blur(8px) saturate(.82);
 }
 .rk-auth-backdrop[hidden] { display: none !important; }
 .rk-auth-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(260px, .9fr) minmax(370px, 1.1fr);
-  width: min(840px, 100%);
-  height: min(560px, calc(100dvh - 32px));
+  grid-template-columns: minmax(290px, .92fr) minmax(390px, 1.08fr);
+  width: min(900px, 100%);
+  height: min(580px, calc(100dvh - 32px));
   max-height: calc(100dvh - 32px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .7);
-  border-radius: 15px;
-  background: #fffdf8;
-  box-shadow: 0 20px 54px rgba(28, 35, 31, .25);
-  color: #24332f;
+  border: 1px solid rgba(225, 241, 237, .72);
+  border-radius: 22px;
+  background: #f8fbfa;
+  box-shadow: 0 32px 90px rgba(2, 15, 22, .34), 0 2px 8px rgba(2, 15, 22, .1);
+  color: #15333b;
   text-align: left;
 }
-.rk-auth-visual { position: relative; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; overflow: hidden; padding: 30px; background: #eee8da; color: #263630; }
-.rk-auth-brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; }
+.rk-auth-visual { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: hidden; padding: 30px; background: radial-gradient(ellipse at 18% 15%, rgba(23, 139, 139, .36), transparent 42%), linear-gradient(145deg, #102f3a 0%, #123e49 56%, #122b3c 100%); color: #effbf7; }
+.rk-auth-visual::before { position:absolute; z-index:1; inset:0; background:linear-gradient(180deg,rgba(8,31,40,.26),rgba(8,31,40,.42) 38%,rgba(12,41,53,.84) 100%); content:""; }
+.rk-auth-visual::after { position:absolute; z-index:1; inset:0; background-image:linear-gradient(rgba(194,235,224,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(194,235,224,.055) 1px,transparent 1px); background-size:32px 32px; mask-image:linear-gradient(180deg,#000,transparent 86%); content:""; pointer-events:none; }
+.rk-auth-brand { position: relative; z-index: 2; display: flex; align-items: center; gap: 11px; }
+.rk-auth-brand::before { width:30px; height:30px; flex:0 0 30px; border:1px solid rgba(225,248,241,.55); border-radius:9px; background:conic-gradient(from 0deg at 50% 50%,#b6e665 0 25%,#16b8a6 0 50%,#e8bd58 0 75%,#e8f5ea 0); box-shadow:0 4px 15px rgba(0,0,0,.16); content:""; }
 .rk-auth-brand > span:last-child { display: grid; gap: 3px; }
-.rk-auth-brand b { font-size: 14px; letter-spacing: .06em; }
-.rk-auth-brand small { color: #65756d; font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+.rk-auth-brand b { color:#f3fbf8; font-size: 13px; letter-spacing: .09em; }
+.rk-auth-brand small { color: rgba(222,242,236,.68); font-size: 9px; font-weight: 650; letter-spacing: .1em; }
 /* The existing topo thumbnail ties this dialog to the actual map product. */
-.rk-auth-visual-copy { position: relative; z-index: 1; max-width: 290px; margin: 58px 0 0; padding: 0 0 180px; }
-.rk-auth-visual-copy > span { color: #77684e; font-size: 11px; font-weight: 700; }
-.rk-auth-visual-copy h2 { margin: 12px 0 10px; font-size: clamp(24px, 2.5vw, 31px); line-height: 1.18; letter-spacing: -.025em; }
-.rk-auth-visual-copy p { max-width: 260px; margin: 0; color: #53635b; font-size: 14px; line-height: 1.55; }
-.rk-auth-map-art { position: absolute; right: 0; bottom: 0; width: 100%; height: 165px; object-fit: cover; object-position: center 55%; border-top: 1px solid rgba(73, 91, 78, .18); }
-.rk-auth-panel { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: 34px clamp(30px, 5vw, 52px) 28px; background: #fffdf8; }
+.rk-auth-visual-copy { position: relative; z-index: 2; max-width: 310px; margin: auto 0 168px; padding: 0; }
+.rk-auth-visual-copy > span { display:inline-flex; align-items:center; gap:8px; color:#b9e77c; font-size:10px; font-weight:750; letter-spacing:.16em; text-transform:uppercase; }
+.rk-auth-visual-copy > span::before { width:18px; height:1px; background:#b9e77c; content:""; }
+.rk-auth-visual-copy h2 { margin: 13px 0 10px; color:#f4fbf8; font-size: clamp(25px, 2.5vw, 32px); line-height: 1.12; letter-spacing: -.035em; }
+.rk-auth-visual-copy p { max-width: 265px; margin: 0; color: rgba(228,243,239,.76); font-size: 13px; line-height: 1.6; }
+.rk-auth-map-art { position: absolute; z-index:0; right: 0; bottom: 0; width: 100%; height: 205px; object-fit: cover; object-position: center 58%; border-top: 1px solid rgba(194,235,224,.18); opacity:.76; filter:saturate(.78) contrast(1.04); mask-image:linear-gradient(180deg,transparent 0%,#000 30%); }
+.rk-auth-panel { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: 38px clamp(32px, 5vw, 58px) 32px; background: linear-gradient(145deg,#fbfdfc,#f5f9f7); }
 .rk-auth-heading { margin-bottom: 18px; }
-.rk-auth-heading h1 { margin: 0 0 6px; color: #24332f; font-size: 28px; line-height: 1.15; letter-spacing: -.035em; }
-.rk-auth-heading p { margin: 0; color: #66766e; font-size: 14px; line-height: 1.45; }
-.rk-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 17px; border-bottom: 1px solid #d9ded5; }
-.rk-auth-tab { min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #66766e; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: color .16s ease, border-color .16s ease; }
-.rk-auth-tab.is-active { border-bottom-color: #a66d3f; color: #503b2b; }
+.rk-auth-heading h1 { margin: 0 0 7px; color: #15333b; font-size: 30px; line-height: 1.12; letter-spacing: -.04em; }
+.rk-auth-heading p { margin: 0; color: #637a7b; font-size: 13px; line-height: 1.5; }
+.rk-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap:4px; margin: 0 0 19px; padding:4px; border:1px solid #e0eae6; border-radius:11px; background:#edf4f1; }
+.rk-auth-tab { min-height: 37px; border: 0; border-radius:8px; background: transparent; color: #637a7b; font: inherit; font-size: 13px; font-weight: 680; cursor: pointer; transition: color .16s ease, background-color .16s ease, box-shadow .16s ease; }
+.rk-auth-tab.is-active { background:#fff; color:#123c43; box-shadow:0 1px 4px rgba(19,52,57,.12); }
 .rk-auth-form { display: grid; gap: 11px; text-align: left; }
 .rk-auth-form [hidden] { display: none !important; }
-.rk-auth-form label { display: grid; gap: 6px; color: #3e5048; font-size: 12px; font-weight: 650; }
-.rk-auth-form input { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #cbd3ca; border-radius: 6px; outline: none; background: #fff; color: #24332f; font: inherit; font-size: 14px; transition: border-color .16s, box-shadow .16s; }
-.rk-auth-form input::placeholder { color: #66736c; }
-.rk-auth-form input:focus { border-color: #6e7854; box-shadow: 0 0 0 2px rgba(110, 120, 84, .16); }
-.rk-auth-link { justify-self: end; min-height: 44px; padding: 0; border: 0; background: transparent; color: #76502f; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
-.rk-auth-submit { min-height: 46px; border: 0; border-radius: 6px; background: #27685f; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background-color .16s ease; }
-.rk-auth-submit:hover:not(:disabled) { background: #1f554e; }
+.rk-auth-form label { display: grid; gap: 7px; color: #29464c; font-size: 12px; font-weight: 680; }
+.rk-auth-form input { width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 13px; border: 1px solid #cbdcd6; border-radius: 9px; outline: none; background: #fff; color: #16383d; font: inherit; font-size: 14px; transition: border-color .16s, box-shadow .16s, background-color .16s; }
+.rk-auth-form input::placeholder { color: #7a8e8c; }
+.rk-auth-form input:focus { border-color: #078b83; background:#fcfffe; box-shadow: 0 0 0 3px rgba(8,139,131,.13); }
+.rk-auth-link { justify-self: end; min-height: 38px; padding: 0; border: 0; background: transparent; color: #087e79; font: inherit; font-size: 12px; font-weight: 680; cursor: pointer; }
+.rk-auth-submit { min-height: 47px; border: 0; border-radius: 9px; background: #087e79; color: #fff; font: inherit; font-size: 14px; font-weight: 720; cursor: pointer; box-shadow:0 5px 12px rgba(8,126,121,.16); transition: background-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+.rk-auth-submit:hover:not(:disabled) { background: #066a67; box-shadow:0 7px 16px rgba(8,126,121,.24); transform:translateY(-1px); }
 .rk-auth-submit:disabled { opacity: .6; cursor: wait; }
-.rk-auth-divider { display: flex; align-items: center; gap: 10px; margin: 13px 0 10px; color: #68766f; font-size: 11px; }
-.rk-auth-divider::before, .rk-auth-divider::after { content: ''; flex: 1; height: 1px; background: #e5edf3; }
+.rk-auth-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: #718583; font-size: 10px; }
+.rk-auth-divider::before, .rk-auth-divider::after { content: ''; flex: 1; height: 1px; background: #dce8e3; }
 .rk-auth-close {
   position: absolute;
   z-index: 3;
@@ -16775,14 +16780,15 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   height: 44px;
   place-items: center;
   border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: #42544b;
+  border:1px solid rgba(19,59,64,.08);
+  border-radius: 50%;
+  background: rgba(255,255,255,.72);
+  color: #315459;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
-.rk-auth-close:hover { background: #e8e2d6; color: #24332f; }
+.rk-auth-close:hover { background: #e5f1ed; color: #123c43; }
 .rk-auth-google {
   display: flex;
   width: 100%;
@@ -16791,26 +16797,26 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  border: 1px solid #cbd3ca;
-  border-radius: 6px;
+  border: 1px solid #cbdcd6;
+  border-radius: 9px;
   background: #fff;
-  color: #34443d;
+  color: #29464c;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
-.rk-auth-google:hover { border-color: #8d9a8f; background: #f6f3eb; }
+.rk-auth-google:hover { border-color: #8bb8ad; background: #f1f8f5; }
 .rk-auth-google:disabled { opacity: .6; cursor: wait; }
 .rk-auth-google > span { color: #315f9f; font-size: 17px; font-weight: 800; }
 .rk-auth-tab:focus-visible, .rk-auth-close:focus-visible, .rk-auth-link:focus-visible,
 .rk-auth-submit:focus-visible, .rk-auth-google:focus-visible {
-  outline: 2px solid #8a603a;
-  outline-offset: 2px;
+  outline: 3px solid rgba(8,139,131,.38);
+  outline-offset: 3px;
 }
-.rk-auth-status { min-height: 0; margin: 8px 0 0; color: #42544b; font-size: 12px !important; line-height: 1.45; }
+.rk-auth-status { min-height: 0; margin: 8px 0 0; color: #34575a; font-size: 12px !important; line-height: 1.45; }
 .rk-auth-status:empty { display: none; }
-.rk-auth-legal { margin: 10px 0 0; color: #68766f; font-size: 11px; line-height: 1.45; text-align: center; }
+.rk-auth-legal { margin: 12px 0 0; color: #718583; font-size: 10px; line-height: 1.5; text-align: center; }
 .map-fab-item.rk-auth-account img {
   width: 100%;
   height: 100%;
@@ -16845,9 +16851,9 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   .rk-auth-card { display: block; width: min(430px, 100%); height: auto; min-height: 0; max-height: calc(100dvh - 24px); border-radius: 12px; }
   .rk-auth-visual { min-height: 96px; padding: 17px 20px; justify-content: center; }
   /* Keep a narrow real map detail on mobile, with the wordmark on a clear field. */
-  .rk-auth-visual::after { position: absolute; inset: 0; background: linear-gradient(90deg, #eee8da 0%, rgba(238, 232, 218, .94) 53%, rgba(238, 232, 218, .2) 100%); content: ''; }
+  .rk-auth-visual::after { position: absolute; z-index:1; inset: 0; background-image:linear-gradient(rgba(194,235,224,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(194,235,224,.055) 1px,transparent 1px); background-size:32px 32px; mask-image:linear-gradient(90deg,#000,transparent 100%); content: ''; }
   .rk-auth-visual-copy { display: none; }
-  .rk-auth-map-art { width: 48%; height: 100%; border: 0; opacity: .72; }
+  .rk-auth-map-art { right:0; width: 52%; height: 100%; border: 0; opacity: .55; mask-image:linear-gradient(90deg,transparent,#000 40%); }
   .rk-auth-panel { max-height: calc(100dvh - 120px); overflow-y: auto; padding: 25px 24px 20px; }
   .rk-auth-heading { margin-bottom: 15px; }
   .rk-auth-heading h1 { font-size: 24px; }
@@ -17747,6 +17753,8 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
 /* GeoData: pisahkan Hub dari alat impor, lalu tampilkan katalog sebagai
    tree yang tenang dan mudah dipindai. */
 #geodataSheetBody > .geodata-panel + .geodata-panel { margin-top:14px; }
+#geodataSheetBody > .geodata-panel[hidden],
+#geodataSheetBody .geodata-tool-card[hidden] { display:none !important; }
 #geodataGeoportalHubPanel > #geoportalHubCard { margin:0; }
 #geoportalHubCard > .geoportal-card-body { padding:12px; }
 #geodataMapCatalogPanel > #mapCatalogCard { margin:0; }
@@ -17757,32 +17765,30 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   display:flex;
   flex-direction:column;
   gap:7px;
-  max-height:min(58vh, 640px);
-  min-height:180px;
-  overflow-y:auto;
-  overflow-x:hidden;
+  max-height:none;
+  min-height:0;
+  overflow:visible;
   padding:8px;
   border:1px solid #e2eaf3;
   border-radius:12px;
   background:#f8fafc;
-  scrollbar-gutter:stable;
+  scrollbar-gutter:auto;
 }
 #mapCatalogList .lc-category { flex:0 0 auto; margin:0; }
 #mapCatalogList .lc-cat-header { width:100%; }
-#mapCatalogList .lc-items { max-height:none; }
+#mapCatalogList .lc-items { max-height:none; overflow:visible; }
 [data-theme="dark"] #mapCatalogList { border-color:#334155; background:#111827; }
 #geoportalHubCard .geoportal-sticky-header { margin-bottom:10px; }
 #geoportalLayerList {
   box-sizing:border-box;
-  max-height:min(48vh, 520px);
-  min-height:180px;
-  overflow-y:auto;
-  overflow-x:hidden;
+  max-height:none;
+  min-height:0;
+  overflow:visible;
   padding:8px;
   border:1px solid #e2eaf3;
   border-radius:12px;
   background:#f8fafc;
-  scrollbar-gutter:stable;
+  scrollbar-gutter:auto;
 }
 #geoportalHubCard,
 #geoportalHubCard > .geoportal-card-body { box-sizing:border-box; min-width:0; max-width:100%; overflow-x:hidden; }

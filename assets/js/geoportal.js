@@ -57,6 +57,9 @@
     if (GEOPORTAL_PROXY) {
       return fetch(GEOPORTAL_PROXY + '?url=' + encodeURIComponent(targetUrl));
     }
+    if (/portaldata\.kkp\.go\.id\/gis\/wms/i.test(targetUrl)) {
+      return fetch('https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(targetUrl), init);
+    }
     return fetch(targetUrl, init);
   }
 
@@ -214,7 +217,8 @@
   async function loadGeoportalCaps(wmsUrl) {
     let cached = geoportalCapsCache.get(wmsUrl);
     if (cached) return cached;
-    const res = await geoFetch(`${wmsUrl}?service=WMS&version=1.1.1&request=GetCapabilities`);
+    const version = /portaldata\.kkp\.go\.id\/gis\/wms/i.test(wmsUrl) ? '1.3.0' : '1.1.1';
+    const res = await geoFetch(`${wmsUrl}?service=WMS&version=${version}&request=GetCapabilities`);
     const text = await res.text();
     const doc = new DOMParser().parseFromString(text, 'text/xml');
     const crsByLayer = new Map();
@@ -235,6 +239,7 @@
   // CRS yang diiklankan server. Default ke EPSG:4326 (paling lazim didukung oleh
   // GeoServer, termasuk layer yang hanya mempublikasikan CRS:84).
   function pickGeoportalCrs(wmsUrl, layerName) {
+    if (/portaldata\.kkp\.go\.id\/gis\/wms/i.test(wmsUrl)) return L.CRS.EPSG3857;
     const cached = geoportalCapsCache.get(wmsUrl);
     const resolved = resolveGeoportalLayerName(layerName);
     const crsList = (cached ? (cached.crsByLayer.get(resolved) || cached.crsByLayer.get(layerName)) : null) || (cached ? cached.rootCrs : []) || [];
@@ -309,12 +314,14 @@
   function makeGeoportalRasterLayer(layerName, wmsUrl) {
     const resolvedName = resolveGeoportalLayerName(layerName);
     const crs = pickGeoportalCrs(wmsUrl, layerName);
+    const isKkpPortalData = /portaldata\.kkp\.go\.id\/gis\/wms/i.test(wmsUrl);
 
     const layer = L.tileLayer.wms(wmsUrl, {
       layers: resolvedName,
+      styles: '',
       format: 'image/png',
       transparent: true,
-      version: '1.1.1',
+      version: isKkpPortalData ? '1.3.0' : '1.1.1',
       tiled: true,
       opacity: .82,
       crs: crs
@@ -479,35 +486,61 @@
       return;
     }
 
-    features.forEach(({ layerName, properties }) => {
-      const entries = Object.entries(properties || {});
-      const group = document.createElement('section');
-      group.className = 'geoportal-draw-detail';
+    features.forEach(({ layerName, properties, source }) => {
+      const entries = Object.entries(properties || {}).filter(([, value]) => value !== null && value !== undefined && value !== '');
+      const card = document.createElement('section');
+      card.className = 'agol-popup geoportal-feature-card';
 
-      if (features.length > 1) {
-        const heading = document.createElement('h4');
-        heading.textContent = layerName || 'Layer Geoportal';
-        group.appendChild(heading);
-      }
+      const header = document.createElement('header');
+      header.className = 'agol-popup-header agol-geo-kawasan';
+      const badge = document.createElement('div');
+      badge.className = 'agol-popup-badge';
+      const dot = document.createElement('span');
+      dot.className = 'agol-popup-badge-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      badge.append(dot, document.createTextNode(source || 'GeoPortal Hub'));
+      const title = document.createElement('div');
+      title.className = 'agol-popup-title';
+      title.textContent = String(layerName || 'Detail fitur peta').split(':').pop();
+      const subtitle = document.createElement('div');
+      subtitle.className = 'agol-popup-subtitle';
+      subtitle.textContent = `${entries.length} atribut`;
+      header.append(badge, title, subtitle);
+      card.appendChild(header);
 
-      if (!entries.length) {
-        const empty = document.createElement('div');
-        empty.className = 'geoportal-draw-detail-empty';
-        empty.textContent = 'Tidak ada properti yang tersedia untuk fitur ini.';
-        group.appendChild(empty);
-      } else {
+      const body = document.createElement('div');
+      body.className = 'agol-popup-body';
+      if (entries.length) {
+        const table = document.createElement('table');
+        table.className = 'bhumi-persil-data-table catalog-feature-data-table';
+        const tbody = document.createElement('tbody');
         entries.forEach(([key, value]) => {
-          const row = document.createElement('div');
-          row.className = 'geoportal-draw-detail-row';
-          const label = document.createElement('strong');
-          label.textContent = `${key.replace(/_/g, ' ')}:`;
-          const text = document.createElement('span');
+          const row = document.createElement('tr');
+          const label = document.createElement('th');
+          label.scope = 'row';
+          label.textContent = key.replace(/_/g, ' ');
+          const text = document.createElement('td');
           text.textContent = formatGeoportalValue(value);
           row.append(label, text);
-          group.appendChild(row);
+          tbody.appendChild(row);
         });
+        table.appendChild(tbody);
+        body.appendChild(table);
+      } else {
+        const empty = document.createElement('div');
+        empty.className = 'geoportal-empty';
+        empty.textContent = 'Tidak ada atribut tersedia untuk fitur ini.';
+        body.appendChild(empty);
       }
-      container.appendChild(group);
+      card.appendChild(body);
+
+      const footer = document.createElement('footer');
+      footer.className = 'agol-popup-footer';
+      const sourceLabel = document.createElement('span');
+      sourceLabel.textContent = `Sumber: ${source || 'GeoPortal Hub'}`;
+      footer.appendChild(sourceLabel);
+      card.appendChild(footer);
+      container.appendChild(card);
     });
     if (typeof window.showDetailLayerInMainSheet === 'function') window.showDetailLayerInMainSheet(container);
     else openGeoportalModal();
@@ -604,7 +637,8 @@
       features = parseGeoportalFeatureInfoResponse(responseText);
     }
 
-    return features.map(feature => ({ layerName, properties: feature.properties || {} }));
+    const source = /portaldata\.kkp\.go\.id\/gis\/wms/i.test(wmsUrl) ? 'Portal Data KKP' : 'GeoPortal Hub';
+    return features.map(feature => ({ layerName, properties: feature.properties || {}, source }));
   }
 
   function getActiveArcgisLayers() {
@@ -1231,11 +1265,12 @@
       const folders = cat.layers.length && cat.layers[0].type === 'folder';
       if (folders) {
         cat.layers.forEach(folder => {
-          folderById.set(`${cat.id}::${folder.id}`, { cat, folder, wmsUrl });
+          const folderWmsUrl = layersConfig.sources[folder.source]?.wmsUrl || wmsUrl;
+          folderById.set(`${cat.id}::${folder.id}`, { cat, folder, wmsUrl: folderWmsUrl });
           (folder.children || []).forEach(child => {
             const nodeId = `${cat.id}::${folder.id}::${child.id}`;
-            GEOPORTAL_LAYER_DATA.push({ id: child.id, label: child.label, category: cat.title, wmsUrl, type: child.type || 'wms' });
-            geoportalNodeIndex.set(`${wmsUrl}::${child.id}`, nodeId);
+            GEOPORTAL_LAYER_DATA.push({ id: child.id, label: child.label, category: cat.title, wmsUrl: folderWmsUrl, type: child.type || 'wms' });
+            geoportalNodeIndex.set(`${folderWmsUrl}::${child.id}`, nodeId);
           });
         });
       } else {
@@ -1293,12 +1328,15 @@
           return [{ id: `${cat.id}::loading`, text: cat._discoveryState === 'failed' ? 'Layer gagal dimuat — klik untuk coba lagi' : 'Memuat daftar layer…', li_attr: { 'data-level': '2', 'data-wms-url': wmsUrl, 'data-discovery-category': cat.id } }];
         }
         if (cat.layers.length && cat.layers[0].type === 'folder') {
-          return cat.layers.map(folder => ({
-            id: `${cat.id}::${folder.id}`,
-            text: escapeTreeText(folder.label),
-            children: true,
-            li_attr: { 'data-level': '1', 'data-wms-url': wmsUrl }
-          }));
+          return cat.layers.map(folder => {
+            const folderWmsUrl = layersConfig.sources[folder.source]?.wmsUrl || wmsUrl;
+            return {
+              id: `${cat.id}::${folder.id}`,
+              text: escapeTreeText(folder.label),
+              children: true,
+              li_attr: { 'data-level': '1', 'data-wms-url': folderWmsUrl }
+            };
+          });
         }
         return cat.layers.map(layer => layerNode(cat, layer, wmsUrl));
       }
@@ -1318,7 +1356,8 @@
         if (grouped) {
           children = cat.layers.map(folder => {
             const hits = (folder.children || []).filter(layer => categoryMatch || `${layer.label} ${layer.id}`.toLocaleLowerCase().includes(needle));
-            return hits.length ? { id: `${cat.id}::${folder.id}`, text: folder.label, state: { opened: true }, children: hits.map(layer => layerNode(cat, layer, wmsUrl, folder.id)) } : null;
+            const folderWmsUrl = layersConfig.sources[folder.source]?.wmsUrl || wmsUrl;
+            return hits.length ? { id: `${cat.id}::${folder.id}`, text: folder.label, state: { opened: true }, children: hits.map(layer => layerNode(cat, layer, folderWmsUrl, folder.id)) } : null;
           }).filter(Boolean);
         } else {
           children = cat.layers.filter(layer => categoryMatch || `${layer.label} ${layer.id}`.toLocaleLowerCase().includes(needle)).map(layer => layerNode(cat, layer, wmsUrl));
@@ -1498,9 +1537,78 @@
     throw lastError || new Error('Layer WMS tidak ditemukan.');
   }
 
-  fetch('assets/data/geoportal-layers.json')
-    .then(r => r.json())
-    .then(cfg => {
+  function mergeKkpCatalogIntoGeoportalConfig(config, kkpData) {
+    if (!config || !config.categories || !config.sources || !kkpData || !kkpData.categories) return;
+    const kkpSourceId = 'kkp_portaldata';
+    config.sources[kkpSourceId] = { wmsUrl: kkpData.source, label: 'Portal Data KKP' };
+    const ministry = config.categories.find(category => category.id === 'sidako');
+    if (!ministry) return;
+    const knownFolders = new Map(ministry.layers.filter(layer => layer.type === 'folder').map(folder => [folder.id, folder]));
+    const folderLabels = {
+      tata_ruang_laut_dan_zonasi: 'Tata Ruang Laut dan Zonasi',
+      kkprl_dan_konservasi: 'KKPRL dan Konservasi',
+      lahan_garam: 'Lahan Garam',
+      lahan_pembudidayaan: 'Lahan Pembudidayaan',
+      perikanan_dan_pelaku_usaha: 'Perikanan dan Pelaku Usaha',
+      statistik_spasial: 'Statistik Spasial',
+      batas_dan_administrasi: 'Batas dan Administrasi',
+      neraca_sumberdaya: 'Neraca Sumber Daya',
+      citra_satelit: 'Citra Satelit',
+      grid_value_nasional: 'Grid Value Nasional',
+      demo_tematik_lain: 'Demo Tematik Lain',
+      semua_layer_lain: 'Semua Layer Lain'
+    };
+    Object.keys(kkpData.categories).forEach(categoryId => {
+      const category = kkpData.categories[categoryId] || {};
+      const folderId = 'kkp_' + categoryId;
+      const layers = Array.isArray(category.layers) ? category.layers : [];
+      const children = layers.map(layerName => {
+        const fullName = String(layerName);
+        const localName = fullName.split(':').slice(1).join(':') || fullName;
+        const label = localName.replace(/_/g, ' ').replace(/\s+/g, ' ').trim().split(' ').map(word => {
+          if (word.length > 1 && word === word.toLocaleUpperCase('id')) return word;
+          return word.charAt(0).toLocaleUpperCase('id') + word.slice(1);
+        }).join(' ');
+        return { id: fullName, label: label || fullName };
+      });
+      const existingFolder = knownFolders.get(folderId);
+      if (existingFolder) {
+        existingFolder.source = kkpSourceId;
+        existingFolder.description = category.description || existingFolder.description || '';
+        const knownLayers = new Set((existingFolder.children || []).map(layer => layer.id));
+        existingFolder.children = (existingFolder.children || []).concat(children.filter(layer => {
+          if (knownLayers.has(layer.id)) return false;
+          knownLayers.add(layer.id);
+          return true;
+        }));
+      } else {
+        const folder = {
+          id: folderId,
+          label: folderLabels[categoryId] || categoryId.replace(/_/g, ' '),
+          type: 'folder',
+          source: kkpSourceId,
+          description: category.description || '',
+          children: children
+        };
+        ministry.layers.push(folder);
+        knownFolders.set(folderId, folder);
+      }
+    });
+  }
+
+  fetch('assets/data/geoportal-layers.json?v=20261219-kkp-map-render')
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(async cfg => {
+      try {
+        const response = await fetch('assets/data/kkp/kkp_wms.json?v=20261219-kkp-map-render');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        mergeKkpCatalogIntoGeoportalConfig(cfg, await response.json());
+      } catch (error) {
+        console.warn('[Geoportal] Katalog tambahan Portal Data KKP gagal dimuat:', error);
+      }
       window.__geoportalLayersConfig = cfg;
       buildGeoportalTree(cfg);
     })
