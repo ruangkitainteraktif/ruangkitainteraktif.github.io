@@ -18129,6 +18129,7 @@ body.geofarm-draw-active .leaflet-bottom.leaflet-left .leaflet-draw > .draw-acti
   body.attr-table-sheet-open:not(.attr-table-sheet-minimized) .zoom-control-wrap,
   body.attr-table-sheet-open:not(.attr-table-sheet-minimized) .unified-search,
   body.attr-table-sheet-open:not(.attr-table-sheet-minimized) .quick-layer-bar,
+  body.attr-table-sheet-open:not(.attr-table-sheet-minimized) .quick-layer-refresh,
   body.attr-table-sheet-open:not(.attr-table-sheet-minimized) .petadasar-export-block {
     left: calc((100vw + var(--left-sheet-width, 0px) - var(--right-sheet-width)) / 2) !important;
   }
