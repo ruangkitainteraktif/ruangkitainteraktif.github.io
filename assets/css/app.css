@@ -6315,6 +6315,17 @@
     .pondok-kerja-table .hs-table tr.is-selected { background: #e6f3ed; }
     .pondok-kerja-table .pondok-koordinat { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .pondok-kerja-highlight { filter: drop-shadow(0 0 5px rgba(5, 150, 105, .8)); }
+    .hotspot-province-filters { display: grid; gap: 7px; padding: 8px 10px; border-bottom: 1px solid #edf1ef; }
+    .hotspot-province-filters > label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #52645f; font-size: 10px; }
+    .hotspot-province-filters select { min-height: 32px; padding: 0 8px; border: 1px solid #d4dfdc; border-radius: 5px; background: var(--bg-primary, #fff); color: var(--text-primary, #1f2937); font: 10px system-ui, sans-serif; }
+    .hotspot-province-filters fieldset { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; padding: 5px 8px 7px; border: 1px solid #e0e9e5; border-radius: 6px; }
+    .hotspot-province-filters legend { padding: 0 4px; color: #52645f; font-size: 9px; }
+    .hotspot-province-filters fieldset label { display: inline-flex; align-items: center; gap: 4px; color: #334640; font-size: 10px; }
+    .hotspot-province-filters input { width: 13px; height: 13px; margin: 0; accent-color: #d97706; }
+    .hotspot-province-status { padding: 5px 10px; color: #64748b; font-size: 9px; line-height: 1.35; }
+    .hs-table .hotspot-table-high { color: #dc2626; text-align: center; }
+    .hs-table .hotspot-table-medium { color: #d97706; text-align: center; }
+    .hs-table .hotspot-table-low { color: #16a34a; text-align: center; }
     .pondok-kerja-state, .pondok-kerja-hint { padding: 8px 10px; color: #64748b; font-size: 10px; line-height: 1.45; }
     .pondok-kerja-table .hs-table tr[data-pondok-index]:focus-visible { outline: 2px solid #0f9f78; outline-offset: -2px; }
     .sipongi-data-card { margin-top: 10px; overflow: hidden; border: 1px solid #dbe5e2; border-radius: 8px; background: var(--bg-primary, #fff); }

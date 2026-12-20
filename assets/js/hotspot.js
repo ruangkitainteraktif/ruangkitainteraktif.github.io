@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var HOTSPOT_API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot?wilayah=IN&filterperiode=false&from=&to=&late=24&satelit[]=NASA-MODIS&satelit[]=NASA-SNPP&satelit[]=NASA-NOAA20&confidence[]=low&confidence[]=medium&confidence[]=high&provinsi=&kabkota=';
+  var HOTSPOT_API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot?wilayah=IN&filterperiode=false&from=&to=&late=24&satelit[]=NASA-MODIS&satelit[]=NASA-NOAA20&satelit[]=NASA-NOAA21&confidence[]=low&confidence[]=medium&confidence[]=high&provinsi=&kabkota=';
 
   var heatmapLayer = null;
   var hotspotMarkerGroup = null;
@@ -726,7 +726,7 @@
 (function () {
   'use strict';
 
-  var HOTSPOT_API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot?wilayah=IN&filterperiode=false&from=&to=&late=24&satelit[]=NASA-MODIS&satelit[]=NASA-SNPP&satelit[]=NASA-NOAA20&confidence[]=low&confidence[]=medium&confidence[]=high&provinsi=&kabkota=';
+  var HOTSPOT_API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot?wilayah=IN&filterperiode=false&from=&to=&late=24&satelit[]=NASA-MODIS&satelit[]=NASA-NOAA20&satelit[]=NASA-NOAA21&confidence[]=low&confidence[]=medium&confidence[]=high&provinsi=&kabkota=';
   var REFRESH_INTERVAL = 5 * 60 * 1000;
   var refreshTimer = null;
   var allData = [];
@@ -998,7 +998,7 @@
 (function () {
   'use strict';
 
-  var HOTSPOT_API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot?wilayah=IN&filterperiode=false&from=&to=&late=24&satelit[]=NASA-MODIS&satelit[]=NASA-SNPP&satelit[]=NASA-NOAA20&confidence[]=low&confidence[]=medium&confidence[]=high&provinsi=&kabkota=';
+  var HOTSPOT_API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot?wilayah=IN&filterperiode=false&from=&to=&late=24&satelit[]=NASA-MODIS&satelit[]=NASA-NOAA20&satelit[]=NASA-NOAA21&confidence[]=low&confidence[]=medium&confidence[]=high&provinsi=&kabkota=';
   var REFRESH_INTERVAL = 5 * 60 * 1000;
   var refreshTimer = null;
 
@@ -1213,56 +1213,134 @@
   }
 
   /* ── Table ── */
+  var provinceTableRequestId = 0;
+
+  function escapeProvinceTableText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+    });
+  }
+
+  function provinceFeaturesFrom(json) {
+    if (json && Array.isArray(json.features)) return json.features;
+    if (json && json.data && Array.isArray(json.data.features)) return json.data.features;
+    if (json && Array.isArray(json.data)) return json.data;
+    if (Array.isArray(json)) return json;
+    return [];
+  }
+
+  function loadProvinceTable(late, satellites, table, status, total) {
+    var requestId = ++provinceTableRequestId;
+    if (!satellites.length) {
+      status.textContent = 'Pilih minimal satu satelit.';
+      total.textContent = '0 titik';
+      table.innerHTML = '';
+      return;
+    }
+    var url = new URL('https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot');
+    url.searchParams.set('wilayah', 'IN');
+    url.searchParams.set('filterperiode', 'false');
+    url.searchParams.set('from', '');
+    url.searchParams.set('to', '');
+    url.searchParams.set('late', late);
+    url.searchParams.append('satelit[]', satellites[0]);
+    satellites.slice(1).forEach(function (satellite) { url.searchParams.append('satelit[]', satellite); });
+    ['low', 'medium', 'high'].forEach(function (level) { url.searchParams.append('confidence[]', level); });
+    url.searchParams.set('provinsi', '');
+    url.searchParams.set('kabkota', '');
+    var requestUrl = url.toString();
+    status.textContent = 'Memuat data hotspot…';
+    total.textContent = 'Memuat…';
+    table.innerHTML = '';
+
+    function request(target) {
+      return fetch(target).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      });
+    }
+
+    request(requestUrl).catch(function (directError) {
+      return request('https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(requestUrl))
+        .catch(function () { throw directError; });
+    }).then(function (json) {
+      if (requestId !== provinceTableRequestId) return;
+      var features = provinceFeaturesFrom(json);
+      var byProvince = Object.create(null);
+      features.forEach(function (feature) {
+        var props = feature && (feature.properties || feature.attributes) || feature || {};
+        var province = props.nama_provinsi || props.provinsi || props.province || props.NAMA_PROV || 'Tidak Diketahui';
+        var key = String(province);
+        if (!byProvince[key]) byProvince[key] = { total: 0, high: 0, medium: 0, low: 0 };
+        byProvince[key].total++;
+        var confidence = String(props.confidence_level || props.confidence || props.tingkat_kepercayaan || '').toLowerCase();
+        if (confidence.indexOf('high') !== -1 || confidence.indexOf('tinggi') !== -1) byProvince[key].high++;
+        else if (confidence.indexOf('medium') !== -1 || confidence.indexOf('sedang') !== -1) byProvince[key].medium++;
+        else byProvince[key].low++;
+      });
+      var provinces = Object.keys(byProvince).sort(function (a, b) { return byProvince[b].total - byProvince[a].total; });
+      total.textContent = features.length.toLocaleString('id-ID') + ' titik';
+      status.textContent = 'Satelit: ' + satellites.map(function (satellite) { return satellite.replace('NASA-', ''); }).join(', ') + ' · ' + late + ' jam terakhir';
+      if (!provinces.length) {
+        table.innerHTML = '<tr><td colspan="5" class="hotspot-table-empty">Tidak ada hotspot pada filter ini.</td></tr>';
+        return;
+      }
+      table.innerHTML = provinces.map(function (province) {
+        var item = byProvince[province];
+        return '<tr><td>' + escapeProvinceTableText(province) + '</td>' +
+          '<td>' + item.total.toLocaleString('id-ID') + '</td>' +
+          '<td class="hotspot-table-high">' + item.high.toLocaleString('id-ID') + '</td>' +
+          '<td class="hotspot-table-medium">' + item.medium.toLocaleString('id-ID') + '</td>' +
+          '<td class="hotspot-table-low">' + item.low.toLocaleString('id-ID') + '</td></tr>';
+      }).join('');
+    }).catch(function (error) {
+      if (requestId !== provinceTableRequestId) return;
+      status.textContent = 'Data hotspot gagal dimuat. Coba ubah filter atau muat ulang sheet.';
+      total.textContent = 'Gagal dimuat';
+      table.innerHTML = '';
+      console.error('[Hotspot] Gagal memuat tabel provinsi:', error);
+    });
+  }
+
   function renderSheetTable() {
     var container = document.getElementById('hs-sheet-table');
     if (!container) return;
-
-    var features = typeof window.getHotspotFeatures === 'function' ? window.getHotspotFeatures() : [];
-    if (!features.length) return;
-
-    // Aggregate by provinsi
-    var provMap = {};
-    for (var i = 0; i < features.length; i++) {
-      var p = features[i].properties;
-      var prov = p.nama_provinsi || 'Tidak Diketahui';
-      if (!provMap[prov]) provMap[prov] = { total: 0, high: 0, medium: 0, low: 0 };
-      provMap[prov].total++;
-      if (p.confidence_level === 'high') provMap[prov].high++;
-      else if (p.confidence_level === 'medium') provMap[prov].medium++;
-      else provMap[prov].low++;
-    }
-
-    var provs = Object.keys(provMap).sort(function (a, b) { return provMap[b].total - provMap[a].total; });
-
-    var rowsHtml = '';
-    for (var j = 0; j < provs.length; j++) {
-      var d = provMap[provs[j]];
-      rowsHtml +=
-        '<tr>' +
-          '<td style="font-weight:600;color:#1e293b;">' + provs[j] + '</td>' +
-          '<td style="text-align:center;">' + d.total + '</td>' +
-          '<td style="text-align:center;color:#dc2626;">' + d.high + '</td>' +
-          '<td style="text-align:center;color:#f59e0b;">' + d.medium + '</td>' +
-          '<td style="text-align:center;color:#22c55e;">' + d.low + '</td>' +
-        '</tr>';
-    }
-
     container.innerHTML =
       '<div class="hs-table-wrap" style="margin-top:12px;">' +
         '<div class="hs-table-header">' +
           '<div class="hs-table-title">Sebaran Hotspot per Provinsi</div>' +
-          '<div class="hs-table-total">' + features.length + ' titik</div>' +
+          '<div class="hs-table-total" id="hsProvinceTableTotal">Memuat…</div>' +
         '</div>' +
+        '<div class="hotspot-province-filters">' +
+          '<label>Rentang waktu<select id="hsProvinceLate"><option value="12">12 jam</option><option value="24" selected>24 jam</option><option value="48">48 jam</option></select></label>' +
+          '<fieldset><legend>Satelit</legend>' +
+            '<label><input type="checkbox" value="NASA-MODIS" checked> MODIS</label>' +
+            '<label><input type="checkbox" value="NASA-NOAA20" checked> NOAA-20</label>' +
+            '<label><input type="checkbox" value="NASA-NOAA21" checked> NOAA-21</label>' +
+          '</fieldset>' +
+        '</div>' +
+        '<div class="hotspot-province-status" id="hsProvinceTableStatus" aria-live="polite"></div>' +
         '<div class="hs-table-scroll" style="max-height:200px;overflow-y:auto;">' +
           '<table class="hs-table">' +
             '<thead><tr>' +
               '<th>Provinsi</th><th style="text-align:center;">Total</th>' +
               '<th style="text-align:center;">High</th><th style="text-align:center;">Med</th><th style="text-align:center;">Low</th>' +
-            '</tr></thead>' +
-            '<tbody>' + rowsHtml + '</tbody>' +
+            '</tr></thead><tbody id="hsProvinceTableRows"></tbody>' +
           '</table>' +
         '</div>' +
       '</div>';
+    var lateSelect = document.getElementById('hsProvinceLate');
+    var satelliteInputs = container.querySelectorAll('.hotspot-province-filters input[type="checkbox"]');
+    var rows = document.getElementById('hsProvinceTableRows');
+    var status = document.getElementById('hsProvinceTableStatus');
+    var total = document.getElementById('hsProvinceTableTotal');
+    function refresh() {
+      var selected = Array.prototype.filter.call(satelliteInputs, function (input) { return input.checked; }).map(function (input) { return input.value; });
+      loadProvinceTable(lateSelect.value, selected, rows, status, total);
+    }
+    lateSelect.addEventListener('change', refresh);
+    Array.prototype.forEach.call(satelliteInputs, function (input) { input.addEventListener('change', refresh); });
+    refresh();
   }
 
   /* ── Luas Kebakaran ── */
