@@ -167,6 +167,23 @@
     bar.innerHTML = '<div class="gt-pinned-heading"><strong>Favorit</strong><span class="gt-pinned-count"></span></div><p class="gt-pinned-help"></p><div class="gt-pinned-list"></div><p class="gt-pinned-status" role="status" aria-live="polite"></p>';
     panel.insertBefore(bar, panel.firstChild);
 
+    var categories = Array.from(panel.querySelectorAll(':scope > .gt-card-category'));
+    var analysisCategory = categories.find(function (item) {
+      return item.querySelector('h3')?.textContent.trim() === 'Analisis & kondisi lahan';
+    });
+    var weatherCategory = categories.find(function (item) {
+      return item.querySelector('h3')?.textContent.trim() === 'Cuaca & risiko';
+    });
+    var weatherPanel = document.getElementById('gempa-subtab-infocuaca');
+    var analysisCard = panel.querySelector('#geofarm-analysis-card');
+    if (analysisCategory && analysisCard && analysisCard.parentElement === panel) {
+      panel.insertBefore(analysisCategory, analysisCard);
+    }
+    if (weatherCategory && weatherPanel && weatherPanel.parentElement === panel) {
+      panel.appendChild(weatherCategory);
+      panel.appendChild(weatherPanel);
+    }
+
     var cards = getCards();
     assignCardIds(cards);
     loadPins(cards);

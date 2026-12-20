@@ -2394,7 +2394,7 @@
             </div>
           </div>
 
-          <div id="gempa-subtab-infocuaca" class="gempa-subtab-panel active" hidden>
+          <div id="gempa-subtab-infocuaca" class="gempa-subtab-panel active">
             <!-- Section "Cuaca" GeoPulse: dua kartu .cctv-card + pita biru
      .cctv-card-header diganti menjadi kartu <details> .geopulse-card yang
      mengikuti template kartu GeoTools (GeoFarm, GeoTani, GeoWatch,
@@ -2432,7 +2432,7 @@
                      tiap kali lokasi diganti.
 
                   Karena itu #weather-content sekarang hanya pembungkus, dan
-                  isinya dipecah jadi dua host yang terpisah:
+                  dua host hasil render ditempatkan di badan kartu ini:
                    - #weather-now-host  : hero cuaca saat ini (.weather-hero)
                    - #weather-extra-host: kartu "Grafik Suhu", "Prakiraan
                                           Cuaca", dan .weather-source
@@ -2460,6 +2460,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                   <div id="weather-now-host">
                     <p class="weather-empty">&#9432;&#65039; Pilih lokasi dari pencarian di bawah untuk melihat cuaca.</p>
                   </div>
+                  <div id="weather-extra-host"></div>
 
                   <div class="search-weather-container">
                     <input type="text" id="weatherSearchInput" class="search-weather-input"
@@ -2469,8 +2470,6 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                   <button id="geopulseResetLayersBtn" class="geopangan-btn geopangan-reset-btn geotools-reset-layer-btn geotools-weather-reset-btn" type="button" title="Reset semua layer" aria-label="Reset layer">Reset Layer</button>
                 </div>
               </details>
-
-              <div id="weather-extra-host"></div>
             </div>
             <details class="geopulse-card" id="geopulse-cuaca-maritim" aria-labelledby="geopulseCuacaMaritimTitle">
               <summary class="gt-card-head">
@@ -4638,7 +4637,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/admin-boundary-fallback.js?v=20261010-big-bnpb-boundary-fallback"></script>
     <script src="assets/js/demnas-download.js?v=20261010-village-boundary-fallbacks"></script>
     <script src="assets/js/geoportal-search.js"></script>
-    <script src="assets/js/sidebar.js?v=20261102-xy-table-import"></script>
+    <script src="assets/js/sidebar.js?v=20261220-geotools-cards-visible"></script>
     <script src="assets/js/earthquake.js"></script>
   <script src="assets/js/attribute-table.js?v=20261205-sumber-air-table"></script>
     <script src="assets/js/katalog-gempa.js?v=20261006-attr-table"></script>
@@ -4812,7 +4811,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
 
   <script src="assets/js/population-chart.js"></script>
   <script src="assets/js/app-walkthrough.js?v=20261207-hide-guide-mobile-dock"></script>
-  <script src="assets/js/geotools-pinned-cards.js?v=3"></script>
+  <script src="assets/js/geotools-pinned-cards.js?v=5"></script>
 
     <script type="module" src="assets/js/firebase-auth-gate.js?v=20261204-auth-atlas-editorial"></script>
   <script>

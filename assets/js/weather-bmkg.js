@@ -53,11 +53,11 @@
    * replacement utuhnya akan ikut menghapus kartu itu beserta kotak pencarian
    * dan tombol Reset Layer yang kini tinggal di dalamnya.
    *
-   * Karena itu isinya dipecah dua:
+   * Kedua host ada di badan kartu "Cuaca Sekarang":
    *   #weather-now-host   - hero cuaca saat ini
    *   #weather-extra-host - kartu "Grafik Suhu" dan "Prakiraan Cuaca"
    *                         (.weather-source ikut di dalam badan kartu
-   *                         "Prakiraan Cuaca", bukan di luar kartu)
+   *                         "Prakiraan Cuaca")
    *
    * Fallback ke #weather-content dipakai supaya halaman uji yang masih memuat
    * markup lama tidak berhenti total: tanpa host, hasilnya ditumpuk di satu

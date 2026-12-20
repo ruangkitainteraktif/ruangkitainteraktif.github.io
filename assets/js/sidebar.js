@@ -192,9 +192,15 @@
 
     // Toggle panels
     var panels = document.querySelectorAll('.gempa-subtab-panel');
-    for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.remove('active');
+      panels[j].hidden = true;
+    }
     var target = document.getElementById(subtabId);
-    if (target) target.classList.add('active');
+    if (target) {
+      target.hidden = false;
+      target.classList.add('active');
+    }
 
     // Load earthquake data when switching to gempa sub-tab
     if (subtabId === 'gempa-subtab-gempa') loadEarthquakeData();
@@ -298,9 +304,12 @@
 
   document.addEventListener('toggle', function (event) {
     var card = event.target;
-    if (!card || card.tagName !== 'DETAILS' || card.open) return;
-    if (!card.closest('.geotools-main-tab-panel') || !card.querySelector(':scope > .gt-card-head')) return;
-    if (typeof window.resetAllLayers === 'function') window.resetAllLayers();
+    if (!card || card.tagName !== 'DETAILS') return;
+    var panel = card.closest('.geotools-main-tab-panel');
+    if (!panel || !card.querySelector(':scope > .gt-card-head')) return;
+    if (!card.open && typeof window.resetAllLayers === 'function') {
+      window.resetAllLayers();
+    }
   }, true);
 
   function openGeotoolsMainTab(el) {
@@ -322,6 +331,10 @@
       window.DemnasDownload.load().catch(function () {});
     }
     if (tabId === 'geotoolsTabGeoFarm') {
+      var activeGempaSubtab = target && target.querySelector('.gempa-subtab-panel.active');
+      if (!activeGempaSubtab || activeGempaSubtab.hidden) {
+        openGempaSubtabById('gempa-subtab-infocuaca');
+      }
       if (typeof window.loadCctvData === 'function') {
         window.loadCctvData().then(function () {
           if (typeof window.renderCctvList === 'function') window.renderCctvList();
