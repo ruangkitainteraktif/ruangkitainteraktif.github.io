@@ -557,29 +557,13 @@
         <span>RTRW</span>
         <span class="ql-badge">NEW</span>
       </button>
-      <button type="button" class="ql-btn" id="qlHujan" title="Hujan Radar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 13V4a4 4 0 0 0-8 0"/>
-          <path d="M4 14c.6.5 1.2 1 2.5 1C7 15 7 13 9.5 13c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-          <path d="M4 20c.6.5 1.2 1 2.5 1C7 21 7 19 9.5 19c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-        </svg>
-        <span>Hujan</span>
-        <span class="ql-badge">NEW</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlWind" title="Animasi angin Open-Meteo">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 8h11a3 3 0 1 0-3-3"/>
-          <path d="M3 12h16a3 3 0 1 1-3 3"/>
-          <path d="M3 16h7"/>
-        </svg>
-        <span>Angin</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlHotspot" title="Hotspot Karhutla">
+      <button type="button" class="ql-btn" id="qlHotspot" title="SiPongi Hotspot Karhutla">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.739-4 6-1 2 0 4 1 6 1-1 2.5-3 3.5-4.5"/>
           <path d="M18 12c1-1.5 0-5-1-6 0 2.5-1.5 4-2.5 5.5-.8 1.2-.5 2.5 0 3.5.8-1 2-2.5 2.5-3"/>
         </svg>
-        <span>Hotspot</span>
+        <span>SIPONGI</span>
+        <span class="ql-badge">NEW</span>
       </button>
       <button type="button" class="ql-btn" id="qlTransjakarta" title="Koridor Transportasi Umum &mdash; Transjakarta Network">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -930,6 +914,29 @@
       </div>
       <div class="hs-sheet-body">
         <div id="hs-sheet-summary"></div>
+        <div class="hotspot-weather-control">
+          <button type="button" class="ql-btn hotspot-quick-weather" id="qlHujan" title="Hujan Radar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 13V4a4 4 0 0 0-8 0"/>
+              <path d="M4 14c.6.5 1.2 1 2.5 1C7 15 7 13 9.5 13c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+              <path d="M4 20c.6.5 1.2 1 2.5 1C7 21 7 19 9.5 19c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+            </svg>
+            <span>Hujan</span>
+            <span class="ql-badge">NEW</span>
+          </button>
+          <button type="button" class="ql-btn hotspot-quick-weather" id="qlWind" title="Animasi angin Open-Meteo">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8h11a3 3 0 1 0-3-3"/>
+              <path d="M3 12h16a3 3 0 1 1-3 3"/>
+              <path d="M3 16h7"/>
+            </svg>
+            <span>Angin</span>
+          </button>
+          <button type="button" class="ql-btn hotspot-quick-weather hotspot-aqms-button" id="toggleSipongiAqmsHotspot" aria-pressed="false" title="Tampilkan atau sembunyikan layer AQMS SiPongi">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="7.5"/></svg>
+            <span>AQMS</span>
+          </button>
+        </div>
         <div class="hotspot-layer-control">
           <button id="toggleHotspotMarkers" class="hotspot-layer-toggle" type="button" aria-label="Sembunyikan heatmap hotspot" aria-pressed="true" title="Sembunyikan heatmap hotspot">
             <svg class="hotspot-eye-visible" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
@@ -942,7 +949,38 @@
             <span>Hotspot</span>
           </button>
         </div>
+        <div class="spartan-overlay-control">
+          <label for="spartanOverlayModel">Model SPARTAN</label>
+          <select id="spartanOverlayModel" aria-label="Pilih model SPARTAN">
+            <option value="spartanobs">Observasi · spartanobs</option>
+            <option value="spartan">Prakiraan · spartan</option>
+          </select>
+          <label for="spartanOverlayIndex">Indeks</label>
+          <select id="spartanOverlayIndex" aria-label="Pilih indeks overlay SPARTAN">
+            <option value="fwi">FWI · Fire Weather Index</option>
+            <option value="ffmc">FFMC · Fine Fuel Moisture Code</option>
+            <option value="dmc">DMC · Duff Moisture Code</option>
+            <option value="dc">DC · Drought Code</option>
+            <option value="bui">BUI · Build Up Index</option>
+            <option value="isi">ISI · Initial Spread Index</option>
+          </select>
+          <label for="spartanOverlayDate">Tanggal data</label>
+          <select id="spartanOverlayDate" aria-label="Pilih tanggal data SPARTAN" disabled>
+            <option value="">Memuat tanggal…</option>
+          </select>
+          <div class="spartan-fdrs-legend" aria-label="Keterangan FDRS SiPongi">
+            <span class="spartan-fdrs-heading">FDRS · Sumber data: BMKG</span>
+            <div class="spartan-fdrs-levels">
+              <span><i class="spartan-fdrs-safe"></i>Aman</span>
+              <span><i class="spartan-fdrs-low"></i>Tidak Mudah</span>
+              <span><i class="spartan-fdrs-medium"></i>Mudah</span>
+              <span><i class="spartan-fdrs-high"></i>Sangat Mudah</span>
+            </div>
+          </div>
+        </div>
         <div id="hs-sheet-table"></div>
+        <div id="hs-sheet-pondok-kerja"></div>
+        <div id="hs-sheet-daops-data"></div>
         <div id="hs-sheet-luas"></div>
         <div id="hs-sheet-co2"></div>
       </div>
@@ -2485,6 +2523,14 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                   <span class="cctv-layer-info">
                     <span class="cctv-layer-name">PM1 (OpenAQ)</span>
                     <small id="openaqPm1Info">Stasiun OpenAQ PM1 (live)</small>
+                  </span>
+                </label>
+                <label class="cctv-layer-toggle">
+                  <input type="checkbox" id="toggleSipongiAqms">
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  <span class="cctv-layer-info">
+                    <span class="cctv-layer-name">AQMS (SiPongi)</span>
+                    <small id="sipongiAqmsInfo">Nilai AQMS dan detail stasiun</small>
                   </span>
                 </label>
               </div>
@@ -4678,6 +4724,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/viirs-hotspots.js"></script>
     <script src="assets/js/modis-hotspots.js"></script>
     <script src="assets/js/openaq-pm.js"></script>
+    <script src="assets/js/sipongi-aqms.js?v=20261220-aqms-hotspot-button"></script>
     <script src="assets/js/spi-recent.js"></script>
     <script src="assets/js/spei-recent.js"></script>
     <script src="assets/js/terrarium-elevation.js"></script>
@@ -4795,7 +4842,9 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/fasilitas-umum.js"></script>
     <script src="assets/js/unified-search.js?v=20261219-pulau-search"></script>
   <script src="assets/js/choropleth.js"></script>
-  <script src="assets/js/hotspot.js?v=20261119-hotspot-detail-template"></script>
+  <script src="assets/js/hotspot.js?v=20261220-spartan-overlay-pane"></script>
+  <script src="assets/js/pondok-kerja.js?v=20261220-table-map-highlight-v2"></script>
+  <script src="assets/js/sipongi-daops-tables.js?v=20261220-table-scroll-map-highlight"></script>
   <script src="assets/js/kawasan-hutan.js"></script>
   <script src="assets/js/gambut-layer.js"></script>
   <script src="assets/js/kh-layer.js"></script>

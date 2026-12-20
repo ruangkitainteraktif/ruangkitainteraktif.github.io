@@ -11,6 +11,130 @@
   var hotspotFeatures = [];
   var hotspotLoadPending = false;
   var hotspotPendingCallbacks = [];
+  var spartanRun = null;
+  var spartanIndex = 'fwi';
+  var spartanModel = 'spartanobs';
+  var spartanDate = null;
+  var spartanVisible = false;
+  var spartanRequestId = 0;
+  var spartanOverlayPane = map.getPane('spartanOverlayPane') || map.createPane('spartanOverlayPane');
+  spartanOverlayPane.style.zIndex = '450';
+  var spartanLayer = L.tileLayer('', {
+    pane: 'spartanOverlayPane',
+    tileSize: 256,
+    minZoom: 0,
+    maxZoom: 12,
+    maxNativeZoom: 8,
+    opacity: 0.62,
+    tms: true,
+    attribution: 'Indeks kebakaran © BMKG SPARTAN'
+  });
+
+  function spartanRunStamp(date) {
+    return date.getUTCFullYear().toString() +
+      String(date.getUTCMonth() + 1).padStart(2, '0') +
+      String(date.getUTCDate()).padStart(2, '0') + '0000';
+  }
+
+  function spartanTileUrl(model, index, run, valid, z, x, y) {
+    return 'https://spartan.bmkg.go.id/map/rgb_req/' + model + '/' + index + '/0/' + run + '/' + valid + '/' + z + '/' + x + '/' + y + '.png';
+  }
+
+  function checkSpartanRun(model, run) {
+    return new Promise(function (resolve) {
+      var image = new Image();
+      var settled = false;
+      var timer = window.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        image.src = '';
+        resolve(false);
+      }, 9000);
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(ok);
+      }
+      image.onload = function () { finish(true); };
+      image.onerror = function () { finish(false); };
+      image.src = spartanTileUrl(model, 'fwi', run, run, 5, 28, 14) + '?probe=' + Date.now();
+    });
+  }
+
+  function populateSpartanDates() {
+    var dateSelect = document.getElementById('spartanOverlayDate');
+    if (!dateSelect || !spartanRun) return;
+    var base = new Date(Date.UTC(
+      Number(spartanRun.slice(0, 4)), Number(spartanRun.slice(4, 6)) - 1, Number(spartanRun.slice(6, 8))
+    ));
+    var optionCount = 8;
+    var direction = spartanModel === 'spartan' ? 1 : -1;
+    dateSelect.innerHTML = '';
+    for (var offset = 0; offset < optionCount; offset++) {
+      var date = new Date(base.getTime() + direction * offset * 86400000);
+      var stamp = spartanRunStamp(date);
+      var option = document.createElement('option');
+      option.value = stamp;
+      option.textContent = date.toLocaleDateString('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+      dateSelect.appendChild(option);
+    }
+    dateSelect.disabled = false;
+    if (!spartanDate || !Array.prototype.some.call(dateSelect.options, function (item) { return item.value === spartanDate; })) {
+      spartanDate = dateSelect.options[0].value;
+    }
+    dateSelect.value = spartanDate;
+    applySpartanTileUrl();
+  }
+
+  function applySpartanTileUrl() {
+    if (!spartanRun) return;
+    var valid = spartanDate || spartanRun;
+    spartanLayer.setUrl(spartanTileUrl(spartanModel, spartanIndex, spartanRun, valid, '{z}', '{x}', '{y}'));
+  }
+
+  function refreshSpartanRun() {
+    var requestId = ++spartanRequestId;
+    var today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    var candidates = [];
+    for (var day = 0; day < 8; day++) {
+      var candidateDate = new Date(today.getTime() - day * 86400000);
+      candidates.push(spartanRunStamp(candidateDate));
+    }
+    if (!candidates.length) return Promise.resolve(spartanRun);
+    function tryCandidate(position) {
+      if (requestId !== spartanRequestId) return Promise.resolve(null);
+      if (position >= candidates.length) return Promise.resolve(spartanRun);
+      var run = candidates[position];
+      return checkSpartanRun(spartanModel, run).then(function (available) {
+        if (requestId !== spartanRequestId) return null;
+        if (!available) return tryCandidate(position + 1);
+        spartanRun = run;
+        populateSpartanDates();
+        if (spartanVisible && !map.hasLayer(spartanLayer)) spartanLayer.addTo(map);
+        return run;
+      });
+    }
+    return tryCandidate(0);
+  }
+
+  function setSpartanIndex(index) {
+    spartanIndex = /^(ffmc|dmc|dc|bui|isi|fwi)$/.test(index) ? index : 'fwi';
+    applySpartanTileUrl();
+  }
+
+  function setSpartanModel(model) {
+    spartanModel = model === 'spartan' ? 'spartan' : 'spartanobs';
+    spartanRun = null;
+    spartanDate = null;
+    var dateSelect = document.getElementById('spartanOverlayDate');
+    if (dateSelect) {
+      dateSelect.disabled = true;
+      dateSelect.innerHTML = '<option value="">Memeriksa tanggal…</option>';
+    }
+    refreshSpartanRun();
+  }
 
   function getConfidenceColor(level) {
     if (level === 'high') return '#dc2626';
@@ -154,6 +278,9 @@
   }
 
   function showHotspotLayer() {
+    spartanVisible = true;
+    if (spartanRun) spartanLayer.addTo(map);
+    else refreshSpartanRun();
     loadHotspotData(function (ok) {
       if (!ok || !hotspotFeatures.length) {
         console.error('[Hotspot] Tidak ada data');
@@ -290,6 +417,8 @@
   }
 
   function hideHotspotLayer() {
+    spartanVisible = false;
+    if (map.hasLayer(spartanLayer)) map.removeLayer(spartanLayer);
     if (heatmapLayer) {
       map.removeLayer(heatmapLayer);
       heatmapLayer = null;
@@ -384,7 +513,19 @@
         toggleHotspotPoints();
       });
     }
+    var spartanSelect = document.getElementById('spartanOverlayIndex');
+    if (spartanSelect) spartanSelect.addEventListener('change', function () { setSpartanIndex(this.value); });
+    var spartanModelSelect = document.getElementById('spartanOverlayModel');
+    if (spartanModelSelect) spartanModelSelect.addEventListener('change', function () { setSpartanModel(this.value); });
+    var spartanDateSelect = document.getElementById('spartanOverlayDate');
+    if (spartanDateSelect) spartanDateSelect.addEventListener('change', function () {
+      spartanDate = this.value;
+      applySpartanTileUrl();
+    });
   });
+
+  refreshSpartanRun();
+  window.setInterval(refreshSpartanRun, 60 * 60 * 1000);
 
   window.showHotspotLayer = showHotspotLayer;
   window.hideHotspotLayer = hideHotspotLayer;

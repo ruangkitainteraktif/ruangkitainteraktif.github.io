@@ -6856,6 +6856,11 @@ const SAWAH_COLOR = '#87cf15';
         btn.addEventListener('click', function () {
           if (c.type === 'sheet') {
             if (typeof toggleHotspotSheet === 'function') toggleHotspotSheet();
+            if (btnId === 'qlHotspot') {
+              var hotspotSheet = document.getElementById('hotspot-sheet');
+              var hotspotActive = !!(hotspotSheet && hotspotSheet.classList.contains('sheet-open') && !hotspotSheet.classList.contains('sheet-minimized'));
+              setBaseMap(hotspotActive ? 'esri-dark-gray' : 'google-maps');
+            }
           } else if (c.type === 'checkbox') {
             var cb = document.getElementById(c.target);
             if (cb) {
@@ -7685,7 +7690,8 @@ const SAWAH_COLOR = '#87cf15';
           { id: 'toggleAirVisualCo', label: 'CO - Karbon Monoksida (AirVisual)', dataAttr: 'airvisual-co' },
           { id: 'toggleOpenaqPm25', label: 'PM2.5 (OpenAQ)' },
           { id: 'toggleOpenaqPm10', label: 'PM10 (OpenAQ)' },
-          { id: 'toggleOpenaqPm1', label: 'PM1 (OpenAQ)' }
+          { id: 'toggleOpenaqPm1', label: 'PM1 (OpenAQ)' },
+          { id: 'toggleSipongiAqms', label: 'AQMS (SiPongi)' }
         ]},
         { subcat: 'Indeks kekeringan SPI (curah hujan)', layers: [
           { id: 'toggleSpi1m', label: 'SPI 1 Bulan' },
