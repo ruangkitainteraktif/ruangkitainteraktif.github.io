@@ -6311,6 +6311,9 @@
     .hotspot-layer-control .hotspot-layer-toggle.markers-hidden { border-color: #dbe3eb; background: #fff; color: #64748b; }
     .hotspot-weather-control .hotspot-aqms-button.active { background: #0f9f78; color: #fff; }
     .pondok-kerja-table .hs-table tr[data-pondok-index] { cursor: pointer; }
+    .pondok-kerja-table .hs-table th:nth-child(1), .pondok-kerja-table .hs-table td:nth-child(1) { min-width: 130px; }
+    .pondok-kerja-table .hs-table th:nth-child(2), .pondok-kerja-table .hs-table td:nth-child(2) { min-width: 180px; }
+    .pondok-kerja-table .hs-table th:nth-child(3), .pondok-kerja-table .hs-table td:nth-child(3) { min-width: 118px; }
     .pondok-kerja-table .hs-table tr[data-pondok-index]:hover,
     .pondok-kerja-table .hs-table tr.is-selected { background: #e6f3ed; }
     .pondok-kerja-table .pondok-koordinat { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -6337,8 +6340,12 @@
     .sipongi-data-tools { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 6px; padding: 0 8px 8px; }
     .sipongi-data-tools select, .sipongi-data-tools input { min-width: 0; height: 34px; padding: 0 8px; border: 1px solid #d4dfdc; border-radius: 5px; background: var(--bg-primary, #fff); color: var(--text-primary, #1f2937); font: 10px/1.2 system-ui, sans-serif; }
     .sipongi-data-tools :focus-visible { outline: 2px solid #16836a; outline-offset: 1px; }
-    .sipongi-data-scroll { max-height: 240px; overflow: auto; overscroll-behavior: contain; border-top: 1px solid #e8eeec; }
-    .sipongi-data-table { width: max-content; min-width: 100%; border-collapse: collapse; table-layout: auto; font-size: 10px; }
+    .sipongi-data-scroll { width: 100%; max-width: 100%; max-height: 240px; overflow: auto; overscroll-behavior: contain; border-top: 1px solid #e8eeec; }
+    .sipongi-data-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 10px; }
+    .sipongi-data-table th, .sipongi-data-table td { box-sizing: border-box; width: 130px; min-width: 130px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+    .sipongi-data-table [data-field="lokasi"], .sipongi-data-table [data-field="alamat"] { width: 230px; min-width: 230px; }
+    .sipongi-data-table-groundcheck [data-field="timpetugas"] { width: 170px; min-width: 170px; }
+    .sipongi-data-table-groundcheck [data-field="namadaops"], .sipongi-data-table-groundcheck [data-field="daops"] { width: 160px; min-width: 160px; }
     .sipongi-data-table th { position: sticky; top: 0; z-index: 1; padding: 7px 6px; background: #f2f7f5; color: #48615b; text-align: left; }
     .sipongi-data-table td { max-width: 260px; padding: 7px 8px; border-top: 1px solid #edf1ef; color: #344640; vertical-align: top; white-space: nowrap; }
     .sipongi-data-table tr[data-map-row] { cursor: pointer; }

@@ -166,12 +166,13 @@
       var point = getPoint(record, record);
       var interactive = point ? ' data-pondok-index="' + index + '" tabindex="0" role="button" aria-label="Sorot ' + escapeHtml(label(record, index)) + '"' : '';
       return '<tr' + interactive + '>' +
-        '<td><strong>' + escapeHtml(label(record, index)) + '</strong><small>' + escapeHtml(place(record)) + '</small></td>' +
+        '<td class="pondok-nama"><strong>' + escapeHtml(label(record, index)) + '</strong></td>' +
+        '<td class="pondok-lokasi">' + escapeHtml(place(record)) + '</td>' +
         '<td class="pondok-koordinat">' + (point ? point.lat.toFixed(4) + ', ' + point.lon.toFixed(4) : 'Koordinat tidak tersedia') + '</td></tr>';
     }).join('');
     root.innerHTML = '<div class="hs-table-wrap pondok-kerja-table" style="margin-top:12px">' +
       '<div class="hs-table-header"><div class="hs-table-title">Pondok Kerja</div><div class="hs-table-total">' + records.length + ' lokasi</div></div>' +
-      '<div class="hs-table-scroll" style="max-height:240px;overflow:auto"><table class="hs-table"><thead><tr><th>Nama / Lokasi</th><th>Koordinat</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="hs-table-scroll" style="max-height:240px;overflow:auto"><table class="hs-table"><thead><tr><th>Nama Pondok Kerja</th><th>Lokasi</th><th>Koordinat</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="pondok-kerja-hint">Pilih baris untuk menyorot lokasinya pada peta.</div></div>';
     root.querySelectorAll('[data-pondok-index]').forEach(function (row) {
       row.addEventListener('click', function () { highlight(Number(row.dataset.pondokIndex)); });

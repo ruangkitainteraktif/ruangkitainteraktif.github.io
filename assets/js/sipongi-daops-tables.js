@@ -198,16 +198,16 @@
       state.tableHost.innerHTML = '<div class="sipongi-data-table-empty">Tidak ada data yang cocok. Coba ubah kategori atau kata pencarian.</div>';
       return;
     }
-    var head = fields.map(function (field) { return '<th scope="col">' + escapeHtml(friendlyLabel(field)) + '</th>'; }).join('');
+    var head = fields.map(function (field) { return '<th scope="col" data-field="' + escapeHtml(normalizeKey(field)) + '">' + escapeHtml(friendlyLabel(field)) + '</th>'; }).join('');
     var body = rows.map(function (row) {
       var index = state.rows.indexOf(row);
       var point = rowCoordinates(row);
       var key = state.dataset.key + ':' + index;
       return '<tr' + (point ? ' data-map-row data-row-index="' + index + '" data-selection-key="' + escapeHtml(key) + '" tabindex="0" role="button" aria-label="Sorot lokasi pada peta"' : '') +
         (key === activeSelection ? ' class="is-selected"' : '') + '>' +
-        fields.map(function (field) { return '<td>' + escapeHtml(display(row[field])) + '</td>'; }).join('') + '</tr>';
+        fields.map(function (field) { return '<td data-field="' + escapeHtml(normalizeKey(field)) + '">' + escapeHtml(display(row[field])) + '</td>'; }).join('') + '</tr>';
     }).join('');
-    state.tableHost.innerHTML = '<div class="sipongi-data-scroll"><table class="sipongi-data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+    state.tableHost.innerHTML = '<div class="sipongi-data-scroll" role="region" tabindex="0" aria-label="' + escapeHtml(state.dataset.title) + ', geser horizontal untuk melihat kolom"><table class="sipongi-data-table sipongi-data-table-' + escapeHtml(state.dataset.key) + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
     state.tableHost.querySelectorAll('tr[data-map-row]').forEach(function (rowElement) {
       function selectRow() { highlightRow(state, state.rows[Number(rowElement.dataset.rowIndex)], Number(rowElement.dataset.rowIndex)); }
       rowElement.addEventListener('click', selectRow);

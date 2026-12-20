@@ -572,10 +572,15 @@
     hideRouteDetail();
     if (loaded) render();
   }
-  const geotransCard = panel.querySelector('.geotrans-card');
+  const geotransCard = document.getElementById('geotransPageTitle')?.closest('.geotrans-card');
   if (geotransCard) geotransCard.addEventListener('toggle', () => {
     if (!geotransCard.open) clearActiveLayers();
   });
+  const transjakartaGeoTransMount = document.getElementById('transjakarta-geotrans-mount');
+  if (geotransCard && transjakartaGeoTransMount) {
+    geotransCard.open = true;
+    transjakartaGeoTransMount.appendChild(geotransCard);
+  }
   reset.addEventListener('click', event => {
     event.preventDefault();
     event.stopPropagation();
