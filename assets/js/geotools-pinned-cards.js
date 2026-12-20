@@ -3,12 +3,10 @@
 
   var PANEL_ID = 'geotoolsTabGeoFarm';
   var ANALYSIS_ID = 'geofarm-analysis-card';
-  var WEATHER_CARD_IDS = ['weather-card-sekarang', 'weather-card-grafik-suhu', 'weather-card-prakiraan'];
   var STORAGE_KEY = 'ruangkitainteraktif.geotools.pinned-cards.v1';
   var MAX_PINS = 5;
   var panel;
   var pinnedIds = [];
-  var activeCard = null;
 
   function getCardTitle(card) {
     var summary = card.querySelector(':scope > summary.gt-card-head');
@@ -157,74 +155,6 @@
     });
   }
 
-  function getCardCategory(card) {
-    var current = card;
-    while (current && current !== panel) {
-      var sibling = current.previousElementSibling;
-      while (sibling) {
-        if (sibling.classList && sibling.classList.contains('gt-card-category')) return sibling;
-        sibling = sibling.previousElementSibling;
-      }
-      current = current.parentElement;
-    }
-    return null;
-  }
-
-  function restoreCards(cards) {
-    activeCard = null;
-    Array.from(new Set(cards.concat(getCards()))).forEach(function (card) { card.hidden = false; });
-    var weatherHost = panel.querySelector('#weather-extra-host');
-    if (weatherHost) weatherHost.hidden = false;
-    panel.querySelectorAll('.gt-card-category').forEach(function (category) { category.hidden = false; });
-  }
-
-  function focusCard(cards, card) {
-    activeCard = card;
-    var allCards = Array.from(new Set(cards.concat(getCards())));
-    var isWeatherFocus = WEATHER_CARD_IDS.indexOf(card.id) !== -1;
-    allCards.forEach(function (item) {
-      if (item !== card && item.open) item.open = false;
-      var keepVisible = isWeatherFocus
-        ? WEATHER_CARD_IDS.indexOf(item.id) !== -1 || item === card || item.contains(card)
-        : item === card || item.contains(card);
-      item.hidden = !keepVisible;
-    });
-    var weatherHost = panel.querySelector('#weather-extra-host');
-    if (weatherHost) weatherHost.hidden = !isWeatherFocus;
-    var activeCategory = getCardCategory(card);
-    panel.querySelectorAll('.gt-card-category').forEach(function (category) {
-      category.hidden = !!activeCategory && category !== activeCategory;
-    });
-  }
-
-  function enableCardFocus(cards) {
-    cards.forEach(function (card) {
-      card.addEventListener('toggle', function () {
-        if (card.open) {
-          focusCard(cards, card);
-        } else if (activeCard === card || (activeCard && card.contains(activeCard))) {
-          if (activeCard && card !== activeCard) activeCard.open = false;
-          restoreCards(cards);
-        }
-      });
-    });
-    panel.addEventListener('click', function (event) {
-      var summary = event.target.closest && event.target.closest('summary.gt-card-head');
-      if (!summary || !panel.contains(summary)) return;
-      var card = summary.parentElement;
-      window.setTimeout(function () {
-        var currentCards = getCards();
-        if (card.open) {
-          focusCard(currentCards, card);
-        } else if (activeCard === card) {
-          restoreCards(currentCards);
-        }
-      }, 0);
-    });
-    var initiallyOpen = cards.find(function (card) { return card.open; });
-    if (initiallyOpen) focusCard(cards, initiallyOpen);
-  }
-
   function initialize() {
     panel = document.getElementById(PANEL_ID);
     var analysis = panel && panel.querySelector('.geofarm-card[aria-labelledby="geofarmCardTitle"]');
@@ -242,7 +172,6 @@
     loadPins(cards);
     addPinButtons(cards);
     refreshBar(cards);
-    enableCardFocus(cards);
     cards.forEach(function (card) {
       var button = card.querySelector(':scope > summary.gt-card-head .gt-card-pin');
       if (button) updatePinButton(card, button);

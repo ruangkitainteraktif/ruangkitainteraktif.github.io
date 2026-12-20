@@ -6799,7 +6799,10 @@ const SAWAH_COLOR = '#87cf15';
     var cfg = {
       qlRtrw:        { type: 'toggle-fn',                    fn: toggleRtrwLayer },
       qlHotspot:     { type: 'sheet' },
-      qlTransjakarta:{ type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleTransjakarta === 'function') window.toggleTransjakarta(v); } },
+      qlTransportasi:{ type: 'toggle-fn',                    fn: function(v) {
+        if (typeof window.toggleTransjakarta === 'function') window.toggleTransjakarta(v);
+        if (!v && typeof window.clearMitraDaratLayers === 'function') window.clearMitraDaratLayers();
+      } },
       qlGunungTrack: { type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleGpxAnimationPlayer === 'function') window.toggleGpxAnimationPlayer(v); } },
       qlWofi:        { type: 'toggle-fn',                    fn: toggleWofiLayer },
       qlPm25:        { target: 'toggleAirVisualPm25',         type: 'checkbox' },
@@ -6837,7 +6840,7 @@ const SAWAH_COLOR = '#87cf15';
           else if (c.fn === toggleRtrwLayer) isOn = !!(rtrwLayer && map.hasLayer(rtrwLayer));
           else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
           else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
-          else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
+          else if (btnId === 'qlTransportasi') isOn = (typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())))) || !!(document.getElementById('geotransLayerMaster') && document.getElementById('geotransLayerMaster').checked);
           else if (btnId === 'qlGunungTrack') isOn = typeof window.isGpxAnimationPlayerOpen === 'function' && window.isGpxAnimationPlayerOpen();
           else if (c.fn === toggleGhrsstSstAnomali) isOn = !!(_ghrsstLayer && map.hasLayer(_ghrsstLayer));
           else if (c.fn === toggleWofiLayer) isOn = wofiPanelOpen;
@@ -6875,7 +6878,7 @@ const SAWAH_COLOR = '#87cf15';
             else if (c.fn === toggleRtrwLayer) isOn = !!(rtrwLayer && map.hasLayer(rtrwLayer));
             else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
             else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
-            else if (btnId === 'qlTransjakarta') isOn = typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())));
+            else if (btnId === 'qlTransportasi') isOn = (typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())))) || !!(document.getElementById('geotransLayerMaster') && document.getElementById('geotransLayerMaster').checked);
             else if (btnId === 'qlGunungTrack') isOn = typeof window.isGpxAnimationPlayerOpen === 'function' && window.isGpxAnimationPlayerOpen();
             else if (c.fn === toggleGhrsstSstAnomali) isOn = !!(_ghrsstLayer && map.hasLayer(_ghrsstLayer));
             else if (c.fn === toggleWofiLayer) isOn = wofiPanelOpen;
@@ -7079,18 +7082,12 @@ const SAWAH_COLOR = '#87cf15';
           console.warn('GeoWatch CCTV load failed on GeoFarm activation:', err);
         });
       }
-      if (typeof window.loadMitraDarat === 'function') {
-        window.loadMitraDarat().catch(function () {});
-      }
     },
     onClose: function () {
       var body = document.getElementById('geotoolsSheetBody');
       var tabContent = document.getElementById('tab-geotools');
       var sheet = document.getElementById('geotools-sheet');
       if (!body || !tabContent || !sheet) return;
-      if (typeof window.clearMitraDaratLayers === 'function') {
-        try { window.clearMitraDaratLayers(); } catch (e) { /* penutupan sheet tetap berjalan */ }
-      }
       if (typeof window.clearGeopanganLayers === 'function') {
         try { window.clearGeopanganLayers(); } catch (e) { /* lapis lain tetap jalan */ }
       }
@@ -10635,27 +10632,10 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
     var geodataToolsPanel = document.getElementById('geotoolsTabMuatData');
     function syncGeoportalCardVisibility() {
       var geodataToolCards = Array.from(document.querySelectorAll('#geotoolsTabMuatData > .geodata-tool-card'));
-      var activeToolCard = geodataToolCards.find(function (card) { return card.open; });
-      var activeTopCard = (mapCatalogCard && mapCatalogCard.open && mapCatalogCard) ||
-        (geoportalHubCard && geoportalHubCard.open && geoportalHubCard) || activeToolCard;
-
-      if (activeTopCard) {
-        [mapCatalogCard, geoportalHubCard].forEach(function (card) {
-          if (card && card !== activeTopCard) card.open = false;
-        });
-        geodataToolCards.forEach(function (card) {
-          if (card !== activeTopCard) card.open = false;
-          card.hidden = card !== activeTopCard;
-        });
-        if (mapCatalogPanel) mapCatalogPanel.hidden = activeTopCard !== mapCatalogCard;
-        if (geoportalHubPanel) geoportalHubPanel.hidden = activeTopCard !== geoportalHubCard;
-        if (geodataToolsPanel) geodataToolsPanel.hidden = !geodataToolCards.includes(activeTopCard);
-      } else {
-        if (mapCatalogPanel) mapCatalogPanel.hidden = false;
-        if (geoportalHubPanel) geoportalHubPanel.hidden = false;
-        if (geodataToolsPanel) geodataToolsPanel.hidden = false;
-        geodataToolCards.forEach(function (card) { card.hidden = false; });
-      }
+      geodataToolCards.forEach(function (card) { card.hidden = false; });
+      if (mapCatalogPanel) mapCatalogPanel.hidden = false;
+      if (geoportalHubPanel) geoportalHubPanel.hidden = false;
+      if (geodataToolsPanel) geodataToolsPanel.hidden = false;
     }
     if (mapCatalogCard) {
       mapCatalogCard.addEventListener('toggle', function () {

@@ -113,6 +113,7 @@
   var layerJalurGTFS = null;
   var layerJalurJakartaSatu = null;
   var layerHalte = null;
+var tableFocusHalteLayer = null;
   var layerJangkauan500 = null;
   var layerJangkauan1000 = null;
   var layerBangunanUsaha = null;
@@ -177,7 +178,7 @@
     antarmodaError: '',
     gtfsError: '',
     ringkasGTFS: [],
-    filter: { q: '', kategori: 'all', jenis: {} }
+    filter: { q: '', kategori: 'all', jenis: {}, sumber: 'all' }
   };
 
   function normalizeLayanan(v) {
@@ -984,6 +985,7 @@
       cacheHalte = { type: 'FeatureCollection', features: gabungDataHalte(hasil) };
       state.halte = cacheHalte.features.length;
       state.halteError = sumberHalteGagal === 2;
+      if (typeof window.setTransjakartaHalteData === 'function') window.setTransjakartaHalteData(cacheHalte);
     });
 
     /* Koridor ditampilkan segera setelah GeoJSON siap. Pemuatan halte
@@ -1394,6 +1396,37 @@ function tampilkanHalte(v) {
     layerHalte.addData(cacheHalte);
     if (!map.hasLayer(layerHalte)) layerHalte.addTo(map);
   });
+}
+
+function fokusHalteDatabase(feature) {
+  if (!feature || !feature.geometry || !Array.isArray(feature.geometry.coordinates)) return;
+  var coords = feature.geometry.coordinates;
+  var lon = Number(coords[0]);
+  var lat = Number(coords[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+  siapkanPane();
+  if (tableFocusHalteLayer && map.hasLayer(tableFocusHalteLayer)) map.removeLayer(tableFocusHalteLayer);
+  tableFocusHalteLayer = L.geoJSON(feature, {
+    pane: 'transjakartaHaltePane',
+    pointToLayer: function (f, latlng) {
+      return L.circleMarker(latlng, {
+        pane: 'transjakartaHaltePane', radius: 9, color: '#fff', weight: 3,
+        fillColor: warnaKoridor(kunciKoridor((f.properties || {}).KORIDOR)), fillOpacity: 1
+      });
+    },
+    onEachFeature: function (f, layer) {
+      layer.bindPopup(popupHalte(f.properties || {}), { maxWidth: 320, className: 'agol-leaflet-popup' });
+    }
+  }).addTo(map);
+  map.flyTo([lat, lon], 17, { duration: 0.5 });
+  window.setTimeout(function () {
+    if (tableFocusHalteLayer && map.hasLayer(tableFocusHalteLayer)) tableFocusHalteLayer.eachLayer(function (layer) { layer.openPopup(); });
+  }, 550);
+}
+
+function bersihkanSorotHalteDatabase() {
+  if (tableFocusHalteLayer && map.hasLayer(tableFocusHalteLayer)) map.removeLayer(tableFocusHalteLayer);
+  tableFocusHalteLayer = null;
 }
 
 function formatAreaJangkauan(meterPersegi) {
@@ -1905,6 +1938,8 @@ function setLayerBangunanUsaha(aktif) {
 
   function bukaSheet() {
     renderSheet();
+    muatData();
+    if (typeof window.loadMitraDarat === 'function') window.loadMitraDarat().catch(function () {});
     if (window.SheetDrag) window.SheetDrag.buka(SHEET_ID);
   }
 
@@ -1915,6 +1950,7 @@ function setLayerBangunanUsaha(aktif) {
 
   function resetTransjakartaSheet() {
     userTutupSheet = true;
+    if (typeof window.clearMitraDaratLayers === 'function') window.clearMitraDaratLayers();
     moduleActive = false;
     visibleJalur = false;
     visibleJalurJakartaSatu = false;
@@ -1972,9 +2008,9 @@ function setLayerBangunanUsaha(aktif) {
       + (sumber === 'gtfs' ? ' data-tj-route-id="' + esc(r.idRute || '') + '"' : '')
       + (sumber ? ' data-tj-sumber="' + esc(sumber) + '"' : '') + ' tabindex="0">'
       + '<td class="tj-td-koridor"><span class="tj-koridor-toggle">'
-      + '<span><b>' + esc(kodeKoridor) + '</b><small>' + esc(koridor) + '</small></span></span></td>'
-      + '<td class="tj-td-nama"><b>' + esc(tipe + (sumber === 'gtfs' ? ' · GTFS' : '')) + '</b><small>' + esc(ruas || '-') + '</small></td>'
-      + '<td class="tj-td-km">' + esc(km.toLocaleString('id-ID', { maximumFractionDigits: 1 })) + '</td>'
+      + '<span><b>' + esc(sumber === 'gtfs' ? 'GTFS' : sumber === 'jakartasatu' ? 'JakartaSatu' : 'TransJakarta') + '</b><small>' + esc('Koridor ' + kodeKoridor) + '</small></span></span></td>'
+      + '<td class="tj-td-nama"><b>' + esc(koridor) + '</b><small>' + esc(tipe + (sumber === 'gtfs' ? ' · GTFS' : '') + ' · ' + (ruas || '-')) + '</small></td>'
+      + '<td class="tj-td-km">' + esc(km.toLocaleString('id-ID', { maximumFractionDigits: 1 })) + ' km</td>'
       + '</tr>';
   }
 
@@ -2250,6 +2286,7 @@ function setLayerBangunanUsaha(aktif) {
       + tombolLayer('jalur', visibleJalur, ada + ' koridor', '', 'TransJakarta · Jalur Koridor')
       + tombolLayer('halte', visibleHalte, state.halteError ? 'gagal' : (state.halte === null ? 'memuat' : nomor(state.halte) + ' titik'), '#0e7490', 'Titik halte TransJakarta')
       + tombolLayer('gtfs', visibleJalurGTFS, state.gtfsError ? 'gagal' : (cacheJalurGTFS ? nomor(cacheJalurGTFS.features.length) + ' jalur' : 'lihat'), '#0ea5e9', 'Rute GTFS · Bus & feeder')
+      + tombolLayer('mitra-darat', !!(document.getElementById('geotransLayerMaster') && document.getElementById('geotransLayerMaster').checked), 'API', '#078b86', 'Mitra Darat')
       + '</div>'
       + (state.gtfsError ? '<p class="tj-info-jangkauan-error">' + esc(state.gtfsError) + '</p>' : '')
       + '<section class="tj-info-tarif" aria-label="Tarif dan jam layanan TransJakarta">'
@@ -2287,10 +2324,16 @@ function setLayerBangunanUsaha(aktif) {
       + '<input id="tj-filter-search" class="tj-filter-search" type="search" value="' + esc(state.filter.q || '') + '" placeholder="Cari kode atau nama koridor" aria-label="Cari koridor TransJakarta">'
       + '</div>'
       + '</div>'
-      + '<div class="tj-table-wrap"><table class="tj-table">'
-      + '<thead><tr><th class="tj-th-koridor">Koridor</th><th class="tj-th-nama">Jenis layanan</th><th class="tj-th-km">Panjang</th></tr></thead>'
-      + '<tbody>' + (baris + barisGTFS || '<tr><td colspan="3" class="tj-empty-row">Tidak ada koridor yang cocok dengan filter.</td></tr>') + '</tbody></table></div>'
+      + '<div class="tj-table-wrap tj-corridor-table-wrap"><table class="tj-table tj-corridor-table">'
+      + '<thead><tr><th class="tj-th-koridor">Sumber / jenis</th><th class="tj-th-nama">Nama jaringan / koridor</th><th class="tj-th-km">Informasi</th></tr></thead>'
+      + '<tbody id="tj-unified-table-body">' + (baris + barisJakartaSatu + barisGTFS) + '</tbody></table></div>'
+      + '<section class="tj-halte-table-section" aria-labelledby="tj-halte-table-title">'
+      + '<div class="tj-halte-table-head"><h3 id="tj-halte-table-title">Database Halte</h3><label class="tj-halte-search"><input id="tj-halte-search" type="search" placeholder="Cari nama halte" aria-label="Cari nama halte"></label><label class="tj-halte-region"><span>Wilayah</span><select id="tj-halte-region-filter" aria-label="Filter halte menurut wilayah"><option value="">Semua wilayah</option></select></label></div>'
+      + '<div class="tj-table-wrap tj-halte-table-wrap"><table class="tj-table"><thead><tr><th>Halte</th><th>Koridor</th></tr></thead><tbody id="tj-halte-table-body"></tbody></table></div>'
+      + '<div id="tj-halte-pagination" class="tj-halte-pagination"></div>'
+      + '</section>'
       + '<div class="tj-sumber">Sumber jalur koridor: <a href="https://www.arcgis.com/apps/dashboards/0dd76316c0b5471ea4d593b9a3a30f49" target="_blank" rel="noopener noreferrer">Dashboard Aksesibilitas TransJakarta</a>. Jalur tambahan GTFS dimuat hanya saat sakelarnya diaktifkan.</div>';
+    if (window.renderMitraDaratRows) window.renderMitraDaratRows();
     tampilkanStatusRealtime();
     if (!state.jangkauanTJ && !state.jangkauanTJError && !promiseJangkauanTJ) {
       muatDataJangkauanTransjakarta().then(function () { renderSheet(); }).catch(function (err) {
@@ -2316,6 +2359,13 @@ function setLayerBangunanUsaha(aktif) {
       else if (key === 'jakartasatu-jalur') setJalurJakartaSatu(!visibleJalurJakartaSatu);
       else if (key === 'antarmoda') tampilkanAntarmoda(!visibleAntarmoda);
       else if (key === 'halte') setHalte(!visibleHalte);
+      else if (key === 'mitra-darat') {
+        var mitraDaratToggle = document.getElementById('geotransLayerMaster');
+        if (!mitraDaratToggle) return false;
+        mitraDaratToggle.checked = !mitraDaratToggle.checked;
+        mitraDaratToggle.dispatchEvent(new Event('change'));
+        renderSheet();
+      }
       else if (key === 'jangkauan-500') setLayerJangkauanTransjakarta(500, !visibleJangkauan500);
       else if (key === 'jangkauan-1000') setLayerJangkauanTransjakarta(1000, !visibleJangkauan1000);
       else if (key === 'bangunan-usaha') setLayerBangunanUsaha(!visibleBangunanUsaha);
@@ -2604,8 +2654,8 @@ function setLayerBangunanUsaha(aktif) {
         handle: '.tj-sheet-handle',
         header: '.tj-sheet-head',
         minButton: '.tj-sheet-minimize',
-        labelMin: 'Minimalkan panel Jalur TransJakarta',
-        labelOpen: 'Perluas panel Jalur TransJakarta',
+        labelMin: 'Minimalkan sheet Transportasi Umum',
+        labelOpen: 'Perluas sheet Transportasi Umum',
         onClose: resetTransjakartaSheet
       });
     }
@@ -2653,6 +2703,8 @@ function setLayerBangunanUsaha(aktif) {
   window.toggleTransjakartaJalur = function (v) { setJalur(v); };
   window.toggleTransjakartaJakartaSatuJalur = function (v) { setJalurJakartaSatu(v); };
   window.toggleTransjakartaHalte = function (v) { setHalte(v); };
+  window.focusTransjakartaHalte = fokusHalteDatabase;
+  window.clearTransjakartaHalteFocus = bersihkanSorotHalteDatabase;
 
   window.isTransjakartaJalurActive = function () { return visibleJalur; };
   window.isTransjakartaJakartaSatuJalurActive = function () { return visibleJalurJakartaSatu; };

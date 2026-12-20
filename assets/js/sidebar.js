@@ -227,14 +227,14 @@
     var nav = host && host.querySelector('.geotools-upload-tabs');
     if (!host || !nav || nav.dataset.cardsReady === '1') return;
     var cards = [
-      ['alat-tab-arcgis-rest', 'ArcGIS REST', 'Telusuri layanan dan tambahkan layer ke peta.'],
-      ['alat-tab-geoserver', 'GeoServer', 'Telusuri workspace dan layer WFS.'],
-      ['alat-tab-xy-table', 'Impor Tabel X,Y', 'Buat titik peta dari kolom koordinat pada tabel.'],
-      ['alat-tab-shp', 'Impor SHP', 'Muat shapefile ke peta.'],
-      ['alat-tab-geojson', 'Impor GeoJSON', 'Muat data GeoJSON atau Esri JSON ke peta.'],
-      ['alat-tab-gpx', 'Impor GPX / KML', 'Tampilkan jejak dan geometri dari GPS.'],
-      ['alat-tab-kmz', 'Impor KMZ', 'Muat file KMZ dari Google Earth.'],
-      ['alat-tab-timeline', 'Timeline', 'Muat dan animasikan ekspor Google Maps Timeline.']
+      ['Layanan peta', 'alat-tab-arcgis-rest', 'ArcGIS REST', 'Telusuri layanan dan tambahkan layer ke peta.'],
+      ['Layanan peta', 'alat-tab-geoserver', 'GeoServer', 'Telusuri workspace dan layer WFS.'],
+      ['Impor data', 'alat-tab-shp', 'Impor SHP', 'Muat shapefile ke peta.'],
+      ['Impor data', 'alat-tab-geojson', 'Impor GeoJSON', 'Muat data GeoJSON atau Esri JSON ke peta.'],
+      ['Impor data', 'alat-tab-gpx', 'Impor GPX / KML', 'Tampilkan jejak dan geometri dari GPS.'],
+      ['Impor data', 'alat-tab-kmz', 'Impor KMZ', 'Muat file KMZ dari Google Earth.'],
+      ['Impor data', 'alat-tab-xy-table', 'Impor Tabel X,Y', 'Buat titik peta dari kolom koordinat pada tabel.'],
+      ['Waktu & animasi', 'alat-tab-timeline', 'Timeline', 'Muat dan animasikan ekspor Google Maps Timeline.']
     ];
     var firstPanel = document.getElementById(cards[0][0]);
     if (!firstPanel || firstPanel.parentElement !== host) return;
@@ -244,9 +244,17 @@
     nav.remove();
 
     var fragment = document.createDocumentFragment();
+    var currentCategory = '';
     cards.forEach(function (spec) {
       var panel = document.getElementById(spec[0]);
       if (!panel) return;
+      if (spec[0] !== currentCategory) {
+        var heading = document.createElement('div');
+        heading.className = 'gt-card-category';
+        heading.innerHTML = '<h3>' + spec[0] + '</h3>';
+        fragment.appendChild(heading);
+        currentCategory = spec[0];
+      }
       var oldButton = nav.querySelector('[data-subtab="' + spec[0] + '"]');
       var card = document.createElement('details');
       card.className = 'geoportal-card geodata-tool-card';
@@ -320,9 +328,6 @@
         }).catch(function (err) {
           console.warn('GeoWatch CCTV load failed on GeoFarm activation:', err);
         });
-      }
-      if (typeof window.loadMitraDarat === 'function') {
-        window.loadMitraDarat().catch(function () {});
       }
       var gempaPanel = document.getElementById('gempa-subtab-gempa');
       if (gempaPanel && gempaPanel.classList.contains('active') && typeof loadEarthquakeData === 'function') loadEarthquakeData();

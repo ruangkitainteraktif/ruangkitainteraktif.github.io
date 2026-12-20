@@ -565,7 +565,7 @@
         <span>SIPONGI</span>
         <span class="ql-badge">NEW</span>
       </button>
-      <button type="button" class="ql-btn" id="qlTransjakarta" title="Koridor Transportasi Umum &mdash; Transjakarta Network">
+      <button type="button" class="ql-btn" id="qlTransportasi" title="GEOTRANS · TransJakarta dan Mitra Darat">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="7" width="16" height="10" rx="2.5"/>
           <path d="M7 7V5.5A1.5 1.5 0 0 1 8.5 4h7A1.5 1.5 0 0 1 17 5.5V7"/>
@@ -573,7 +573,8 @@
           <circle cx="7.5" cy="18" r="1.4" fill="currentColor" stroke="none"/>
           <circle cx="16.5" cy="18" r="1.4" fill="currentColor" stroke="none"/>
         </svg>
-        <span>Transjakarta</span>
+        <span>GEOTRANS</span>
+        <span class="ql-badge">NEW</span>
       </button>
       <button type="button" class="ql-btn" id="qlWofi" title="Radar cuaca">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -999,16 +1000,16 @@
       </div>
       <div class="rtrw-sheet-body">
         <div class="rtrw-layer-picker">
-          <label for="rtrw-layer-select">Layer RTRW yang ditampilkan</label>
+          <label for="rtrw-layer-select">Cari Layer RTRW</label>
           <select id="rtrw-layer-select" aria-describedby="rtrw-layer-status"><option value="data_spasial_dasar:RTRW_Kab1">RTRW Kabupaten/Kota</option></select>
           <p id="rtrw-layer-status" aria-live="polite">Memuat daftar layer RTRW dari Portal Data KKP...</p>
         </div>
         <div class="rtrw-sheet-data" data-rtrw-sheet-data aria-live="polite"><h3>Data pada titik terpilih</h3><p class="gi-muted">Pilih lokasi pada peta untuk melihat atribut RTRW.</p></div>
         <div class="gi-rtrw-legend">
-          <b>Arti simbol</b>
+          <b>Legenda</b>
           <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Garis merah dan arsiran kuning menandai polygon RTRW yang dipilih dari informasi lokasi.</span></div>
           <div class="gi-rtrw-legend-image-wrap"><img id="rtrw-sheet-legend-image" alt="Legenda resmi RTRW dari Portal Data KKP"><p class="gi-muted" hidden>Legenda KKP tidak tersedia saat ini.</p></div>
-          <small>Warna dan nama kategori mengikuti simbolisasi layer KKP.</small>
+          <small>Warna dan kategori mengikuti tampilan pada peta.</small>
           <span class="gi-source">Sumber: Portal Data KKP</span>
         </div>
       </div>
@@ -1035,23 +1036,32 @@
     </div>
 
     <!-- TRANSJAKARTA BOTTOM SHEET (mobile: rute, jenis layanan, halte) -->
-    <div id="transjakarta-sheet" aria-label="Daftar Jalur TransJakarta">
+    <div id="transjakarta-sheet" aria-label="Data transportasi umum">
       <div class="tj-sheet-handle"></div>
       <div class="tj-sheet-head">
         <div class="tj-sheet-title">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="3"/><path d="M3 11h18"/><circle cx="7.5" cy="14.5" r="1.2"/><circle cx="16.5" cy="14.5" r="1.2"/><path d="M7 17v2M17 17v2"/></svg>
-          <span>TransJakarta &amp; GeoTrans<span class="tj-sheet-sub">Jalur, halte, rute, dan operator bus</span></span>
+          <span>Transportasi Umum<span class="tj-sheet-sub">TransJakarta &middot; API Mitra Darat</span></span>
         </div>
         <div class="tj-sheet-actions">
-          <button id="transjakarta-sheet-minimize" class="tj-sheet-minimize" type="button" aria-label="Minimalkan panel Jalur TransJakarta" title="Minimalkan panel">
+          <button id="transjakarta-sheet-minimize" class="tj-sheet-minimize" type="button" aria-label="Minimalkan sheet Transportasi Umum" title="Minimalkan panel">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
           </button>
-          <button id="transjakarta-sheet-close" class="tj-sheet-close" type="button" aria-label="Tutup panel Jalur TransJakarta" title="Tutup">&times;</button>
+          <button id="transjakarta-sheet-close" class="tj-sheet-close" type="button" aria-label="Tutup sheet Transportasi Umum" title="Tutup">&times;</button>
         </div>
       </div>
       <div class="tj-sheet-body">
+        <div id="transjakarta-geotrans-mount">
+<section class="geotrans-app tj-geotrans-inline" id="geotransApp" aria-label="Pencarian dan filter data operator, rute, dan halte">
+
+              <div class="geotrans-workspace">
+                <input id="geotransLayerMaster" type="checkbox" hidden>
+                <div id="geotransStatus" class="geotrans-status" role="status" hidden></div>
+                <button id="geotransShowAll" class="geotrans-show-all" type="button" hidden>Tampilkan semua hasil pada peta</button>
+              </div>
+            </section>
+        </div>
         <div id="transjakarta-sheet-content"></div>
-        <div id="transjakarta-geotrans-mount"></div>
       </div>
     </div>
     <section id="transjakarta-routing" class="tj-routing-panel" aria-label="Perencana perjalanan TransJakarta" hidden></section>
@@ -2084,7 +2094,7 @@
                #geopulseResetLayersBtn) sengaja tidak berubah, jadi
                weather-data.js dan weather-init.js tidak perlu disentuh. -->
 
-          <div class="gt-card-category geotools-category-hidden" hidden><h3>Cuaca &amp; risiko</h3><p>Prakiraan cuaca, kualitas udara, gempa, dan skrining bahaya.</p></div>
+          <div class="gt-card-category"><h3>Cuaca &amp; risiko</h3><p>Prakiraan cuaca, kualitas udara, gempa, dan skrining bahaya.</p></div>
           <div class="gempa-subtabs" style="display:none;">
 
             <button class="gempa-subtab-btn active" data-subtab="gempa-subtab-infocuaca" onclick="openGempaSubtab(this)">Cuaca</button>
@@ -2959,64 +2969,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                 </div>
               </details>
             </div>
-            <details class="geotrans-card" aria-labelledby="geotransPageTitle">
-              <summary class="gt-card-head">
-                <span class="gt-card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v11M5 12h14M7 17l-2 4M17 17l2 4M8 21h8"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/><path d="M8 7h8v3H8z"/></svg>
-                </span>
-                <span><b id="geotransPageTitle">GeoTrans Indonesia</b><small>Informasi transportasi bus &middot; Data lokal</small></span>
-              </summary>
-              <div class="geotrans-card-body">
-              <section class="geotrans-app" aria-label="Informasi operator, rute, dan halte">
-
-              <div class="geotrans-summary" id="geotransSummary" aria-label="Ringkasan jaringan transportasi">
-                <div><b id="geotransOperatorCount">&mdash;</b><span>Operator</span></div>
-                <div><b id="geotransRouteCount">&mdash;</b><span>Rute</span></div>
-                <div><b id="geotransStopCount">&mdash;</b><span>Halte</span></div>
-              </div>
-
-              <div class="geotrans-workspace">
-                <div class="geotrans-controls">
-                  <label class="geotrans-field geotrans-search-field">
-                    <span>Cari informasi bus</span>
-                    <div class="geotrans-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="geotransSearch" type="search" placeholder="Cari operator, rute, atau halte" autocomplete="off" aria-label="Cari nama operator, rute, atau halte"></div>
-                  </label>
-                  <label class="geotrans-field">
-                    <span>Pilih kategori</span>
-                    <select id="geotransCategory" aria-label="Filter jenis informasi">
-                      <option value="">Semua jenis</option>
-                      <option value="operator">Operator</option>
-                      <option value="route">Rute</option>
-                      <option value="stop">Halte</option>
-                    </select>
-                  </label>
-                  <label class="geotrans-field">
-                    <span>Pilih operator</span>
-                    <select id="geotransOperator" aria-label="Pilih operator"><option value="">Semua operator</option></select>
-                  </label>
-                </div>
-
-                <details class="geotrans-map-options">
-                  <summary>Atur tampilan peta</summary>
-                  <fieldset class="geotrans-layers">
-                    <legend>Informasi pada peta</legend>
-                    <label><input type="checkbox" data-geotrans-layer="operator"><i class="geotrans-hub-key"></i> Operator</label>
-                    <label><input type="checkbox" data-geotrans-layer="route"><i class="geotrans-line-key"></i> Rute bus</label>
-                    <label><input type="checkbox" data-geotrans-layer="stop"><i class="geotrans-stop-key"></i> Halte</label>
-                  </fieldset>
-                </details>
-                <div class="geotrans-data-stamp" id="geotransDataStamp">Data jaringan angkutan umum</div>
-                <div id="geotransStatus" class="geotrans-status" role="status">Memuat daftar operator dan jaringan bus.</div>
-                <button id="geotransShowAll" class="geotrans-show-all" type="button" hidden>Tampilkan semua hasil pada peta</button>
-                <div class="geotrans-results-heading"><b id="geotransResultsTitle">Operator tersedia</b><span id="geotransResultsHint">Pilih operator untuk membuka rute dan halte</span></div>
-                <div id="geotransResults" class="geotrans-results" aria-live="polite"></div>
-                <button id="geotransReset" class="geotrans-reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg> Kembalikan tampilan awal</button>
-              </div>
-              </section>
-              </div>
-            </details>
-          
-            <details class="geotrans-card internet-rakyat-card" id="internetRakyatCard" aria-labelledby="internetRakyatTitle">
+<details class="geotrans-card internet-rakyat-card" id="internetRakyatCard" aria-labelledby="internetRakyatTitle">
               <summary class="gt-card-head">
                 <span class="gt-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0m-5 3a2 2 0 0 1 2 0M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg></span>
                 <span><b id="internetRakyatTitle">Internet Rakyat</b><small>Peta lokasi layanan dan cakupan area</small></span>
@@ -3293,16 +3246,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                     </div>
                   </details>
 
-                  <!-- FITUR CEBOL SEMBUNYI SEMENTARA (2026-10-31): kartu RTRW
-                       Nasional (batas RT/RW/dusun SLS) diminta disembunyikan
-                       dari GeoPortal.
-                       Sembunyi, BUKAN dihapus: cukup hapus atribut hidden dan
-                       gaya display:none di bawah, lalu lepas penjaga
-                       "host.hidden" di init() pada assets/js/geotani-sls.js,
-                       untuk menampilkan kembali kartu ini. Modul tetap dimuat
-                       dan window.GeoTaniSls tetap dipakai modul lain
-                       (OpenBuilding, geoid-wilayah). -->
-                  <details class="geotani-kta-card geotani-sls-card" id="geotani-sls-card" aria-labelledby="geotani-sls-title" hidden style="display:none;">
+                  <div class="gt-card-category"><h3>RTRW &amp; pertanahan</h3><p>Telusuri batas wilayah, rencana ruang, dan informasi bidang tanah.</p></div>
+                  <details class="geotani-kta-card geotani-sls-card" id="geotani-sls-card" aria-labelledby="geotani-sls-title">
                     <summary class="gt-card-head">
                       <span class="gt-card-icon" aria-hidden="true">&#129517;</span>
                       <span>
@@ -3330,13 +3275,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                     </div>
                   </details>
 
-               <!-- FITUR CEBOL SEMBUNYI SEMENTARA (2026-10-31): kartu PERSIL
-                    Nasional diminta disembunyikan dari GeoPortal.
-                    Sembunyi, BUKAN dihapus: cukup hapus atribut hidden dan
-                    gaya display:none di bawah untuk menampilkan kembali
-                    kartu ini; skrip persil-geotiff-export.js tetap dimuat
-                    dan siap dipakai ulang. -->
-               <details class="georaster-card" aria-labelledby="persilCardTitle" hidden style="display:none;">
+               <details class="georaster-card" aria-labelledby="persilCardTitle">
                  <summary class="gt-card-head">
                    <span class="gt-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
                    <span><b id="persilCardTitle">PERSIL Nasional</b><small>Pilih batas desa untuk memotong raster persil BHUMI.</small></span>
@@ -3372,13 +3311,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                  </div>
                </details>
 
-                  <!-- FITUR CEBOL SEMBUNYI SEMENTARA (2026-10-31): modul RDTR
-                       Interaktif diminta disembunyikan dari GeoPortal.
-                       Sembunyi, BUKAN dihapus: cukup hapus atribut hidden dan
-                       gaya display:none di bawah, lalu lepas penjaga "root.hidden"
-                       di init() pada assets/js/rdtr-interaktif.js, untuk
-                       menampilkan kembali modul ini. -->
-                  <details class="geotani-kta-card" id="rdtrInteraktifCard" aria-labelledby="rdtrInteraktifTitle" hidden style="display:none;">
+                  <details class="geotani-kta-card" id="rdtrInteraktifCard" aria-labelledby="rdtrInteraktifTitle">
                     <summary class="gt-card-head">
                       <span class="gt-card-icon" aria-hidden="true">&#127758;</span>
                       <span><b id="rdtrInteraktifTitle">RDTR Interaktif</b><small>Overlay rencana detail tata ruang ATR/BPN</small></span>
@@ -3400,18 +3333,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                     </div>
                   </details>
 
-                  <!-- FITUR CEBOL SEMBUNYI SEMENTARA (2026-10-27).
-                       Endpoint WFS GISTARU yang dipakai kartu ini masih ada di
-                       kode, tapi layanannya sudah tidak bisa diandalkan:
-                       atlas.atrbpn.go.id/geoserver membalas 404 dan
-                       gistaru.atrbpn.go.id/geoserver membalas 503. Menampilkan
-                       kartu yang sudah pasti gagal hanya membingungkan
-                       pengguna.
-                       Sembunyi, BUKAN dihapus: cukup hapus atribut hidden dan
-                       gaya display:none di bawah, plus lepas komentar pada
-                       tag <script> geotani-cek-nib.js di akhir berkas, untuk
-                       menampilkan kembali kartu ini. -->
-                  <details class="geotani-kta-card geotani-sls-card" id="geotani-cek-nib-card" aria-labelledby="geotani-cek-nib-title" hidden style="display:none;">
+                  <details class="geotani-kta-card geotani-sls-card" id="geotani-cek-nib-card" aria-labelledby="geotani-cek-nib-title">
                     <summary class="gt-card-head">
                       <span class="gt-card-icon" aria-hidden="true">&#128269;</span>
                       <span>
@@ -4813,10 +4735,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
        (kartu PDF membaca window._geotaniSlsData). -->
   <script src="assets/js/geotani-sls.js?v=20261023-sls-fluid-ad"></script>
   <script src="assets/js/geotani-buildings.js?v=20261030-building-shp-export"></script>
-  <!-- "Cek NIB Tanah" disembunyikan sementara bersama kartunya di atas:
-       layanan WFS GISTARU-nya sudah tidak bisa diandalkan (404/503).
-       Aktifkan kembali dengan melepas komentar pada baris berikut. -->
-  <!-- <script src="assets/js/geotani-cek-nib.js?v=20261012-gistaru-wfs"></script> -->
+  <script src="assets/js/geotani-cek-nib.js?v=20261012-gistaru-wfs"></script>
   <!-- LBS & LSD (BIG SatuPeta): butuh geodesic-area untuk luas, dan
        geoid-wilayah untuk seksi PDF. -->
   <script src="assets/js/geotani-lbs-lsd.js"></script>

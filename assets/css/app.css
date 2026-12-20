@@ -2667,7 +2667,8 @@
     .ql-btn:hover { border-color: var(--accent); background: var(--bg-card-hover); }
     .ql-btn.active { color: #fff; border-color: transparent; }
     #qlHotspot.active      { background: #dc2626; }
-    #qlTransjakarta.active { background: #2563eb; }
+    #qlTransportasi.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    #qlTransportasi.active svg { stroke: #fff; }
     #qlGunungTrack.active  { background: #0e7490; }
     #qlWofi.active         { background: #b45309; }
     #qlPm25.active        { background: #7c3aed; }

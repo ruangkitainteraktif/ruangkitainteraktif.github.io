@@ -3,15 +3,13 @@
 
   const DATA_URL = 'assets/data/mitradarat.json';
   const MARKER_LIMIT = 5000;
-  const panel = document.getElementById('geotoolsTabGeoFarm');
-  const searchInput = document.getElementById('geotransSearch');
-  const categorySelect = document.getElementById('geotransCategory');
-  const operatorSelect = document.getElementById('geotransOperator');
+  const inertControl = { value: '', addEventListener() {}, replaceChildren() {} };
+  const searchInput = document.getElementById('geotransSearch') || inertControl;
+  const categorySelect = document.getElementById('geotransCategory') || inertControl;
+  const operatorSelect = document.getElementById('geotransOperator') || inertControl;
   const status = document.getElementById('geotransStatus');
-  const results = document.getElementById('geotransResults');
   const routeDetail = document.getElementById('geotransRouteDetail');
   const routeDialog = document.getElementById('geotransRouteDialog');
-  const reset = document.getElementById('geotransReset');
   const layerToggles = [...document.querySelectorAll('[data-geotrans-layer]')];
   const routeCount = document.getElementById('geotransRouteCount');
   const stopCount = document.getElementById('geotransStopCount');
@@ -20,14 +18,19 @@
   const resultsTitle = document.getElementById('geotransResultsTitle');
   const resultsHint = document.getElementById('geotransResultsHint');
   const showAllButton = document.getElementById('geotransShowAll');
-  if (!panel || !searchInput || !categorySelect || !operatorSelect || !status || !results || !routeDetail || !routeDialog || !window.map || !window.L) return;
+  if (!status || !routeDetail || !routeDialog || !window.map || !window.L) return;
 
   let records = [];
+  let transjakartaStops = [];
   let loaded = false;
   let loading = null;
   let hasFittedMap = false;
   let overviewMode = true;
   let focusedFeatureKey = null;
+  let stopTablePage = 0;
+  let stopTableRegion = '';
+  const stopTablePageSize = 20;
+  const masterLayerToggle = document.getElementById('geotransLayerMaster');
   const stopLayer = L.markerClusterGroup({
     maxClusterRadius: 45,
     disableClusteringAtZoom: 14,
@@ -145,9 +148,93 @@
     return records.filter(item => (!category || item.kind === category) && (!operator || item.operator === operator) && (!query || item.searchText.includes(query)));
   }
 
+  function renderStopTable() {
+    const tbody = document.getElementById('tj-halte-table-body');
+    if (!tbody) return;
+    const queryInput = document.getElementById('tj-halte-search');
+    const regionSelect = document.getElementById('tj-halte-region-filter');
+    const query = normalize(queryInput ? queryInput.value : '');
+    const allStops = records.filter(item => item.kind === 'stop').concat(transjakartaStops);
+    const regions = [...new Set(allStops.map(item => item.area || item.operator || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+    if (regionSelect) {
+      regionSelect.replaceChildren(new Option('Semua wilayah', ''), ...regions.map(region => new Option(region, region)));
+      regionSelect.value = stopTableRegion;
+    }
+    const stops = allStops.filter(item =>
+      (!query || item.searchText.includes(query))
+      && (!stopTableRegion || (item.area || item.operator || '') === stopTableRegion));
+    const pageCount = Math.max(1, Math.ceil(stops.length / stopTablePageSize));
+    stopTablePage = Math.min(stopTablePage, pageCount - 1);
+    const pageStart = stopTablePage * stopTablePageSize;
+    tbody.replaceChildren();
+    stops.slice(pageStart, pageStart + stopTablePageSize).forEach(item => {
+      const row = document.createElement('tr');
+      const key = item.sourceLabel === 'TransJakarta' ? `transjakarta-stop:${item.id}` : `stop:${item.id}`;
+      row.className = `geotrans-table-row geotrans-table-stop${focusedFeatureKey === key ? ' is-selected' : ''}`;
+      row.tabIndex = 0;
+      const nameCell = document.createElement('td');
+      nameCell.className = 'geotrans-table-name-cell';
+      const name = document.createElement('b');
+      name.textContent = item.name;
+      nameCell.append(name);
+      const source = document.createElement('small');
+      source.textContent = item.sourceLabel || 'Mitra Darat';
+      nameCell.append(source);
+      const corridorCell = document.createElement('td');
+      corridorCell.textContent = item.sourceLabel === 'TransJakarta'
+        ? (item.properties.KORIDOR || item.properties.route_info || '—')
+        : `${(item.properties.corridors || []).length} koridor`;
+      row.append(nameCell, corridorCell);
+      const selectStop = () => {
+        if (item.sourceLabel === 'TransJakarta' && typeof window.focusTransjakartaHalte === 'function') {
+          focusedFeatureKey = key;
+          renderStopTable();
+          window.focusTransjakartaHalte(item.feature);
+          return;
+        }
+        if (typeof window.clearTransjakartaHalteFocus === 'function') window.clearTransjakartaHalteFocus();
+        if (masterLayerToggle) masterLayerToggle.checked = true;
+        focusedFeatureKey = key;
+        overviewMode = false;
+        hideRouteDetail();
+        render();
+        const marker = stopLayer.getLayers().find(layer => layer.geotransKey === key);
+        window.map.flyTo([item.lat, item.lon], 16, { duration: 0.5 });
+        if (marker) marker.openPopup();
+      };
+      row.addEventListener('click', selectStop);
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectStop();
+        }
+      });
+      tbody.append(row);
+    });
+    if (!stops.length) {
+      const empty = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 3;
+      cell.className = 'tj-empty-row';
+      cell.textContent = query ? 'Halte tidak ditemukan.' : 'Data halte belum tersedia.';
+      empty.append(cell);
+      tbody.append(empty);
+    }
+    const pagination = document.getElementById('tj-halte-pagination');
+    if (pagination) {
+      const first = stops.length ? pageStart + 1 : 0;
+      const last = Math.min(pageStart + stopTablePageSize, stops.length);
+      pagination.innerHTML = `<span class="tj-halte-page-summary">${first}–${last} dari ${stops.length.toLocaleString('id-ID')} halte</span><div class="tj-halte-page-actions"><button type="button" data-halte-page="prev" aria-label="Halaman sebelumnya" ${stopTablePage === 0 ? 'disabled' : ''}>‹ Sebelumnya</button><span aria-live="polite">${stopTablePage + 1} / ${pageCount}</span><button type="button" data-halte-page="next" aria-label="Halaman berikutnya" ${stopTablePage >= pageCount - 1 ? 'disabled' : ''}>Berikutnya ›</button></div>`;
+      pagination.querySelectorAll('[data-halte-page]').forEach(button => button.addEventListener('click', () => {
+        stopTablePage += button.dataset.haltePage === 'next' ? 1 : -1;
+        renderStopTable();
+      }));
+    }
+  }
+
   function isLayerEnabled(kind) {
     const toggle = layerToggles.find(input => input.dataset.geotransLayer === kind);
-    return !toggle || toggle.checked;
+    return Boolean(masterLayerToggle && masterLayerToggle.checked) && (!toggle || toggle.checked);
   }
 
   function getVisibleBounds() {
@@ -373,17 +460,16 @@
       if (resultsTitle) resultsTitle.textContent = categorySelect.value ? `Daftar ${selectedLabel}` : 'Hasil pencarian';
       if (resultsHint) resultsHint.textContent = categorySelect.value === 'route' ? 'Pilih rute untuk melihat urutan halte' : categorySelect.value === 'stop' ? 'Pilih halte untuk melihat lokasinya' : 'Pilih operator untuk membuka rute dan halte';
     }
-    const tableWrap = document.createElement('div');
-    tableWrap.className = 'geotrans-table-wrap';
-    const table = document.createElement('table');
-    table.className = 'geotrans-table';
-    table.setAttribute('aria-label', 'Daftar operator, rute, dan halte bus');
-    table.innerHTML = '<thead><tr><th scope="col">Jenis</th><th scope="col">Nama jaringan</th><th scope="col">Informasi</th></tr></thead>';
-    const tbody = document.createElement('tbody');
-    filtered.slice(0, 50).forEach(item => {
+    const tbody = document.getElementById('tj-unified-table-body');
+    if (!tbody) return;
+    tbody.querySelectorAll('[data-geotrans-row]').forEach(row => row.remove());
+    tbody.querySelectorAll('[data-geotrans-empty]').forEach(row => row.remove());
+    filtered.filter(item => item.kind !== 'stop').slice(0, 50).forEach(item => {
       const row = document.createElement('tr');
       const key = `${item.kind}:${item.id}`;
       row.className = `geotrans-table-row geotrans-table-${item.kind}${focusedFeatureKey === key ? ' is-selected' : ''}`;
+      row.dataset.geotransRow = '';
+      row.dataset.geotransKey = key;
       row.tabIndex = 0;
 
       const typeCell = document.createElement('td');
@@ -428,6 +514,7 @@
       row.append(typeCell, nameCell, infoCell);
 
       const selectItem = () => {
+        if (masterLayerToggle) masterLayerToggle.checked = true;
         if (item.kind === 'operator') {
           focusedFeatureKey = `operator:${item.id}`;
           overviewMode = false;
@@ -460,18 +547,18 @@
       });
       tbody.append(row);
     });
-    if (!filtered.length) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 3;
-      cell.className = 'geotrans-table-empty';
-      cell.textContent = 'Belum ada informasi yang cocok. Coba kata kunci atau kategori lain.';
-      row.append(cell);
-      tbody.append(row);
+    if (!tbody.querySelector('tr')) {
+      const emptyRow = document.createElement('tr');
+      emptyRow.dataset.geotransEmpty = '';
+      const emptyCell = document.createElement('td');
+      emptyCell.colSpan = 3;
+      emptyCell.className = 'tj-empty-row';
+      emptyCell.textContent = 'Tidak ada hasil yang cocok dengan pencarian dan filter.';
+      emptyRow.append(emptyCell);
+      tbody.append(emptyRow);
     }
-    table.append(tbody);
-    tableWrap.append(table);
-    results.replaceChildren(tableWrap);
+    if (resultsTitle) resultsTitle.textContent = `${numberOf(filtered.length)} data Mitra Darat tersedia di tabel`;
+    renderStopTable();
   }
 
   function load() {
@@ -509,6 +596,7 @@
   searchInput.addEventListener('input', () => {
     if (overviewMode && searchInput.value.trim()) {
       overviewMode = false;
+      if (masterLayerToggle) masterLayerToggle.checked = true;
       categorySelect.value = '';
       layerToggles.forEach(toggle => { toggle.checked = true; });
     }
@@ -518,6 +606,7 @@
   });
   categorySelect.addEventListener('change', () => {
     overviewMode = false;
+    if (masterLayerToggle) masterLayerToggle.checked = true;
     focusedFeatureKey = null;
     const selectedKind = categorySelect.value;
     layerToggles.forEach(toggle => {
@@ -529,6 +618,7 @@
   });
   operatorSelect.addEventListener('change', () => {
     const selectedOperator = Boolean(operatorSelect.value);
+    if (masterLayerToggle) masterLayerToggle.checked = selectedOperator;
     overviewMode = !selectedOperator;
     focusedFeatureKey = null;
     categorySelect.value = selectedOperator ? '' : 'operator';
@@ -540,23 +630,46 @@
     fitVisibleLayers();
   });
   layerToggles.forEach(toggle => toggle.addEventListener('change', () => {
+    if (toggle.checked && masterLayerToggle) masterLayerToggle.checked = true;
+    if (masterLayerToggle && layerToggles.every(input => !input.checked)) masterLayerToggle.checked = false;
     overviewMode = false;
     focusedFeatureKey = null;
     if (toggle.checked && categorySelect.value && categorySelect.value !== toggle.dataset.geotransLayer) categorySelect.value = '';
     render();
   }));
+  if (masterLayerToggle) masterLayerToggle.addEventListener('change', () => {
+    overviewMode = false;
+    focusedFeatureKey = null;
+    layerToggles.forEach(toggle => { toggle.checked = masterLayerToggle.checked; });
+    hideRouteDetail();
+    render();
+    if (masterLayerToggle.checked) fitVisibleLayers();
+  });
+  document.addEventListener('input', event => {
+    if (event.target && event.target.id === 'tj-halte-search') {
+      stopTablePage = 0;
+      renderStopTable();
+    }
+  });
+  document.addEventListener('change', event => {
+    if (event.target && event.target.id === 'tj-halte-region-filter') {
+      stopTableRegion = event.target.value;
+      stopTablePage = 0;
+      renderStopTable();
+    }
+  });
   function resetFiltersAndLayers() {
     searchInput.value = '';
     categorySelect.value = 'operator';
     operatorSelect.value = '';
     overviewMode = true;
     focusedFeatureKey = null;
+    if (masterLayerToggle) masterLayerToggle.checked = false;
     if (showAllButton) showAllButton.hidden = true;
     layerToggles.forEach(toggle => { toggle.checked = toggle.dataset.geotransLayer === 'operator'; });
     hideRouteDetail();
     if (loaded) render();
     else {
-      results.replaceChildren();
       status.textContent = 'Memuat ulang informasi transportasi...';
       load().catch(() => {});
     }
@@ -567,31 +680,38 @@
     operatorSelect.value = '';
     overviewMode = false;
     focusedFeatureKey = null;
+    if (masterLayerToggle) masterLayerToggle.checked = false;
     layerToggles.forEach(toggle => { toggle.checked = false; });
     if (showAllButton) showAllButton.hidden = true;
     hideRouteDetail();
     if (loaded) render();
   }
-  const geotransCard = document.getElementById('geotransPageTitle')?.closest('.geotrans-card');
-  if (geotransCard) geotransCard.addEventListener('toggle', () => {
-    if (!geotransCard.open) clearActiveLayers();
-  });
-  const transjakartaGeoTransMount = document.getElementById('transjakarta-geotrans-mount');
-  if (geotransCard && transjakartaGeoTransMount) {
-    geotransCard.open = true;
-    transjakartaGeoTransMount.appendChild(geotransCard);
-  }
-  reset.addEventListener('click', event => {
-    event.preventDefault();
-    event.stopPropagation();
-    resetFiltersAndLayers();
-  });
   if (showAllButton) showAllButton.addEventListener('click', () => {
     focusedFeatureKey = null;
     render();
     fitVisibleLayers();
   });
   window.loadMitraDarat = load;
+  window.renderMitraDaratRows = render;
+  window.setTransjakartaHalteData = featureCollection => {
+    const features = featureCollection && Array.isArray(featureCollection.features) ? featureCollection.features : [];
+    transjakartaStops = features.map((feature, index) => {
+      const properties = feature.properties || {};
+      const coordinates = feature.geometry && feature.geometry.coordinates;
+      if (!Array.isArray(coordinates) || coordinates.length < 2) return null;
+      const lon = Number(coordinates[0]);
+      const lat = Number(coordinates[1]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      const name = String(properties.NAMA || properties.stop_name || properties.NAMOBJ || properties.NAME || 'Halte TransJakarta');
+      const area = String(properties.KECAMATAN || properties.KELURAHAN || properties.WILAYAH || properties.KOTA || 'DKI Jakarta');
+      const id = String(properties.OBJECTID || properties.objectid || properties.stop_id || `${index}-${lat}-${lon}`);
+      return {
+        id, name, lat, lon, area, operator: 'TransJakarta', kind: 'stop', sourceLabel: 'TransJakarta', feature, properties,
+        searchText: normalize([name, area, properties.KORIDOR, properties.route_info, properties.ALAMAT, properties.JENIS].join(' '))
+      };
+    }).filter(Boolean);
+    renderStopTable();
+  };
   window.resetMitraDaratLayer = resetFiltersAndLayers;
   window.clearMitraDaratLayers = clearActiveLayers;
 })();

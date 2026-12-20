@@ -277,7 +277,7 @@
       + '<div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Polygon terpilih: garis merah dengan arsiran kuning.</span></div>'
       + '<details class="gi-rtrw-legend-details"><summary>Lihat legenda lengkap dari KKP</summary>'
       + '<div class="gi-rtrw-legend-scroll"><img src="' + esc(legendUrl) + '" alt="Legenda resmi RTRW dari Portal Data KKP" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="gi-muted" hidden>Legenda KKP tidak tersedia saat ini.</p></div>'
-      + '<small>Warna dan kelas pada legenda mengikuti simbolisasi layer KKP.</small></details></div>';
+      + '<small>Warna dan kategori mengikuti tampilan pada peta.</small></details></div>';
     return html + '<span class="gi-source">Sumber: Portal Data KKP</span></article>';
   }
 
@@ -296,7 +296,7 @@
     } else {
       var coords = current ? Math.abs(current.lat).toFixed(5) + (current.lat < 0 ? '°LS' : '°LU') + ', ' + Math.abs(current.lng).toFixed(5) + (current.lng < 0 ? '°BB' : '°BT') : '';
       html += '<p class="gi-rtrw-data-meta">' + features.length + ' fitur pada titik ini' + (features.length === 20 ? ' (batas 20 fitur per permintaan)' : '') + (coords ? ' · ' + esc(coords) : '') + '</p>';
-      html += '<p class="gi-muted">Buka tiap zona untuk melihat semua atribut yang dikembalikan oleh GetFeatureInfo.</p>';
+      html += '<p class="gi-muted">Pilih zona untuk melihat informasi lengkapnya.</p>';
       html += features.map(function (feature, index) {
         var attrs = feature.properties || feature.attributes || {};
         var keys = Object.keys(attrs).filter(function (key) { return attrs[key] != null && String(attrs[key]).trim() !== ''; });
@@ -305,7 +305,7 @@
         var rows = keys.map(function (key) {
           var value = attrs[key];
           if (typeof value === 'object') value = JSON.stringify(value);
-          return '<div class="gi-row"><span>' + esc(fieldNames[key] || key.replace(/_/g, ' ')) + '<small>' + esc(key) + '</small></span><b>' + esc(value) + '</b></div>';
+          return '<div class="gi-row"><span>' + esc(fieldNames[key] || key.replace(/_/g, ' ')) + '</span><b>' + esc(value) + '</b></div>';
         }).join('');
         return '<details class="gi-rtrw-data-feature"><summary><span>' + esc(title) + '</span><b>' + keys.length + ' atribut</b></summary><div class="gi-rtrw-data-fields">' + (rows || '<p class="gi-muted">Atribut tidak tersedia.</p>') + '</div></details>';
       }).join('');
