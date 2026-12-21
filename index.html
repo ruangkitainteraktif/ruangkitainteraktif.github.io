@@ -1004,7 +1004,23 @@
           <strong class="rtrw-layer-list-title">Layer RTRW</strong>
           <div id="rtrwLayerList" class="rtrw-layer-list" aria-live="polite"><p>Memuat layer RTRW…</p></div>
         </div>
-        <div class="rtrw-sheet-data" data-rtrw-sheet-data aria-live="polite"><h3>Data RTRW pada titik terpilih</h3><p class="gi-muted">Pilih lokasi pada peta untuk melihat atribut RTRW.</p></div>
+        <section class="rtrw-sheet-selection" aria-labelledby="rtrwSheetSelectionTitle">
+          <h3 id="rtrwSheetSelectionTitle">Data RTRW pada titik terpilih</h3>
+          <div class="rtrw-sheet-data" data-rtrw-sheet-data aria-live="polite"><p class="gi-muted">Pilih lokasi pada peta untuk melihat atribut RTRW.</p></div>
+          <details class="gi-rtrw-legend">
+            <summary>Legenda RTRW</summary>
+            <div class="rtrw-legend-content">
+            <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Legenda mengikuti layer RTRW yang sedang ditampilkan.</span></div>
+            <div id="rtrw-sheet-legend-list" class="gi-rtrw-legend-image-wrap" aria-live="polite"><p class="gi-muted">Aktifkan layer RTRW untuk melihat legendanya.</p></div>
+            <span class="gi-source">Sumber: Portal Data KKP</span>
+            </div>
+          </details>
+          <details class="rdtr-malang-legend rtrw-legend-block">
+            <summary>RDTR Kabupaten Malang</summary>
+            <p class="rdtr-malang-legend-note">Warna bidang menunjukkan kategori pemanfaatan ruang. Isi legenda dapat berbeda menurut wilayah RDTR.</p>
+            <div id="rdtrMalangOfficialLegend" class="rdtr-malang-official-legend"></div>
+          </details>
+        </section>
         <section id="rdtrMalangSection" class="rdtr-malang-section" aria-labelledby="rdtrMalangTitle">
           <div class="rdtr-malang-section-head">
             <h3 id="rdtrMalangTitle">Tata Ruang Kabupaten Malang</h3>
@@ -1021,20 +1037,6 @@
           <div id="tataRuangBanyuwangiLayers" class="rdtr-malang-layers"></div>
           <p id="tataRuangBanyuwangiStatus" class="rdtr-malang-status" aria-live="polite">Pilih data yang ingin ditampilkan.</p>
         </section>
-        <div class="gi-rtrw-legend">
-          <b>Legenda Tata Ruang</b>
-          <section class="rtrw-legend-block">
-            <h3>RTRW</h3>
-            <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Legenda mengikuti layer RTRW yang sedang ditampilkan.</span></div>
-            <div id="rtrw-sheet-legend-list" class="gi-rtrw-legend-image-wrap" aria-live="polite"><p class="gi-muted">Aktifkan layer RTRW untuk melihat legendanya.</p></div>
-            <span class="gi-source">Sumber: Portal Data KKP</span>
-          </section>
-          <details class="rdtr-malang-legend rtrw-legend-block">
-            <summary>RDTR Kabupaten Malang</summary>
-            <p class="rdtr-malang-legend-note">Warna bidang menunjukkan kategori pemanfaatan ruang. Isi legenda dapat berbeda menurut wilayah RDTR.</p>
-            <div id="rdtrMalangOfficialLegend" class="rdtr-malang-official-legend"></div>
-          </details>
-        </div>
       </div>
     </div>
 
@@ -4824,8 +4826,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/likuifaksi.js"></script>
   <script src="assets/js/karst.js"></script>
   <script src="assets/js/concessions-layer.js"></script>
-  <script src="assets/js/rdtr-malang-layer.js?v=20261222-epora-local-cache"></script>
-  <script src="assets/js/tata-ruang-banyuwangi.js?v=20261222-select-highlight"></script>
+  <script src="assets/js/rdtr-malang-layer.js?v=20261221-atrbpn-rdtr-symbology"></script>
+  <script src="assets/js/tata-ruang-banyuwangi.js?v=20261221-atrbpn-rdtr-symbology"></script>
   <script src="assets/js/geopangan.js?v=20261218-inflasi-bps-seri-chart"></script>
   <script src="assets/js/geofarm-dasimetri.js?v=4"></script>
   <script src="assets/js/sp2kp-geopangan.js"></script>

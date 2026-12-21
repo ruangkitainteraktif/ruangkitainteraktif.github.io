@@ -22,39 +22,48 @@
   var cacheMaxAge = 7 * 24 * 60 * 60 * 1000;
   var selectedFeatureLayer = null;
   var selectedFeatureColor = null;
-  var categoryColors = {
-    'lahan cadangan pertanian berkelanjutan':'#48ed00', 'lahan pertanian pangan berkelanjutan':'#087d18',
-    'badan air':'#8bdced', 'pemakaman':'#46e900', 'perlindungan setempat':'#00cbb9', 'jalur hijau':'#80c944',
-    'rimba kota':'#26955a', 'hutan lindung':'#0c6838', 'cagar budaya':'#a87a48', 'taman kecamatan':'#5a9c00',
-    'taman kelurahan':'#309900', 'taman rw':'#81ad00', 'taman kota':'#4bb15f', 'taman nasional':'#135d34',
-    'badan jalan':'#ed1825', 'hortikultura':'#c5f51c', 'kawasan peruntukan industri':'#780900', 'pariwisata':'#ef8be5',
-    'pengelolaan persampahan':'#d99a27', 'perdagangan dan jasa skala swp':'#fa8990',
-    'perdagangan dan jasa skala wp':'#f36570', 'perdagangan dan jasa skala kota':'#ed707b', 'pergudangan':'#3d3d3d',
-    'perkantoran':'#999999', 'perkebunan':'#999d27', 'perkebunan rakyat':'#c2b544', 'pertahanan dan keamanan':'#b900ed',
-    'perumahan kepadatan rendah':'#f7f018', 'perumahan kepadatan sangat rendah':'#f5d92b',
-    'perumahan kepadatan sedang':'#fcad18', 'perumahan kepadatan tinggi':'#f36b27', 'peternakan':'#c9a6dc',
-    'spu skala kecamatan':'#39b9d0', 'spu skala kelurahan':'#478ec4', 'spu skala kota':'#6575c2', 'spu skala rw':'#8a9ed0',
-    'tanaman pangan':'#96d247', 'transportasi':'#8b5a3c', 'campuran intensitas menengah/sedang':'#cf8cbd',
-    'campuran intensitas tinggi':'#ad4f94', 'hutan produksi tetap':'#629d50',
-    'instalasi pengolahan air limbah (ipal)':'#51a8a4', 'instalasi pengolahan air minum (ipam)':'#3189ac',
-    'perikanan budi daya':'#1da9c4', 'pembangkitan tenaga listrik':'#edb92d'
-  };
+  // RGB values from Permen ATR/BPN 14/2021, Lampiran VII, Tabel VII.17.
+  var rdtrPalette = [
+    ['BA','Badan Air','#97dbf2'], ['HL','Hutan Lindung','#325f28'], ['LG','Lindung Gambut','#696900'], ['PS','Perlindungan Setempat','#05d7d7'],
+    ['RTH-1','Rimba Kota','#37550a'], ['RTH-2','Taman Kota','#416900'], ['RTH-3','Taman Kecamatan','#468700'], ['RTH-4','Taman Kelurahan','#4ba500'], ['RTH-5','Taman RW','#50c300'], ['RTH-6','Taman RT','#55e100'],
+    ['P-1','Tanaman Pangan','#c8f546'], ['P-2','Hortikultura','#e6ff4b'], ['P-3','Perkebunan','#afaf37'], ['P-4','Peternakan','#b9ebb9'],
+    ['IK-1','Perikanan Tangkap','#649bd2'], ['IK-2','Perikanan Budi Daya','#82b9d2'], ['KEG','Pergaraman','#b49678'],
+    ['MRA','Pertambangan Mineral Radioaktif','#fe4b4b'], ['MLG','Pertambangan Mineral Logam','#2d3d5f'], ['MNL','Pertambangan Mineral Bukan Logam','#415573'], ['MBT','Pertambangan Batuan','#5f7391'], ['BR','Pertambangan Batubara','#7d91af'], ['MG','Pertambangan Minyak dan Gas Bumi','#9bafcd'], ['PB','Panas Bumi','#cd0000'],
+    ['PTL','Pembangkitan Tenaga Listrik','#00ffcd'], ['KPI','Kawasan Peruntukan Industri','#690000'], ['W','Pariwisata','#ffa5ff'],
+    ['R-1','Perumahan Kepadatan Sangat Tinggi','#ffbe00'], ['R-2','Perumahan Kepadatan Tinggi','#ffdc00'], ['R-3','Perumahan Kepadatan Sedang','#fff005'], ['R-4','Perumahan Kepadatan Rendah','#fffa4b'], ['R-5','Perumahan Kepadatan Sangat Rendah','#ffff9b'],
+    ['SPU-1','SPU Skala Kota','#7d197d'], ['SPU-2','SPU Skala Kecamatan','#9b329b'], ['SPU-3','SPU Skala Kelurahan','#b94bb9'], ['SPU-4','SPU Skala RW','#d764d7'],
+    ['RTNH','Ruang Terbuka Non Hijau','#005f5f'], ['C-1','Campuran Intensitas Tinggi','#f05500'], ['C-2','Campuran Intensitas Menengah/Sedang','#f0731e'], ['K-1','Perdagangan dan Jasa Skala Kota','#ff6464'], ['K-2','Perdagangan dan Jasa Skala WP','#ff8282'], ['K-3','Perdagangan dan Jasa Skala SWP','#ffa5a5'],
+    ['KT','Perkantoran','#9b9b9b'], ['PL-1','Tempat Evakuasi Sementara','#ff699b'], ['PL-2','Tempat Evakuasi Akhir','#ff3769'], ['PL-3','Instalasi Pengolahan Air Minum (IPAM)','#ffc869'], ['PL-4','Instalasi Pengolahan Air Limbah (IPAL)','#ffe687'], ['PL-5','Pengembangan Nuklir','#87001e'], ['PL-6','Pergudangan','#373737'], ['PP','Pengelolaan Persampahan','#d79b37'], ['TR','Transportasi','#d73700'], ['HK','Pertahanan dan Keamanan','#9b00ff']
+  ];
+  var categoryColors = Object.create(null);
+  var categoryByCode = Object.create(null);
+  rdtrPalette.forEach(function (entry) {
+    categoryByCode[entry[0].toLowerCase()] = entry[2];
+    categoryColors[entry[1].toLowerCase()] = entry[2];
+  });
+  [['jalur hijau','RTH-1'],['perkebunan rakyat','P-3'],['perdagangan dan jasa skala kota','K-1'],['perdagangan dan jasa skala wp','K-2'],['perdagangan dan jasa skala swp','K-3'],['campuran intensitas tinggi','C-1'],['campuran intensitas menengah/sedang','C-2'],['spu skala kota','SPU-1'],['spu skala kecamatan','SPU-2'],['spu skala kelurahan','SPU-3'],['spu skala rw','SPU-4']].forEach(function (alias) { categoryColors[alias[0]] = categoryByCode[alias[1].toLowerCase()]; });
   function featureColor(feature, source) {
     var props = feature && feature.properties || {};
     var keys = Object.keys(props);
-    for (var c = 0; c < keys.length; c++) {
-      var candidate = String(props[keys[c]] || '').trim();
-      if (/warna|color|fill/i.test(keys[c]) && /^(#[0-9a-f]{3,8}|rgba?\(|[a-z]+$)/i.test(candidate)) return candidate;
+    // Prefer the statutory zone/sub-zone code over source-specific display colors.
+    for (var i = 0; i < keys.length; i++) {
+      if (/(kode|code|kod|sub.?zona|sub.?zone)/i.test(keys[i])) {
+        var code = String(props[keys[i]] || '').trim().toLowerCase();
+        if (categoryByCode[code]) return categoryByCode[code];
+      }
     }
-    var values = Object.keys(props).map(function (key) { return String(props[key] == null ? '' : props[key]).toLowerCase().trim(); });
-    for (var i = 0; i < values.length; i++) if (categoryColors[values[i]]) return categoryColors[values[i]];
+    var values = keys.map(function (key) { return String(props[key] == null ? '' : props[key]).toLowerCase().trim(); });
     for (var j = 0; j < values.length; j++) {
-      var match = Object.keys(categoryColors).find(function (label) { return values[j].indexOf(label) !== -1 || (values[j].length > 7 && label.indexOf(values[j]) !== -1); });
+      if (categoryByCode[values[j]]) return categoryByCode[values[j]];
+      if (categoryColors[values[j]]) return categoryColors[values[j]];
+    }
+    for (var k = 0; k < values.length; k++) {
+      var match = Object.keys(categoryColors).find(function (label) { return values[k].indexOf(label) !== -1 || (values[k].length > 7 && label.indexOf(values[k]) !== -1); });
       if (match) return categoryColors[match];
     }
-    return source && source.color || '#777777';
+    return '#777777';
   }
-
+  window.RDTRAtrbpnPalette = { colors: categoryColors, byCode: categoryByCode, entries: rdtrPalette };
   function geoJsonFrom(value, depth) {
     if (!value || depth > 5) return null;
     if (typeof value === 'string') {
@@ -186,30 +195,38 @@
     }
 
     var legend = document.getElementById('rdtrMalangOfficialLegend');
+    var legendDetails = legend && legend.closest('details.rdtr-malang-legend');
+    if (legendDetails && info) info.insertAdjacentElement('afterend', legendDetails);
     if (legend && !legend.children.length) {
       var groups = [
-        { title: 'LP2B', labels: ['Lahan Cadangan Pertanian Berkelanjutan', 'Lahan Pertanian Pangan Berkelanjutan'] },
-        { title: 'Zona Lindung', labels: ['Badan Air', 'Cagar Budaya', 'Hutan Lindung', 'Jalur Hijau', 'Pemakaman', 'Perlindungan Setempat', 'Rimba Kota', 'Taman Kecamatan', 'Taman Kelurahan', 'Taman RW', 'Taman Kota', 'Taman Nasional'] },
-        { title: 'Zona Budidaya', labels: ['Badan Jalan', 'Campuran Intensitas Menengah/Sedang', 'Campuran Intensitas Tinggi', 'Hortikultura', 'Hutan Produksi Tetap', 'Instalasi Pengolahan Air Limbah (IPAL)', 'Instalasi Pengolahan Air Minum (IPAM)', 'Kawasan Peruntukan Industri', 'Pariwisata', 'Pembangkitan Tenaga Listrik', 'Pengelolaan Persampahan', 'Perdagangan dan Jasa Skala Kota', 'Perdagangan dan Jasa Skala SWP', 'Perdagangan dan Jasa Skala WP', 'Perikanan Budi Daya', 'Pergudangan', 'Perkantoran', 'Perkebunan', 'Perkebunan Rakyat', 'Pertahanan dan Keamanan', 'Perumahan Kepadatan Rendah', 'Perumahan Kepadatan Sangat Rendah', 'Perumahan Kepadatan Sedang', 'Perumahan Kepadatan Tinggi', 'Peternakan', 'SPU Skala Kecamatan', 'SPU Skala Kelurahan', 'SPU Skala Kota', 'SPU Skala RW', 'Tanaman Pangan', 'Transportasi'] }
+        { title: 'Zona Lindung', codes: ['BA','HL','LG','PS','RTH-1','RTH-2','RTH-3','RTH-4','RTH-5','RTH-6'] },
+        { title: 'Zona Budidaya', codes: ['P-1','P-2','P-3','P-4','IK-1','IK-2','KEG','MRA','MLG','MNL','MBT','BR','MG','PB','PTL','KPI','W','R-1','R-2','R-3','R-4','R-5','SPU-1','SPU-2','SPU-3','SPU-4','RTNH','C-1','C-2','K-1','K-2','K-3','KT','PL-1','PL-2','PL-3','PL-4','PL-5','PL-6','PP','TR','HK'] }
       ];
       groups.forEach(function (group) {
         var block = document.createElement('section');
         var heading = document.createElement('h4');
         heading.textContent = group.title;
         block.appendChild(heading);
-        group.labels.forEach(function (label) {
+        group.codes.forEach(function (code) {
+          var entry = rdtrPalette.find(function (item) { return item[0] === code; });
+          if (!entry) return;
           var row = document.createElement('div');
           row.className = 'rdtr-malang-legend-item';
           var swatch = document.createElement('i');
-          swatch.style.backgroundColor = categoryColors[label.toLowerCase()] || '#888';
+          swatch.style.backgroundColor = entry[2];
           var text = document.createElement('span');
-          text.textContent = label;
+          text.textContent = entry[1] + ' (' + code + ')';
           row.appendChild(swatch);
           row.appendChild(text);
           block.appendChild(row);
         });
         legend.appendChild(block);
       });
+      var unknown = document.createElement('div');
+      unknown.className = 'rdtr-malang-legend-item';
+      var unknownSwatch = document.createElement('i'); unknownSwatch.style.backgroundColor = '#777777';
+      var unknownLabel = document.createElement('span'); unknownLabel.textContent = 'Kategori tidak dikenali';
+      unknown.appendChild(unknownSwatch); unknown.appendChild(unknownLabel); legend.appendChild(unknown);
       var eporaBlock = document.createElement('section');
       var eporaHeading = document.createElement('h4');
       eporaHeading.textContent = 'Layer EPORA';

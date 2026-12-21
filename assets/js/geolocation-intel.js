@@ -288,7 +288,7 @@
     if (!host) return;
     var layerName = state.layerName || RTRW_WMS_LAYER;
     var shortLayerName = layerName.replace(/^data_spasial_dasar:/, '');
-    var html = '<h3>Data RTRW pada titik terpilih</h3><p class="gi-rtrw-data-meta">Layer: ' + esc(shortLayerName.replace(/_/g, ' ')) + '</p>';
+    var html = '<p class="gi-rtrw-data-meta">Layer: ' + esc(shortLayerName.replace(/_/g, ' ')) + '</p>';
     if (state.loading || !state.value) {
       html += '<p class="gi-muted">Memeriksa atribut zona dari Portal Data KKP...</p>';
     } else if (!features.length) {
@@ -305,9 +305,9 @@
         var rows = keys.map(function (key) {
           var value = attrs[key];
           if (typeof value === 'object') value = JSON.stringify(value);
-          return '<div class="gi-row"><span>' + esc(fieldNames[key] || key.replace(/_/g, ' ')) + '</span><b>' + esc(value) + '</b></div>';
+          return '<tr><th scope="row">' + esc(fieldNames[key] || key.replace(/_/g, ' ')) + '</th><td>' + esc(value) + '</td></tr>';
         }).join('');
-        return '<details class="gi-rtrw-data-feature"><summary><span>' + esc(title) + '</span><b>' + keys.length + ' atribut</b></summary><div class="gi-rtrw-data-fields">' + (rows || '<p class="gi-muted">Atribut tidak tersedia.</p>') + '</div></details>';
+        return '<details class="gi-rtrw-data-feature" open><summary><span>' + esc(title) + '</span><b>' + keys.length + ' atribut</b></summary><div class="gi-rtrw-data-fields"><table class="gi-rtrw-attribute-table"><tbody>' + (rows || '<tr><td colspan="2">Atribut tidak tersedia.</td></tr>') + '</tbody></table></div></details>';
       }).join('');
     }
     host.innerHTML = html;

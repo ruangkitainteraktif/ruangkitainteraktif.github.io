@@ -165,6 +165,7 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
   var SHEET_AD_PLACEMENTS = [
     { key: 'display', anchor: '#geodataSheetBody', className: 'geodata-menu-adsense', position: 'beforeend' },
     { key: 'layer-active', anchor: '#activeLayersSidebarBody', className: 'active-layers-menu-adsense', position: 'beforeend' },
+    { key: 'rtrw-selection', anchor: '.rtrw-sheet-selection', className: 'rtrw-selection-adsense', position: 'beforebegin' },
     { key: 'geointel-metadata', anchor: '#gi-sheet-body .geointel-metadata', className: 'geointel-metadata-adsense', position: 'beforebegin' },
     { key: 'wofi-player', anchor: '#wofiPlayer', className: 'wofi-player-adsense', position: 'afterend' }
   ];

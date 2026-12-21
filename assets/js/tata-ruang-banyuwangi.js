@@ -15,6 +15,28 @@
   var cacheDbPromise = null;
   var selectedLayer = null;
   var selectedHighlight = null;
+  function rdtrColor(feature, fallback) {
+    var palette = window.RDTRAtrbpnPalette;
+    var props = feature && feature.properties || {};
+    var keys = Object.keys(props);
+    if (palette) {
+      for (var i = 0; i < keys.length; i++) {
+        if (/(kode|code|kod|sub.?zona|sub.?zone)/i.test(keys[i])) {
+          var code = String(props[keys[i]] || '').trim().toLowerCase();
+          if (palette.byCode[code]) return palette.byCode[code];
+        }
+      }
+      var labels = Object.keys(palette.colors);
+      for (var j = 0; j < keys.length; j++) {
+        var value = String(props[keys[j]] == null ? '' : props[keys[j]]).toLowerCase().trim();
+        if (palette.byCode[value]) return palette.byCode[value];
+        if (palette.colors[value]) return palette.colors[value];
+        var match = labels.find(function (label) { return value.indexOf(label) !== -1; });
+        if (match) return palette.colors[match];
+      }
+    }
+    return '#777777';
+  }
 
   function openCache() {
     if (cacheDbPromise) return cacheDbPromise;
@@ -140,6 +162,37 @@
     info.setAttribute('aria-live', 'polite');
     info.innerHTML = '<h4>Informasi bidang tata ruang</h4><p>Pilih layer, lalu klik bidang pada peta.</p>';
     status.insertAdjacentElement('afterend', info);
+    var legend = document.createElement('details');
+    legend.className = 'rdtr-malang-legend';
+    var legendTitle = document.createElement('summary');
+    legendTitle.textContent = 'Legenda RDTR Banyuwangi';
+    var legendNote = document.createElement('p');
+    legendNote.className = 'rdtr-malang-legend-note';
+    legendNote.textContent = 'Warna zona mengikuti kode simbolisasi RDTR ATR/BPN.';
+    var legendList = document.createElement('div');
+    legendList.className = 'rdtr-malang-official-legend';
+    [['Zona Lindung', ['BA','HL','LG','PS','RTH-1','RTH-2','RTH-3','RTH-4','RTH-5','RTH-6']], ['Zona Budidaya', ['P-1','P-2','P-3','P-4','IK-1','IK-2','KEG','MRA','MLG','MNL','MBT','BR','MG','PB','PTL','KPI','W','R-1','R-2','R-3','R-4','R-5','SPU-1','SPU-2','SPU-3','SPU-4','RTNH','C-1','C-2','K-1','K-2','K-3','KT','PL-1','PL-2','PL-3','PL-4','PL-5','PL-6','PP','TR','HK']]].forEach(function (group) {
+      var block = document.createElement('section');
+      var heading = document.createElement('h4');
+      heading.textContent = group[0];
+      block.appendChild(heading);
+      group[1].forEach(function (code) {
+        var entry = window.RDTRAtrbpnPalette && window.RDTRAtrbpnPalette.byCode[code.toLowerCase()];
+        if (!entry) return;
+        var row = document.createElement('div'); row.className = 'rdtr-malang-legend-item';
+        var swatch = document.createElement('i'); swatch.style.backgroundColor = entry;
+        var name = window.RDTRAtrbpnPalette.entries.find(function (item) { return item[0] === code; });
+        var label = document.createElement('span'); label.textContent = name ? name[1] + ' (' + code + ')' : code;
+        row.appendChild(swatch); row.appendChild(label); block.appendChild(row);
+      });
+      legendList.appendChild(block);
+    });
+    legend.appendChild(legendTitle); legend.appendChild(legendNote); legend.appendChild(legendList);
+    var unknown = document.createElement('div'); unknown.className = 'rdtr-malang-legend-item';
+    var unknownSwatch = document.createElement('i'); unknownSwatch.style.backgroundColor = '#777777';
+    var unknownLabel = document.createElement('span'); unknownLabel.textContent = 'Kategori tidak dikenali';
+    unknown.appendChild(unknownSwatch); unknown.appendChild(unknownLabel); legendList.appendChild(unknown);
+    info.insertAdjacentElement('afterend', legend);
 
     sources.forEach(function (source) {
       var row = document.createElement('div');
@@ -188,11 +241,10 @@
             interactive: true,
             style: function (feature) {
               var props = feature && feature.properties || {};
-              var dataColor = Object.keys(props).map(function (key) { return /warna|color|fill/i.test(key) ? String(props[key] || '').trim() : ''; }).find(function (value) { return /^(#[0-9a-f]{3,8}|rgba?\(|[a-z]+$)/i.test(value); });
-              var color = dataColor || source.color;
+              var color = source.id.indexOf('rdtr-') === 0 ? rdtrColor(feature, source.color) : source.color;
               return { color: color, weight: 1.6, opacity: 0.95, fillColor: color, fillOpacity: 0.48, className: 'rdtr-malang-feature', interactive: true };
             },
-            pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, { radius: 5, color: source.color, fillColor: '#fff', fillOpacity: 1, weight: 2.5, className: 'rdtr-malang-feature', interactive: true }); },
+            pointToLayer: function (feature, latlng) { var color = source.id.indexOf('rdtr-') === 0 ? rdtrColor(feature, source.color) : source.color; return L.circleMarker(latlng, { radius: 5, color: color, fillColor: '#fff', fillOpacity: 1, weight: 2.5, className: 'rdtr-malang-feature', interactive: true }); },
             onEachFeature: function (feature, layer) {
               var props = feature && feature.properties || {};
               var titleText = featureLabel(props);
