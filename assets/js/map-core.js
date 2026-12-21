@@ -4568,7 +4568,7 @@ const SAWAH_COLOR = '#87cf15';
   var RTRW_WMS_URL = 'https://portaldata.kkp.go.id/gis/wms';
   var RTRW_WMS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   var RTRW_WMS_PREFIX = 'data_spasial_dasar:';
-  var rtrwLayer = null;
+  var rtrwLayers = Object.create(null);
   var activeRtrwLayerName = RTRW_WMS_PREFIX + 'RTRW_Kab1';
   var rtrwLayerCatalogPromise = null;
   var rtrwLayerCatalog = [];
@@ -4592,38 +4592,55 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   function updateRtrwLegendImage(layerName) {
-    var image = document.getElementById('rtrw-sheet-legend-image');
-    if (!image) return;
-    var params = new URLSearchParams({
-      service: 'WMS', version: '1.3.0', request: 'GetLegendGraphic',
-      format: 'image/png', layer: layerName,
-      legend_options: 'fontName:Arial;fontSize:12;forceLabels:on;dpi:120'
+    var container = document.getElementById('rtrw-sheet-legend-list');
+    if (!container) return;
+    var visible = rtrwLayerCatalog.filter(function (item) { return rtrwLayers[item.name] && map.hasLayer(rtrwLayers[item.name]); });
+    container.innerHTML = '';
+    if (!visible.length) {
+      var empty = document.createElement('p');
+      empty.className = 'gi-muted';
+      empty.textContent = 'Aktifkan layer RTRW untuk melihat legendanya.';
+      container.appendChild(empty);
+      return;
+    }
+    visible.forEach(function (item) {
+      var entry = document.createElement('section');
+      entry.className = 'rtrw-wms-legend-entry';
+      var title = document.createElement('strong');
+      title.textContent = item.title || rtrwLayerLabel(item.name);
+      var image = document.createElement('img');
+      image.alt = 'Legenda ' + title.textContent;
+      image.onerror = function () {
+        var unavailable = document.createElement('p');
+        unavailable.className = 'gi-muted';
+        unavailable.textContent = 'Legenda layer ini tidak tersedia.';
+        image.replaceWith(unavailable);
+      };
+      var params = new URLSearchParams({
+        service: 'WMS', version: '1.3.0', request: 'GetLegendGraphic',
+        format: 'image/png', layer: item.name,
+        legend_options: 'fontName:Arial;fontSize:12;forceLabels:on;dpi:120'
+      });
+      image.src = RTRW_WMS_URL + '?' + params.toString();
+      entry.appendChild(title);
+      entry.appendChild(image);
+      container.appendChild(entry);
     });
-    image.hidden = false;
-    image.dataset.loaded = '';
-    if (image.nextElementSibling) image.nextElementSibling.hidden = true;
-    image.onload = function () { image.dataset.loaded = 'true'; };
-    image.onerror = function () {
-      image.hidden = true;
-      if (image.nextElementSibling) image.nextElementSibling.hidden = false;
-    };
-    image.src = RTRW_WMS_URL + '?' + params.toString();
   }
 
-  function setRtrwLayer(layerName) {
+  function setRtrwLayer(layerName, visible) {
     if (!layerName || !/^data_spasial_dasar:RTRW_/i.test(layerName)) return;
     activeRtrwLayerName = layerName;
     window.activeRtrwWmsLayer = activeRtrwLayerName;
-    var wasVisible = !!(rtrwLayer && map.hasLayer(rtrwLayer));
-    if (wasVisible) map.removeLayer(rtrwLayer);
-    rtrwLayer = L.tileLayer.wms(RTRW_WMS_URL, {
-      layers: activeRtrwLayerName,
-      styles: '', format: 'image/png', transparent: true, version: '1.3.0',
+    if (!rtrwLayers[layerName]) rtrwLayers[layerName] = L.tileLayer.wms(RTRW_WMS_URL, {
+      layers: layerName, styles: '', format: 'image/png', transparent: true, version: '1.3.0',
       crs: L.CRS.EPSG3857, tileSize: 256, maxZoom: 19, attribution: 'KKP Portal Data'
     });
-    if (wasVisible) rtrwLayer.addTo(map);
+    var layer = rtrwLayers[layerName];
+    if (visible && !map.hasLayer(layer)) layer.addTo(map);
+    if (!visible && map.hasLayer(layer)) map.removeLayer(layer);
     var selectedLayer = rtrwLayerCatalog.find(function (item) { return item.name === activeRtrwLayerName; });
-    if (wasVisible && selectedLayer && selectedLayer.bounds && selectedLayer.bounds.isValid()) {
+    if (visible && selectedLayer && selectedLayer.bounds && selectedLayer.bounds.isValid()) {
       map.flyToBounds(selectedLayer.bounds, { padding: [28, 28], maxZoom: 15, duration: 0.8 });
     }
     updateRtrwLegendImage(activeRtrwLayerName);
@@ -4632,40 +4649,66 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   function renderRtrwLayerCatalog(layers) {
-    var select = document.getElementById('rtrw-layer-select');
-    var status = document.getElementById('rtrw-layer-status');
-    if (!select) return;
     rtrwLayerCatalog = layers;
     var names = layers.map(function (item) { return item.name; });
+    if (!names.includes(activeRtrwLayerName)) activeRtrwLayerName = names.includes(RTRW_WMS_PREFIX + 'RTRW_Kab1') ? RTRW_WMS_PREFIX + 'RTRW_Kab1' : names[0];
+    var list = document.getElementById('rtrwLayerList');
+    if (!list) return;
+    list.innerHTML = '';
     var groups = ['Nasional', 'Provinsi', 'Kabupaten/kota', 'Lainnya'];
-    select.innerHTML = '';
     groups.forEach(function (groupName) {
       var groupLayers = layers.filter(function (item) { return rtrwLayerGroup(item.name) === groupName; });
       if (!groupLayers.length) return;
-      var group = document.createElement('optgroup');
-      group.label = groupName;
+      var details = document.createElement('details');
+      details.className = 'rtrw-layer-group';
+      details.open = groupName === 'Kabupaten/kota';
+      var summary = document.createElement('summary');
+      summary.textContent = groupName + ' (' + groupLayers.length + ')';
+      details.appendChild(summary);
       groupLayers.forEach(function (item) {
-        var option = document.createElement('option');
-        option.value = item.name;
-        option.textContent = item.title || rtrwLayerLabel(item.name);
-        group.appendChild(option);
+        var label = document.createElement('label');
+        label.className = 'rtrw-layer-option';
+        var input = document.createElement('input');
+        input.type = 'checkbox';
+        input.dataset.rtrwLayer = item.name;
+        input.checked = !!(rtrwLayers[item.name] && map.hasLayer(rtrwLayers[item.name]));
+        input.setAttribute('aria-label', 'Tampilkan ' + (item.title || rtrwLayerLabel(item.name)));
+        var text = document.createElement('span');
+        text.textContent = item.title || rtrwLayerLabel(item.name);
+        label.appendChild(input);
+        label.appendChild(text);
+        details.appendChild(label);
+        input.addEventListener('change', function () {
+          if (input.checked) {
+            setRtrwLayer(item.name, true);
+          } else {
+            setRtrwLayer(item.name, false);
+            var visible = layers.filter(function (candidate) { return rtrwLayers[candidate.name] && map.hasLayer(rtrwLayers[candidate.name]); });
+            activeRtrwLayerName = visible.length ? visible[visible.length - 1].name : RTRW_WMS_PREFIX + 'RTRW_Kab1';
+            window.activeRtrwWmsLayer = activeRtrwLayerName;
+            updateRtrwLegendImage(activeRtrwLayerName);
+            if (window.GeoIntel && typeof window.GeoIntel.refreshRtrw === 'function') window.GeoIntel.refreshRtrw();
+          }
+          var quickButton = document.getElementById('qlRtrw');
+          var anyVisible = layers.some(function (candidate) { return rtrwLayers[candidate.name] && map.hasLayer(rtrwLayers[candidate.name]); });
+          if (quickButton) quickButton.classList.toggle('active', anyVisible);
+        });
       });
-      select.appendChild(group);
+      list.appendChild(details);
     });
-    if (!names.includes(activeRtrwLayerName)) activeRtrwLayerName = names.includes(RTRW_WMS_PREFIX + 'RTRW_Kab1') ? RTRW_WMS_PREFIX + 'RTRW_Kab1' : names[0];
-    select.value = activeRtrwLayerName;
-    if (status) {
-      var provinceCount = names.filter(function (name) { return rtrwLayerGroup(name) === 'Provinsi'; }).length;
-      var nationalCount = names.filter(function (name) { return rtrwLayerGroup(name) === 'Nasional'; }).length;
-      var kabupatenCount = names.filter(function (name) { return rtrwLayerGroup(name) === 'Kabupaten/kota'; }).length;
-      status.textContent = names.length + ' layer tersedia: ' + nationalCount + ' nasional, ' + provinceCount + ' provinsi, ' + kabupatenCount + ' kabupaten/kota.';
-    }
-    if (rtrwLayer) setRtrwLayer(activeRtrwLayerName);
-    else updateRtrwLegendImage(activeRtrwLayerName);
+    updateRtrwLegendImage(activeRtrwLayerName);
+  }
+
+  function syncRtrwLayerControls() {
+    var list = document.getElementById('rtrwLayerList');
+    if (!list) return;
+    Array.prototype.forEach.call(list.querySelectorAll('input[data-rtrw-layer]'), function (input) {
+      var layer = rtrwLayers[input.dataset.rtrwLayer];
+      input.checked = !!(layer && map.hasLayer(layer));
+    });
   }
 
   function loadRtrwLayerCatalog() {
-    var status = document.getElementById('rtrw-layer-status');
     if (rtrwLayerCatalogPromise) return rtrwLayerCatalogPromise;
     var target = RTRW_WMS_URL + '?service=WMS&request=GetCapabilities&version=1.3.0';
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -4705,8 +4748,8 @@ const SAWAH_COLOR = '#87cf15';
       renderRtrwLayerCatalog(layers);
       return layers;
     }).catch(function () {
-      if (status) status.textContent = 'Daftar layer KKP belum dapat dimuat. RTRW Kabupaten/Kota tetap tersedia.';
       rtrwLayerCatalogPromise = null;
+      renderRtrwLayerCatalog([{ name: RTRW_WMS_PREFIX + 'RTRW_Kab1', title: 'RTRW Kabupaten/Kota', bounds: null }]);
       return [];
     }).finally(function () {
       if (timeout) clearTimeout(timeout);
@@ -4718,11 +4761,6 @@ const SAWAH_COLOR = '#87cf15';
     var sheet = document.getElementById('rtrw-legend-sheet');
     if (!sheet || !window.SheetDrag) return;
     if (show) {
-      var select = document.getElementById('rtrw-layer-select');
-      if (select && !select.dataset.bound) {
-        select.addEventListener('change', function () { setRtrwLayer(select.value); });
-        select.dataset.bound = 'true';
-      }
       loadRtrwLayerCatalog();
       updateRtrwLegendImage(activeRtrwLayerName);
       window.SheetDrag.buka('rtrw-legend');
@@ -4749,19 +4787,23 @@ const SAWAH_COLOR = '#87cf15';
 
   function toggleRtrwLayer(show) {
     if (show) {
-      if (!rtrwLayer) setRtrwLayer(activeRtrwLayerName);
-      if (!map.hasLayer(rtrwLayer)) rtrwLayer.addTo(map);
+      var visibleNames = Object.keys(rtrwLayers).filter(function (name) { return map.hasLayer(rtrwLayers[name]); });
+      if (!visibleNames.length) setRtrwLayer(activeRtrwLayerName, true);
       var selectedLayer = rtrwLayerCatalog.find(function (item) { return item.name === activeRtrwLayerName; });
       if (selectedLayer && selectedLayer.bounds && selectedLayer.bounds.isValid()) map.flyToBounds(selectedLayer.bounds, { padding: [28, 28], maxZoom: 15, duration: 0.8 });
       updateRtrwLegendSheet(true);
-    } else if (rtrwLayer && map.hasLayer(rtrwLayer)) {
-      map.removeLayer(rtrwLayer);
+    } else {
+      Object.keys(rtrwLayers).forEach(function (name) {
+        if (map.hasLayer(rtrwLayers[name])) map.removeLayer(rtrwLayers[name]);
+      });
       updateRtrwLegendSheet(false);
     }
+    syncRtrwLayerControls();
   }
 
   function rtrwGetFeatureInfo(event) {
-    if (!rtrwLayer || !map.hasLayer(rtrwLayer) || !event || !event.latlng) return;
+    var activeLayer = rtrwLayers[activeRtrwLayerName];
+    if (!activeLayer || !map.hasLayer(activeLayer) || !event || !event.latlng) return;
     var requestId = ++rtrwFeatureInfoRequest;
     var size = map.getSize();
     var point = map.latLngToContainerPoint(event.latlng, map.getZoom());
@@ -6837,7 +6879,7 @@ const SAWAH_COLOR = '#87cf15';
           var isOn = false;
           if (c.fn === toggleViirsNoaa20Layer) isOn = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
           else if (c.fn === toggleEcmwfFireLayer) isOn = !!(ecmwfFireLayer && map.hasLayer(ecmwfFireLayer));
-          else if (c.fn === toggleRtrwLayer) isOn = !!(rtrwLayer && map.hasLayer(rtrwLayer));
+          else if (c.fn === toggleRtrwLayer) isOn = Object.keys(rtrwLayers).some(function (name) { return map.hasLayer(rtrwLayers[name]); });
           else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
           else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
           else if (btnId === 'qlTransportasi') isOn = (typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())))) || !!(document.getElementById('geotransLayerMaster') && document.getElementById('geotransLayerMaster').checked);
@@ -6875,7 +6917,7 @@ const SAWAH_COLOR = '#87cf15';
             var isOn = false;
             if (c.fn === toggleViirsNoaa20Layer) isOn = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
             else if (c.fn === toggleEcmwfFireLayer) isOn = !!(ecmwfFireLayer && map.hasLayer(ecmwfFireLayer));
-            else if (c.fn === toggleRtrwLayer) isOn = !!(rtrwLayer && map.hasLayer(rtrwLayer));
+            else if (c.fn === toggleRtrwLayer) isOn = Object.keys(rtrwLayers).some(function (name) { return map.hasLayer(rtrwLayers[name]); });
             else if (c.fn === toggleHujanLayer) isOn = typeof isHujanLayerActive === 'function' && isHujanLayerActive();
             else if (btnId === 'qlProvinsi') isOn = typeof isProvinceBoundaryActive === 'function' && isProvinceBoundaryActive();
             else if (btnId === 'qlTransportasi') isOn = (typeof window.isTransjakartaActive === 'function' ? window.isTransjakartaActive() : (typeof window.isTransjakartaJalurActive === 'function' && (window.isTransjakartaJalurActive() || (typeof window.isTransjakartaHalteActive === 'function' && window.isTransjakartaHalteActive())))) || !!(document.getElementById('geotransLayerMaster') && document.getElementById('geotransLayerMaster').checked);

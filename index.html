@@ -549,12 +549,12 @@
 
     <!-- QUICK ACCESS LAYER TOOLBAR -->
     <div class="quick-layer-bar" id="quickLayerBar">
-      <button type="button" class="ql-btn" id="qlRtrw" title="Rencana Tata Ruang Wilayah Kabupaten">
+      <button type="button" class="ql-btn" id="qlRtrw" title="Tata Ruang">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 6.5 8 4l8 2.5L21 4v13.5L16 20l-8-2.5L3 20z"/>
           <path d="M8 4v13.5M16 6.5V20"/>
         </svg>
-        <span>RTRW</span>
+        <span>TATA RUANG</span>
         <span class="ql-badge">NEW</span>
       </button>
       <button type="button" class="ql-btn" id="qlHotspot" title="SiPongi Hotspot Karhutla">
@@ -669,6 +669,7 @@
         <span>Perairan</span>
       </button>
     </div>
+
     <button type="button" class="quick-layer-refresh" id="quickLayerRefresh" title="Muat ulang peta TomTom" aria-label="Muat ulang peta TomTom" hidden>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"/><path d="M19.1 15a8 8 0 0 1-13.2 2L4 12"/>
@@ -992,7 +993,7 @@
       <div class="rtrw-sheet-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel legenda RTRW"></div>
       <div class="rtrw-sheet-handle"></div>
       <div class="rtrw-sheet-head">
-        <div class="rtrw-sheet-title" onclick="if(document.getElementById('rtrw-legend-sheet').classList.contains('sheet-minimized')) restoreRtrwLegendSheet()">RTRW<span>Rencana Tata Ruang Wilayah</span></div>
+        <div class="rtrw-sheet-title" onclick="if(document.getElementById('rtrw-legend-sheet').classList.contains('sheet-minimized')) restoreRtrwLegendSheet()">Tata Ruang</div>
         <div class="rtrw-sheet-actions">
           <button type="button" class="rtrw-sheet-minimize" aria-label="Minimalkan legenda RTRW" title="Minimalkan legenda RTRW" onclick="minimizeRtrwLegendSheet()">−</button>
           <button type="button" class="rtrw-sheet-close" aria-label="Tutup legenda RTRW" title="Tutup legenda RTRW" onclick="closeRtrwLegendSheet()">&times;</button>
@@ -1000,17 +1001,31 @@
       </div>
       <div class="rtrw-sheet-body">
         <div class="rtrw-layer-picker">
-          <label for="rtrw-layer-select">Cari Layer RTRW</label>
-          <select id="rtrw-layer-select" aria-describedby="rtrw-layer-status"><option value="data_spasial_dasar:RTRW_Kab1">RTRW Kabupaten/Kota</option></select>
-          <p id="rtrw-layer-status" aria-live="polite">Memuat daftar layer RTRW dari Portal Data KKP...</p>
+          <strong class="rtrw-layer-list-title">Layer RTRW</strong>
+          <div id="rtrwLayerList" class="rtrw-layer-list" aria-live="polite"><p>Memuat layer RTRW…</p></div>
         </div>
-        <div class="rtrw-sheet-data" data-rtrw-sheet-data aria-live="polite"><h3>Data pada titik terpilih</h3><p class="gi-muted">Pilih lokasi pada peta untuk melihat atribut RTRW.</p></div>
+        <div class="rtrw-sheet-data" data-rtrw-sheet-data aria-live="polite"><h3>Data RTRW pada titik terpilih</h3><p class="gi-muted">Pilih lokasi pada peta untuk melihat atribut RTRW.</p></div>
+        <section id="rdtrMalangSection" class="rdtr-malang-section" aria-labelledby="rdtrMalangTitle">
+          <div class="rdtr-malang-section-head">
+            <h3 id="rdtrMalangTitle">Tata Ruang Kabupaten Malang</h3>
+            <p>Aktifkan RDTR, RTRW, atau layer perlindungan lahan EPORA. Klik bidang pada peta untuk melihat atributnya.</p>
+          </div>
+          <div id="rdtrMalangLayers" class="rdtr-malang-layers"></div>
+          <p id="rdtrMalangStatus" class="rdtr-malang-status" aria-live="polite">Pilih data yang ingin ditampilkan.</p>
+        </section>
         <div class="gi-rtrw-legend">
-          <b>Legenda</b>
-          <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Garis merah dan arsiran kuning menandai polygon RTRW yang dipilih dari informasi lokasi.</span></div>
-          <div class="gi-rtrw-legend-image-wrap"><img id="rtrw-sheet-legend-image" alt="Legenda resmi RTRW dari Portal Data KKP"><p class="gi-muted" hidden>Legenda KKP tidak tersedia saat ini.</p></div>
-          <small>Warna dan kategori mengikuti tampilan pada peta.</small>
-          <span class="gi-source">Sumber: Portal Data KKP</span>
+          <b>Legenda Tata Ruang</b>
+          <section class="rtrw-legend-block">
+            <h3>RTRW</h3>
+            <div class="gi-rtrw-legend-key"><i aria-hidden="true"></i><span>Legenda mengikuti layer RTRW yang sedang ditampilkan.</span></div>
+            <div id="rtrw-sheet-legend-list" class="gi-rtrw-legend-image-wrap" aria-live="polite"><p class="gi-muted">Aktifkan layer RTRW untuk melihat legendanya.</p></div>
+            <span class="gi-source">Sumber: Portal Data KKP</span>
+          </section>
+          <details class="rdtr-malang-legend rtrw-legend-block">
+            <summary>RDTR Kabupaten Malang</summary>
+            <p class="rdtr-malang-legend-note">Warna bidang menunjukkan kategori pemanfaatan ruang. Isi legenda dapat berbeda menurut wilayah RDTR.</p>
+            <div id="rdtrMalangOfficialLegend" class="rdtr-malang-official-legend"></div>
+          </details>
         </div>
       </div>
     </div>
@@ -4801,6 +4816,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/likuifaksi.js"></script>
   <script src="assets/js/karst.js"></script>
   <script src="assets/js/concessions-layer.js"></script>
+  <script src="assets/js/rdtr-malang-layer.js?v=20261221"></script>
   <script src="assets/js/geopangan.js?v=20261218-inflasi-bps-seri-chart"></script>
   <script src="assets/js/geofarm-dasimetri.js?v=4"></script>
   <script src="assets/js/sp2kp-geopangan.js"></script>
