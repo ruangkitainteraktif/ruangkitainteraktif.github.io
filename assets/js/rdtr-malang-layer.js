@@ -17,6 +17,9 @@
     { id: 'lbs', label: 'LBS', name: 'LBS', url: 'https://epora.malangkab.go.id/frontend/data/peta_lbs', color: '#2196b2' }
   ];
   var layers = {};
+  var corsProxy = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
+  var cacheDatabasePromise = null;
+  var cacheMaxAge = 7 * 24 * 60 * 60 * 1000;
   var selectedFeatureLayer = null;
   var selectedFeatureColor = null;
   var categoryColors = {
@@ -97,6 +100,67 @@
     var entries = Object.keys(properties).filter(function (key) { return properties[key] != null && String(properties[key]).trim() !== ''; });
     info.innerHTML = '<h4>' + escapeHtml(featureLabel(properties)) + '</h4><p>' + escapeHtml(sourceLabel) + '</p>' +
       (entries.length ? '<dl>' + entries.map(function (key) { return '<div><dt>' + escapeHtml(key) + '</dt><dd>' + escapeHtml(properties[key]) + '</dd></div>'; }).join('') + '</dl>' : '<p>Atribut bidang tidak tersedia.</p>');
+  }
+
+  function openCacheDatabase() {
+    if (cacheDatabasePromise) return cacheDatabasePromise;
+    cacheDatabasePromise = new Promise(function (resolve) {
+      if (!window.indexedDB) return resolve(null);
+      var request = window.indexedDB.open('ruangkita-epora-layers', 1);
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains('datasets')) db.createObjectStore('datasets', { keyPath: 'url' });
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { resolve(null); };
+      request.onblocked = function () { resolve(null); };
+    });
+    return cacheDatabasePromise;
+  }
+
+  function readCachedJson(url) {
+    return openCacheDatabase().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        var request = db.transaction('datasets', 'readonly').objectStore('datasets').get(url);
+        request.onsuccess = function () { resolve(request.result || null); };
+        request.onerror = function () { resolve(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function writeCachedJson(url, payload) {
+    return openCacheDatabase().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        var transaction = db.transaction('datasets', 'readwrite');
+        transaction.objectStore('datasets').put({ url: url, payload: payload, savedAt: Date.now() });
+        transaction.oncomplete = resolve;
+        transaction.onerror = resolve;
+        transaction.onabort = resolve;
+      });
+    }).catch(function () {});
+  }
+
+  function fetchJson(url) {
+    function request(target) {
+      return fetch(target, { headers: { Accept: 'application/json' } }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      });
+    }
+    return readCachedJson(url).then(function (cached) {
+      if (cached && Date.now() - cached.savedAt < cacheMaxAge) return cached.payload;
+      return request(url).catch(function (directError) {
+        return request(corsProxy + encodeURIComponent(url)).catch(function (proxyError) {
+          if (cached && cached.payload) return cached.payload;
+          throw new Error('EPORA tidak dapat diakses langsung maupun melalui proxy. ' + (proxyError.message || directError.message || 'Periksa koneksi.'));
+        });
+      }).then(function (payload) {
+        writeCachedJson(url, payload);
+        return payload;
+      });
+    });
   }
 
   function init() {
@@ -203,10 +267,7 @@
         }
         input.disabled = true;
         status.textContent = 'Memuat ' + source.label + ' dari EPORA...';
-        fetch(source.url, { headers: { Accept: 'application/json' } }).then(function (response) {
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          return response.json();
-        }).then(function (payload) {
+        fetchJson(source.url).then(function (payload) {
           var data = geoJsonFrom(payload, 0);
           if (!data) throw new Error('Respons tidak berisi GeoJSON yang dapat ditampilkan.');
           var featureCount = data.type === 'FeatureCollection' ? (data.features || []).length : 1;
