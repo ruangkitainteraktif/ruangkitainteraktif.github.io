@@ -4567,12 +4567,62 @@ const SAWAH_COLOR = '#87cf15';
 
   var RTRW_WMS_URL = 'https://portaldata.kkp.go.id/gis/wms';
   var RTRW_WMS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
+  var RTRW_LOCAL_CATALOG_URL = 'assets/data/kkp/rtrw_layers.json';
   var RTRW_WMS_PREFIX = 'data_spasial_dasar:';
+  var RTRW_LOCAL_PROVINCES = [
+    ['Aceh', 'Aceh'], ['Sumatera_Utara', 'Sumatera Utara'], ['Sumatera_Barat', 'Sumatera Barat'], ['Riau', 'Riau'], ['Jambi', 'Jambi'], ['Sumatera_Selatan', 'Sumatera Selatan'], ['Bengkulu', 'Bengkulu'], ['Lampung', 'Lampung'],
+    ['Kepulauan_Bangka_Belitung', 'Kepulauan Bangka Belitung'], ['Kepulauan_Riau', 'Kepulauan Riau'], ['DKI_Jakarta', 'DKI Jakarta'], ['Jawa_Barat', 'Jawa Barat'], ['Jawa_Tengah', 'Jawa Tengah'], ['DI_Yogyakarta', 'DI Yogyakarta'], ['Jawa_Timur', 'Jawa Timur'], ['Banten', 'Banten'],
+    ['Bali', 'Bali'], ['Nusa_Tenggara_Barat', 'Nusa Tenggara Barat'], ['Nusa_Tenggara_Timur', 'Nusa Tenggara Timur'], ['Kalimantan_Barat', 'Kalimantan Barat'], ['Kalimantan_Tengah', 'Kalimantan Tengah'], ['Kalimantan_Selatan', 'Kalimantan Selatan'], ['Kalimantan_Timur', 'Kalimantan Timur'], ['Kalimantan_Utara', 'Kalimantan Utara'],
+    ['Sulawesi_Utara', 'Sulawesi Utara'], ['Sulawesi_Tengah', 'Sulawesi Tengah'], ['Sulawesi_Selatan', 'Sulawesi Selatan'], ['Sulawesi_Tenggara', 'Sulawesi Tenggara'], ['Gorontalo', 'Gorontalo'], ['Sulawesi_Barat', 'Sulawesi Barat'], ['Maluku', 'Maluku'], ['Maluku_Utara', 'Maluku Utara'],
+    ['Papua', 'Papua'], ['Papua_Barat', 'Papua Barat'], ['Papua_Selatan', 'Papua Selatan'], ['Papua_Tengah', 'Papua Tengah'], ['Papua_Pegunungan', 'Papua Pegunungan'], ['Papua_Barat_Daya', 'Papua Barat Daya']
+  ];
+  var RTRW_LOCAL_PROVINCE_BOUNDS = {
+    'Aceh': [95.0104, 2.0057, 98.2863, 6.0763], 'Sumatera Utara': [97.0605, -0.6339, 100.4171, 4.2978], 'Sumatera Barat': [98.5981, -4.0144, 101.8908, 0.8998],
+    'Riau': [100.0266, -1.1154, 103.7988, 2.919], 'Jambi': [101.1294, -2.7694, 104.484, -0.7374], 'Sumatera Selatan': [102.0691, -4.9481, 106.23, -1.6326],
+    'Bengkulu': [101.0256, -5.5131, 103.7574, -2.2875], 'Lampung': [103.5968, -6.1644, 105.9123, -3.7311], 'Kepulauan Bangka Belitung': [105.1127, -3.8024, 108.8477, -1.501],
+    'Kepulauan Riau': [103.2858, -1.2744, 109.1673, 4.7936], 'DKI Jakarta': [106.3834, -6.3701, 106.9722, -5.1844], 'Jawa Barat': [106.3758, -7.8192, 108.8406, -5.9196],
+    'Jawa Tengah': [108.5567, -8.2082, 111.6897, -5.7291], 'DI Yogyakarta': [110.0104, -8.1986, 110.8284, -7.5704], 'Jawa Timur': [110.9065, -8.7731, 116.2686, -5.0477],
+    'Banten': [105.0999, -7.0127, 106.7773, -5.8082], 'Bali': [114.4338, -8.8454, 115.7123, -8.0665], 'Nusa Tenggara Barat': [115.8236, -9.1046, 119.3358, -8.088],
+    'Nusa Tenggara Timur': [118.9315, -11.0035, 125.1874, -8.0651], 'Kalimantan Barat': [108.6015, -3.0673, 114.1931, 2.0583], 'Kalimantan Tengah': [110.7483, -3.5405, 115.8523, 0.7856],
+    'Kalimantan Selatan': [114.3506, -4.9342, 116.548, -1.3184], 'Kalimantan Timur': [113.84, -2.3927, 118.9885, 2.6128], 'Kalimantan Utara': [114.5961, 1.1199, 117.9713, 4.4039],
+    'Sulawesi Utara': [123.1174, 0.296, 127.1622, 5.5635], 'Sulawesi Tengah': [119.4377, -3.6335, 124.1782, 1.373], 'Sulawesi Selatan': [117.0392, -7.7591, 121.836, -1.8974],
+    'Sulawesi Tenggara': [120.8698, -6.9097, 124.6141, -2.7829], 'Gorontalo': [121.1704, 0.3086, 123.5462, 1.0352], 'Sulawesi Barat': [117.2298, -3.5633, 119.871, -0.8571],
+    'Maluku': [125.726, -8.3418, 134.9046, -2.7282], 'Maluku Utara': [124.2867, -2.4697, 129.6537, 2.6372], 'Papua': [134.2997, -3.9456, 141, 0.9376],
+    'Papua Barat': [131.9619, -4.3087, 135.2271, -0.7159], 'Papua Selatan': [137.5561, -9.118, 141.0198, -4.6118], 'Papua Tengah': [134.6076, -5.2375, 138.2958, -2.4823],
+    'Papua Pegunungan': [137.5778, -5.2497, 141, -2.9904], 'Papua Barat Daya': [129.3094, -2.2843, 133.5096, 1.0788]
+  };
+  var RTRW_LOCAL_LAYER_CATALOG = [
+    { name: RTRW_WMS_PREFIX + 'RTRW_Indonesia', title: 'RTRW Indonesia', bounds: null },
+    { name: RTRW_WMS_PREFIX + 'RTRW_Kab1', title: 'RTRW Kabupaten/Kota', bounds: null }
+  ].concat(RTRW_LOCAL_PROVINCES.map(function (item) {
+    var bounds = RTRW_LOCAL_PROVINCE_BOUNDS[item[1]];
+    return { name: RTRW_WMS_PREFIX + 'RTRW_Provinsi_' + item[0], title: item[1], bounds: bounds ? L.latLngBounds([bounds[1], bounds[0]], [bounds[3], bounds[2]]) : null };
+  }));
   var rtrwLayers = Object.create(null);
   var activeRtrwLayerName = RTRW_WMS_PREFIX + 'RTRW_Kab1';
   var rtrwLayerCatalogPromise = null;
   var rtrwLayerCatalog = [];
   var rtrwFeatureInfoRequest = 0;
+
+  function showRtrwCatalogError(error) {
+    var list = document.getElementById('rtrwLayerList');
+    if (!list) return;
+    list.innerHTML = '';
+    var message = document.createElement('p');
+    message.className = 'gi-muted';
+    message.textContent = 'Katalog RTRW lokal gagal dibaca. ' + (error && error.message ? error.message : 'Muat ulang untuk mencoba lagi.');
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'rtrw-catalog-retry';
+    retry.textContent = 'Coba muat ulang';
+    retry.addEventListener('click', function () {
+      retry.disabled = true;
+      retry.textContent = 'Memuat layer RTRW…';
+      loadRtrwLayerCatalog();
+    });
+    list.appendChild(message);
+    list.appendChild(retry);
+  }
 
   function rtrwLayerGroup(name) {
     var shortName = name.replace(RTRW_WMS_PREFIX, '');
@@ -4710,49 +4760,30 @@ const SAWAH_COLOR = '#87cf15';
 
   function loadRtrwLayerCatalog() {
     if (rtrwLayerCatalogPromise) return rtrwLayerCatalogPromise;
-    var target = RTRW_WMS_URL + '?service=WMS&request=GetCapabilities&version=1.3.0';
-    var controller = typeof AbortController === 'function' ? new AbortController() : null;
-    var timeout = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
-    rtrwLayerCatalogPromise = fetch(RTRW_WMS_PROXY + encodeURIComponent(target), controller ? { signal: controller.signal } : undefined).then(function (response) {
+    rtrwLayerCatalogPromise = fetch(RTRW_LOCAL_CATALOG_URL, { cache: 'no-store' }).then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.text();
-    }).then(function (xmlText) {
-      var xml = new DOMParser().parseFromString(xmlText, 'text/xml');
-      if (xml.querySelector('parsererror') || xml.documentElement.localName === 'ServiceExceptionReport') throw new Error('Dokumen GetCapabilities tidak valid.');
-      var layerNodes = Array.prototype.slice.call(xml.getElementsByTagNameNS ? xml.getElementsByTagNameNS('*', 'Layer') : xml.getElementsByTagName('Layer'));
-      var layers = layerNodes.map(function (node) {
-        var directChild = function (parent, localName) {
-          return Array.prototype.find.call(parent.children || [], function (child) { return child.localName === localName || child.nodeName === localName; }) || null;
-        };
-        var nameNode = directChild(node, 'Name');
-        var titleNode = directChild(node, 'Title');
-        var bbox = directChild(node, 'EX_GeographicBoundingBox');
-        var bounds = null;
-        if (bbox) {
-          var westNode = directChild(bbox, 'westBoundLongitude');
-          var eastNode = directChild(bbox, 'eastBoundLongitude');
-          var southNode = directChild(bbox, 'southBoundLatitude');
-          var northNode = directChild(bbox, 'northBoundLatitude');
-          var west = Number(westNode && westNode.textContent);
-          var east = Number(eastNode && eastNode.textContent);
-          var south = Number(southNode && southNode.textContent);
-          var north = Number(northNode && northNode.textContent);
-          if ([west, east, south, north].every(Number.isFinite)) bounds = L.latLngBounds([south, west], [north, east]);
-        }
-        var name = (nameNode && nameNode.textContent || '').trim();
-        return { name: name, title: (titleNode && titleNode.textContent || '').trim(), bounds: bounds };
-      }).filter(function (item, index, all) {
-        return /^data_spasial_dasar:RTRW_/i.test(item.name) && all.findIndex(function (other) { return other.name === item.name; }) === index;
-      }).sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); });
-      if (!layers.length) throw new Error('Tidak ada layer RTRW pada GetCapabilities.');
+      return response.json();
+    }).then(function (catalog) {
+      var layers = Array.isArray(catalog && catalog.layers) ? catalog.layers : [];
+      layers = layers.filter(function (item) {
+        return item && /^data_spasial_dasar:RTRW_/i.test(item.name || '');
+      }).map(function (item) {
+        var bounds = Array.isArray(item.bounds) && item.bounds.length === 4 ? L.latLngBounds([item.bounds[1], item.bounds[0]], [item.bounds[3], item.bounds[2]]) : null;
+        return { name: item.name, title: item.title || rtrwLayerLabel(item.name), bounds: bounds };
+      });
+      if (!layers.length) throw new Error('Katalog lokal tidak memiliki layer RTRW.');
+      return layers;
+    }).catch(function (error) {
+      console.warn('[RTRW] Katalog JSON lokal tidak tersedia; memakai daftar tertanam:', error);
+      return RTRW_LOCAL_LAYER_CATALOG.slice();
+    }).then(function (layers) {
       renderRtrwLayerCatalog(layers);
       return layers;
-    }).catch(function () {
+    }).catch(function (error) {
       rtrwLayerCatalogPromise = null;
-      renderRtrwLayerCatalog([{ name: RTRW_WMS_PREFIX + 'RTRW_Kab1', title: 'RTRW Kabupaten/Kota', bounds: null }]);
+      rtrwLayerCatalog = [];
+      showRtrwCatalogError(error);
       return [];
-    }).finally(function () {
-      if (timeout) clearTimeout(timeout);
     });
     return rtrwLayerCatalogPromise;
   }

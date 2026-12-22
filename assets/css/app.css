@@ -19518,6 +19518,8 @@ body:is(
 .rtrw-layer-list-title { display: block; margin: 0 0 8px; color: var(--text-primary); font-size: 11px; }
 .rtrw-layer-list { display: grid; gap: 5px; max-height: min(42vh, 360px); overflow: auto; }
 .rtrw-layer-list > p { margin: 0; color: var(--text-secondary); font-size: 10px; }
+.rtrw-catalog-retry { justify-self: start; min-height: 32px; padding: 0 11px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+.rtrw-catalog-retry:disabled { opacity: .65; cursor: wait; }
 .rtrw-layer-group { border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
 .rtrw-layer-group > summary { min-height: 38px; padding: 10px; box-sizing: border-box; background: var(--bg-secondary); color: var(--text-primary); font-size: 10px; font-weight: 700; cursor: pointer; }
 .rtrw-layer-option { display: flex !important; align-items: center; gap: 9px; min-height: 42px; margin: 0 !important; padding: 6px 10px; border-top: 1px solid var(--border-color); cursor: pointer; }

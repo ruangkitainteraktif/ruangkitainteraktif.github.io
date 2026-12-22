@@ -1,0 +1,395 @@
+﻿{
+    "source":  "https://portaldata.kkp.go.id/gis/wms",
+    "updated":  "2026-12-22",
+    "note":  "Katalog lokal RTRW per provinsi. GetCapabilities tidak digunakan saat membuka katalog.",
+    "layers":  [
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Indonesia",
+                       "title":  "RTRW Indonesia"
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Aceh",
+                       "title":  "Aceh",
+                       "bounds":  [
+                                      95.0104,
+                                      2.0057,
+                                      98.2863,
+                                      6.0763
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sumatera_Utara",
+                       "title":  "Sumatera Utara",
+                       "bounds":  [
+                                      97.0605,
+                                      -0.6339,
+                                      100.4171,
+                                      4.2978
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sumatera_Barat",
+                       "title":  "Sumatera Barat",
+                       "bounds":  [
+                                      98.5981,
+                                      -4.0144,
+                                      101.8908,
+                                      0.8998
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Riau",
+                       "title":  "Riau",
+                       "bounds":  [
+                                      100.0266,
+                                      -1.1154,
+                                      103.7988,
+                                      2.919
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Jambi",
+                       "title":  "Jambi",
+                       "bounds":  [
+                                      101.1294,
+                                      -2.7694,
+                                      104.484,
+                                      -0.7374
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sumatera_Selatan",
+                       "title":  "Sumatera Selatan",
+                       "bounds":  [
+                                      102.0691,
+                                      -4.9481,
+                                      106.23,
+                                      -1.6326
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Bengkulu",
+                       "title":  "Bengkulu",
+                       "bounds":  [
+                                      101.0256,
+                                      -5.5131,
+                                      103.7574,
+                                      -2.2875
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Lampung",
+                       "title":  "Lampung",
+                       "bounds":  [
+                                      103.5968,
+                                      -6.1644,
+                                      105.9123,
+                                      -3.7311
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kepulauan_Bangka_Belitung",
+                       "title":  "Kepulauan Bangka Belitung",
+                       "bounds":  [
+                                      105.1127,
+                                      -3.8024,
+                                      108.8477,
+                                      -1.501
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kepulauan_Riau",
+                       "title":  "Kepulauan Riau",
+                       "bounds":  [
+                                      103.2858,
+                                      -1.2744,
+                                      109.1673,
+                                      4.7936
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_DKI_Jakarta",
+                       "title":  "DKI Jakarta",
+                       "bounds":  [
+                                      106.3834,
+                                      -6.3701,
+                                      106.9722,
+                                      -5.1844
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Jawa_Barat",
+                       "title":  "Jawa Barat",
+                       "bounds":  [
+                                      106.3758,
+                                      -7.8192,
+                                      108.8406,
+                                      -5.9196
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Jawa_Tengah",
+                       "title":  "Jawa Tengah",
+                       "bounds":  [
+                                      108.5567,
+                                      -8.2082,
+                                      111.6897,
+                                      -5.7291
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_DI_Yogyakarta",
+                       "title":  "DI Yogyakarta",
+                       "bounds":  [
+                                      110.0104,
+                                      -8.1986,
+                                      110.8284,
+                                      -7.5704
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Jawa_Timur",
+                       "title":  "Jawa Timur",
+                       "bounds":  [
+                                      110.9065,
+                                      -8.7731,
+                                      116.2686,
+                                      -5.0477
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Banten",
+                       "title":  "Banten",
+                       "bounds":  [
+                                      105.0999,
+                                      -7.0127,
+                                      106.7773,
+                                      -5.8082
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Bali",
+                       "title":  "Bali",
+                       "bounds":  [
+                                      114.4338,
+                                      -8.8454,
+                                      115.7123,
+                                      -8.0665
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Nusa_Tenggara_Barat",
+                       "title":  "Nusa Tenggara Barat",
+                       "bounds":  [
+                                      115.8236,
+                                      -9.1046,
+                                      119.3358,
+                                      -8.088
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Nusa_Tenggara_Timur",
+                       "title":  "Nusa Tenggara Timur",
+                       "bounds":  [
+                                      118.9315,
+                                      -11.0035,
+                                      125.1874,
+                                      -8.0651
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kalimantan_Barat",
+                       "title":  "Kalimantan Barat",
+                       "bounds":  [
+                                      108.6015,
+                                      -3.0673,
+                                      114.1931,
+                                      2.0583
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kalimantan_Tengah",
+                       "title":  "Kalimantan Tengah",
+                       "bounds":  [
+                                      110.7483,
+                                      -3.5405,
+                                      115.8523,
+                                      0.7856
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kalimantan_Selatan",
+                       "title":  "Kalimantan Selatan",
+                       "bounds":  [
+                                      114.3506,
+                                      -4.9342,
+                                      116.548,
+                                      -1.3184
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kalimantan_Timur",
+                       "title":  "Kalimantan Timur",
+                       "bounds":  [
+                                      113.84,
+                                      -2.3927,
+                                      118.9885,
+                                      2.6128
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Kalimantan_Utara",
+                       "title":  "Kalimantan Utara",
+                       "bounds":  [
+                                      114.5961,
+                                      1.1199,
+                                      117.9713,
+                                      4.4039
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sulawesi_Utara",
+                       "title":  "Sulawesi Utara",
+                       "bounds":  [
+                                      123.1174,
+                                      0.296,
+                                      127.1622,
+                                      5.5635
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sulawesi_Tengah",
+                       "title":  "Sulawesi Tengah",
+                       "bounds":  [
+                                      119.4377,
+                                      -3.6335,
+                                      124.1782,
+                                      1.373
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sulawesi_Selatan",
+                       "title":  "Sulawesi Selatan",
+                       "bounds":  [
+                                      117.0392,
+                                      -7.7591,
+                                      121.836,
+                                      -1.8974
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sulawesi_Tenggara",
+                       "title":  "Sulawesi Tenggara",
+                       "bounds":  [
+                                      120.8698,
+                                      -6.9097,
+                                      124.6141,
+                                      -2.7829
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Gorontalo",
+                       "title":  "Gorontalo",
+                       "bounds":  [
+                                      121.1704,
+                                      0.3086,
+                                      123.5462,
+                                      1.0352
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Sulawesi_Barat",
+                       "title":  "Sulawesi Barat",
+                       "bounds":  [
+                                      117.2298,
+                                      -3.5633,
+                                      119.871,
+                                      -0.8571
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Maluku",
+                       "title":  "Maluku",
+                       "bounds":  [
+                                      125.726,
+                                      -8.3418,
+                                      134.9046,
+                                      -2.7282
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Maluku_Utara",
+                       "title":  "Maluku Utara",
+                       "bounds":  [
+                                      124.2867,
+                                      -2.4697,
+                                      129.6537,
+                                      2.6372
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Papua",
+                       "title":  "Papua",
+                       "bounds":  [
+                                      134.2997,
+                                      -3.9456,
+                                      141,
+                                      0.9376
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Papua_Barat",
+                       "title":  "Papua Barat",
+                       "bounds":  [
+                                      131.9619,
+                                      -4.3087,
+                                      135.2271,
+                                      -0.7159
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Papua_Selatan",
+                       "title":  "Papua Selatan",
+                       "bounds":  [
+                                      137.5561,
+                                      -9.118,
+                                      141.0198,
+                                      -4.6118
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Papua_Tengah",
+                       "title":  "Papua Tengah",
+                       "bounds":  [
+                                      134.6076,
+                                      -5.2375,
+                                      138.2958,
+                                      -2.4823
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Papua_Pegunungan",
+                       "title":  "Papua Pegunungan",
+                       "bounds":  [
+                                      137.5778,
+                                      -5.2497,
+                                      141,
+                                      -2.9904
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Provinsi_Papua_Barat_Daya",
+                       "title":  "Papua Barat Daya",
+                       "bounds":  [
+                                      129.3094,
+                                      -2.2843,
+                                      133.5096,
+                                      1.0788
+                                  ]
+                   },
+                   {
+                       "name":  "data_spasial_dasar:RTRW_Kab1",
+                       "title":  "RTRW Kabupaten/Kota"
+                   }
+               ]
+}
