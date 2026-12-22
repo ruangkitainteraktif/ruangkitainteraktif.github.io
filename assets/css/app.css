@@ -15695,6 +15695,15 @@ details[open] > .gt-card-head::after {
 .pa-geocontext { display: grid; gap: 7px; margin: 3px 0; }
 .pa-geocontext-layer { padding: 7px 8px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-card); }
 .pa-geocontext-layer h4 { margin: 0 0 5px; color: var(--text-primary); font-size: 10px; }
+.pa-profile-area { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; margin: 0 0 7px; padding: 8px; border: 1px solid rgba(13, 148, 136, .24); border-radius: 7px; background: rgba(13, 148, 136, .06); }
+.pa-profile-area > span { color: var(--text-secondary); font-size: 9px; }
+.pa-profile-area > strong { grid-row: span 2; color: var(--text-primary); font-size: 14px; }
+.pa-profile-area > small { color: var(--text-secondary); font-size: 8px; }
+.pa-profile-list { display: grid; gap: 5px; margin: 0; }
+.pa-profile-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color); }
+.pa-profile-list dt { flex: 0 0 auto; color: var(--text-secondary); font-size: 9px; }
+.pa-profile-list dd { margin: 0; color: var(--text-primary); font-size: 10px; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+.pa-profile-note { margin: 6px 0; color: var(--text-secondary); font-size: 8px; line-height: 1.45; }
 .pa-farm-overlap { display: grid; gap: 5px; padding: 7px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); }
 .pa-farm-overlap.is-overlap { border-color: rgba(22, 163, 74, .32); background: rgba(22, 163, 74, .06); }
 .pa-farm-overlap.is-clear { border-color: rgba(100, 116, 139, .24); }

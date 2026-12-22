@@ -2683,6 +2683,57 @@
     return village;
   }
 
+  function loadGeoProfile(item) {
+    if (!item || item.geoProfileBusy) return;
+    const point = centroidOf(item.rings);
+    if (!point) {
+      item.geoProfileError = 'Titik tengah petak tidak dapat dihitung.';
+      render();
+      return;
+    }
+    item.geoProfileBusy = true;
+    item.geoProfileError = null;
+    render();
+    bmkgVillageAt(point).then(function (village) {
+      item.geoProfile = village;
+    }).catch(function (error) {
+      item.geoProfileError = error && error.message ? error.message : 'Profil wilayah tidak dapat dimuat.';
+    }).then(function () {
+      item.geoProfileBusy = false;
+      render();
+    });
+  }
+
+  function geoProfileSectionHtml(item) {
+    let body = '<div class="pa-profile-area"><span>Luas polygon</span><strong>' + fmt(item.areaHa, 2) + ' ha</strong><small>≈ ' + fmt(item.areaHa * 10000, 0) + ' m²</small></div>';
+    if (item.geoProfileBusy) {
+      body += '<div class="pa-block pa-block-muted"><span class="pa-spin"></span> Menentukan desa dan wilayah administrasi…</div>';
+    } else if (item.geoProfile) {
+      const profile = item.geoProfile;
+      const rows = [
+        ['Desa / kelurahan', profile.desa],
+        ['Kecamatan', profile.kecamatan],
+        ['Kabupaten / kota', profile.kabkota],
+        ['Provinsi', profile.provinsi]
+      ];
+      body += '<dl class="pa-profile-list">' + rows.map(function (row) {
+        return '<div><dt>' + row[0] + '</dt><dd>' + escapeHtml(row[1] || 'Tidak tersedia') + '</dd></div>';
+      }).join('') + '</dl>' +
+        (profile.kode ? '<div class="pa-meta">Kode wilayah: ' + escapeHtml(profile.kode) + '</div>' : '') +
+        '<p class="pa-profile-note">Nama wilayah mengikuti titik tengah polygon. Petak yang melintasi batas desa dapat mencakup wilayah lain.</p>';
+    } else {
+      body += '<p class="pa-note">Identifikasi desa, kecamatan, kabupaten / kota, dan provinsi dari titik tengah petak.</p>' +
+        (item.geoProfileError ? '<div class="pa-block pa-block-error">' + escapeHtml(item.geoProfileError) + '</div>' : '');
+    }
+    if (!item.geoProfile || item.geoProfileError) {
+      body += '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="geo-profile" data-pa-id="' + item.id + '"' +
+        (item.geoProfileBusy ? ' disabled' : '') + '>' + (item.geoProfileError ? 'Coba lagi' : 'Muat profil wilayah') + '</button>';
+    }
+    body += '<div class="pa-meta">Sumber nama administrasi: BMKG dan geocoding ArcGIS. Luas dihitung dari geometri polygon GeoFarm.</div>';
+    return '<div class="pa-section' + (isSectionCollapsed(item, 'profile') ? ' is-collapsed' : '') + '">' +
+      sectionHeadHtml(item, 'profile', 'Profil Wilayah') + '<div class="pa-section-body">' + body + '</div></div>';
+  }
+
   function bmkgWeatherIcon(description) {
     const text = String(description || '').toLowerCase();
     if (/petir/.test(text)) return '⛈️';
@@ -4208,6 +4259,7 @@
     if (!item.analyzed) return cardOpen + head + cardInfo + '</div>';
 
     return cardOpen + head + cardInfo +
+      geoProfileSectionHtml(item) +
       '<div class="pa-section' + (isSectionCollapsed(item, 'terrain') ? ' is-collapsed' : '') + '">' +
         sectionHeadHtml(item, 'terrain', 'Topografi', terrainEyeBtnHtml(item)) +
         '<div class="pa-section-body">' +
@@ -4786,7 +4838,7 @@
 
     // Section kembali ke keadaan tertutup seperti kartu baru, supaya hasil
     // yang baru tidak langsung memenuhi layar dengan section yang terbuka.
-    item.collapsed = { ndvi: false, terrain: false, soil: true, spectral: true, lst: true, air: true };
+    item.collapsed = { ndvi: false, profile: false, terrain: false, soil: true, spectral: true, lst: true, air: true };
 
     render();
     return true;
@@ -4887,6 +4939,11 @@
 
     if (action === 'lst') {
       runOptionalModule(item, optionalModules()[0]);
+      return;
+    }
+
+    if (action === 'geo-profile') {
+      loadGeoProfile(item);
       return;
     }
 
@@ -5457,7 +5514,7 @@
       // hitungan terpisah dari citra satelit, bukan bagian dari rantai
       // NDVI/topografi. Kalau ikut terbuka, kartu jadi padat dan tombolnya
       // terlihat tumpang tindih dengan tombol analisis citra.
-      collapsed: { ndvi: false, terrain: false, soil: true, spectral: true, lst: true, air: true },
+      collapsed: { ndvi: false, profile: false, terrain: false, soil: true, spectral: true, lst: true, air: true },
       ndvi: null,
       ndviError: null,
       ndviTrend: null,
@@ -5568,6 +5625,7 @@
       }
     }
     item.analyzeBusy = true;
+    if (!item.geoProfile && !item.geoProfileBusy) loadGeoProfile(item);
     render();
     analyzeItem(item)
       .then(function () { item.analyzed = true; })
@@ -5622,6 +5680,9 @@
     if (!item) return;
     item.rings = ringsFromLatLngs(layer.getLatLngs());
     item.bounds = boundsOf(item.rings);
+    if (typeof geoArea !== 'undefined' && geoArea.areaHaFromRings) item.areaHa = geoArea.areaHaFromRings(item.rings);
+    item.geoProfile = null;
+    item.geoProfileError = null;
     item.stale = true;
     render();
   };
