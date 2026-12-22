@@ -2675,6 +2675,7 @@
     #qlWind.active        { background: #0ea5e9; }
     #qlHujan.active       { background: #06b6d4; }
     #qlRtrw.active        { background: #4d7c0f; }
+    #qlGeoFarm.active     { background: #0f766e; }
     #qlRadar.active       { background: #059669; }
     #qlProvinsi.active    { background: #0d9488; }
     #qlSstAnomali.active  { background: #0284c7; }
@@ -8955,6 +8956,14 @@
         transform: translateY(100%);
       }
       .lg-sidebar.lg-sidebar-open, .pa-panel.pa-open, .al-sidebar.al-sidebar-open { transform: translateY(0); visibility: visible; }
+      /* Saat menggambar GeoFarm, sembunyikan bottom sheet hanya di mobile.
+         Kelas body dilepas ketika sesi selesai atau dibatalkan. */
+      body.geofarm-draw-active .pa-panel {
+        transform: translateY(100%);
+        visibility: hidden;
+        pointer-events: none;
+        display: none !important;
+      }
       .lg-sidebar.lg-sidebar-minimized,
       .al-sidebar.al-sidebar-minimized {
         top: auto; right: auto;         bottom: calc(98px + env(safe-area-inset-bottom, 0px)); left: 50%;
@@ -9155,11 +9164,25 @@
         height: calc(100dvh - var(--map-h, 50dvh) + var(--map-chrome, 0px));
         align-self: flex-start;
       }
+      /* The sheet normally shortens the map to leave room for its bottom
+         position. During GeoFarm drawing the sheet is fully hidden, so let
+         the map fill that space again. */
+      body.geofarm-draw-active #map {
+        height: 100dvh !important;
+        min-height: 100dvh;
+        align-self: stretch;
+      }
       /* Kontrol Leaflet di kiri-bawah ikut terangkat sebesar --map-chrome,
          karena tepi bawah kotak peta kini berada sejauh itu di belakang
          sheet. Tanpa ini kontrolnya tertutup sheet. */
       body.sheet-terbuka .leaflet-bottom.leaflet-left {
         bottom: calc(106px + var(--map-chrome, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      /* GeoFarm's sheet already covers the bottom navigation. Keep its draw
+         toolbar just above the sheet instead of reserving the nav's 106px. */
+      body.pa-panel-open:not(.pa-panel-minimized) .leaflet-bottom.leaflet-left {
+        bottom: calc(12px + var(--map-chrome, 0px) + env(safe-area-inset-bottom, 0px)) !important;
       }
 
       .leaflet-bottom.leaflet-left { bottom: calc(106px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -14833,6 +14856,74 @@ details[open] > .gt-card-head::after {
   padding: 2px 8px;
 }
 
+.pa-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+.pa-panel.pa-min .pa-body { display: none; }
+#polygonAnalysisSidebar .pa-list {
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow: visible;
+  padding: 12px 16px 16px;
+}
+.pa-promos {
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+.pa-promos .sheet-donation-banner { margin: 6px 0 8px; }
+.pa-promos .geofarm-analysis-adsense { margin: 0 0 8px; }
+.pa-panel.pa-min .pa-promos { display: none; }
+.pa-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+.pa-panel.pa-min .pa-quick-actions,
+.pa-panel.pa-min .pa-file-note,
+.pa-panel.pa-min .pa-upload-status { display: none; }
+.pa-tool-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.pa-tool-btn svg { flex: 0 0 auto; margin-top: 1px; }
+.pa-tool-btn span { display: grid; gap: 3px; min-width: 0; }
+.pa-tool-btn strong { font-size: 11px; line-height: 1.2; }
+.pa-tool-btn small { font-size: 9px; line-height: 1.35; opacity: .86; }
+.pa-tool-draw { background: #0891b2; }
+.pa-tool-draw:hover { background: #0e7490; }
+.pa-tool-upload { background: #d97706; }
+.pa-tool-upload:hover { background: #b45309; }
+.pa-tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pa-upload-status { margin: 8px 12px 0; flex-shrink: 0; }
+.pa-file-note {
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.pa-file-note summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.pa-file-note p { margin: 6px 0 0; line-height: 1.45; }
 .pa-list {
   display: flex;
   flex-direction: column;
@@ -15715,66 +15806,11 @@ details[open] > .gt-card-head::after {
 }
 .geofarm-upload-input { display: none; }
 
-/* â”€â”€ GeoFarm: tombol pemanggil sheet analisis â”€â”€
-   Sheet analisis tidak muncul otomatis begitu polygon dibuat, jadi tombol
-   inilah satu-satunya jalan membukanya. Tombolnya hidup di dalam tab ini,
-   bukan melayang di atas peta, supaya tidak menutupi peta dan tidak
-   bertabrakan dengan baris chip sheet lain di sisi bawah.
-
-   Warnanya hijau, berbeda dari dua tombol di atasnya: biru untuk "Buat
-   Polygon", amber untuk "Unggah Polygon". Tiga warna itu menandai kelompok
-   aksi yang berbeda, jadi urutannya terbaca sebagai langkah. */
-.geofarm-open-analysis-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 16px;
-  margin-bottom: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  border: 1.5px solid #16a34a;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #16a34a, #15803d);
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(22, 163, 74, .25);
-  transition: background .2s, box-shadow .2s, transform .2s;
-}
-.geofarm-open-analysis-btn:hover {
-  background: linear-gradient(135deg, #15803d, #166534);
-  box-shadow: 0 4px 12px rgba(22, 163, 74, .35);
-  transform: translateY(-1px);
-}
-.geofarm-open-analysis-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.geofarm-open-analysis-btn[hidden] { display: none !important; }
-.geofarm-open-analysis-label { white-space: nowrap; }
-/* Kedua badge mengikuti gaya .pa-count yang sudah ada, tapi kontrasnya
-   dibalik karena latar tombol sudah hijau. */
-.geofarm-open-analysis-btn .geofarm-open-analysis-count,
-.geofarm-open-analysis-btn .geofarm-open-analysis-pending {
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .22);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.geofarm-open-analysis-pending[hidden] { display: none; }
-
 /* Keterangan khusus berkas SHP. Dipakai <details> supaya tidak memakan
    ruang di GeoTools yang sudah sempit, tapi tetap tersedia saat dibutuhkan. */
   .geofarm-shp-note {
-    /* Jarak atas 10px: tanpa ini blok ini menempel ke tombol "Buka Analisis"
-       di atasnya dan terbaca sebagai bagian dari tombol itu, bukan blok
-       tersendiri. Ritme 10px sama dengan .geofarm-guide di bawahnya; karena
+    /* Jarak atas 10px: tanpa ini blok status menempel ke baris tombol di atasnya dan terbaca
+       sebagai bagian dari tombol itu, bukan blok tersendiri. Ritme 10px sama dengan .geofarm-guide di bawahnya; karena
        keduanya bersaudara, marginnya bertumpuk jadi tetap 10px -- bukan 20px. */
     margin: 10px 0;
     border: 1px solid var(--border-color);
@@ -15820,8 +15856,8 @@ details[open] > .gt-card-head::after {
   color: var(--text-primary);
 }
   /* Jarak atasnya sengaja 8px: blok status sekarang duduk tepat di bawah
-     baris tombol Buat/Unggah dan tepat di atas tombol Buka Analisis. Tanpa
-     jarak atas, pesan menempel pada baris tombol di atasnya dan terbaca
+     baris tombol Buat/Unggah. Tanpa jarak atas, pesan menempel pada baris
+     tombol di atasnya dan terbaca
      sebagai bagian dari tombol itu, bukan sebagai hasil aksi. */
   .geofarm-upload-status {
     margin: 8px 0 6px;
@@ -15867,7 +15903,7 @@ details[open] > .gt-card-head::after {
 /* ============ KARTU GEOFARM ANALISIS ============
    Dulu "Buat Polygon" dan "Unggah Polygon" berdiri sebagai tombol lepas di
    atas tab, sehingga sheet GeoTools terbaca sebagai daftar tombol tanpa
-   konteks. Sekarang keduanya, tombol Buka Analisis, dan panduan dikelompokkan
+   konteks. Sekarang tombol Buat/Unggah dan panduan dikelompokkan
    dalam satu kartu bernama. Kepala kartu ini memakai .gt-card-head yang
    sama dengan kartu LBS & LSD, jadi seluruh GeoTools punya satu template. */
 /* GeoFarm Analisis.
@@ -15926,14 +15962,6 @@ details[open] > .gt-card-head::after {
   font-weight: 400;
 }
 .geofarm-card-actions > button svg { flex-shrink: 0; margin-bottom: 2px; }
-
-/* Buka Analisis tetap melebar penuh: dia satu-satunya jalan ke sheet
-   analisis, jadi tidak boleh terasa sebagai opsi ketiga yang setara. */
-.geofarm-card .geofarm-open-analysis-btn {
-  width: 100%;
-  margin-top: 6px;
-  justify-content: center;
-}
 
 /* ============ PANDUAN SINGKAT ============ */
 .geofarm-guide {

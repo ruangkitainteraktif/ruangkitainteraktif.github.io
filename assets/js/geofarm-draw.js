@@ -1,8 +1,6 @@
 (function () {
   'use strict';
 
-  var TAB_ID = 'geotoolsTabGeoFarm';
-
   // Handler draw:drawstop yang masih terpasang untuk sesi gambar berjalan.
   // Disimpan di luar activate() supaya bisa dilepas dari panel: kalau tool
   // gambar dicabut dari luar, DRAWSTOP tidak pernah menyala dan listener-nya
@@ -20,40 +18,6 @@
 
   function getMap() {
     return window.map || (typeof map !== 'undefined' ? map : null);
-  }
-
-  function showGeoFarmTab() {
-    try {
-      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab(TAB_ID);
-      if (typeof window.openTab === 'function') window.openTab(null, 'tab-geotools');
-    } catch (e) {
-      console.warn('[GeoFarm] Gagal beralih ke tab GeoFarm:', e);
-    }
-  }
-
-  /**
-   * Mengembalikan GeoTools ke tab GeoFarm setelah sesi gambar selesai,
-   * supaya tombol Buka Analisis yang baru muncul dapat dijangkau. Panelnya
-   * sendiri tetap dibuka manual oleh pengguna.
-   *
-   * Dua hal yang harus dilakukan, dan urutannya penting:
-   * 1. Buka #geotools-sheet. Hook onOpen-nya memindahkan isi #tab-geotools
-   *    ke dalam sheet, jadi sheet harus benar-benar terbuka lebih dulu.
-   * 2. Aktifkan panel GeoFarm. Hook onOpen tidak menyentuh tab utama,
-   *    dan openTab() sengaja tidak dipakai di sini: isinya sudah pindah ke
-   *    sheet, jadi membuka sidebar kiri hanya menampilkan tab kosong.
-   */
-  function returnToGeoFarmTab() {
-    try {
-      if (typeof window.openGeotoolsSheet === 'function') {
-        window.openGeotoolsSheet();
-      }
-      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab(TAB_ID);
-      var m = getMap();
-      if (m) setTimeout(function () { m.invalidateSize(); }, 300);
-    } catch (e) {
-      console.warn('[GeoFarm] Gagal kembali ke tab GeoFarm:', e);
-    }
   }
 
   function revealDrawChrome() {
@@ -201,10 +165,7 @@
     if (typeof window.setGeofarmDrawSession === 'function') {
       window.setGeofarmDrawSession(false);
     }
-    showGeoFarmTab();
-    // Menutup sheet GeoTools memanggil resetAllLayers(), yang membersihkan
-    // kontrol Leaflet.draw. Tutup sheet SEBELUM memasang kontrol GeoFarm;
-    // urutan sebelumnya memasang kontrol lalu langsung mencabutnya lagi.
+    // Tutup GeoTools yang mungkin sedang terbuka sebelum memasang kontrol gambar.
     hideGeoToolsSidebar();
     useSatelliteBasemap();
 
@@ -260,9 +221,8 @@
       clearPendingStop();
       finishGeofarmDrawing();
       markButtonBusy(false);
-      // Kembalikan sheet GeoTools ke tab GeoFarm agar tombol Buka Analisis
-      // terlihat. Panel analisis tidak dibuka otomatis.
-      returnToGeoFarmTab();
+      var map = getMap();
+      if (map) setTimeout(function () { map.invalidateSize(); }, 300);
     };
     pendingStop = stop;
 
@@ -286,9 +246,7 @@
       });
     }
     markButtonBusy(false);
-    // Dibatalkan bukan berarti selesai menggambar, tapi user tetap
-    // dikembalikan ke tab GeoFarm supaya tidak tertinggal di peta tanpa
-    // ada yang terbuka. invalidateSize ikut dikerjakan di sana.
-    returnToGeoFarmTab();
+    // Peta kembali memakai ruang penuh setelah toolbar gambar dilepas.
+    if (m) setTimeout(function () { m.invalidateSize(); }, 300);
   };
 })();

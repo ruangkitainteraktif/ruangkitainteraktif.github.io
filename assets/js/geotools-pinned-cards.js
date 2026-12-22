@@ -2,7 +2,7 @@
   'use strict';
 
   var PANEL_ID = 'geotoolsTabGeoFarm';
-  var ANALYSIS_ID = 'geofarm-analysis-card';
+  var DEFAULT_PIN_ID = 'geopangan-card-pihps';
   var STORAGE_KEY = 'ruangkitainteraktif.geotools.pinned-cards.v1';
   var MAX_PINS = 5;
   var panel;
@@ -48,9 +48,9 @@
       if (Array.isArray(parsed)) saved = parsed;
     } catch (err) {}
     pinnedIds = saved.filter(function (id, index) {
-      return available.has(id) && saved.indexOf(id) === index && id !== ANALYSIS_ID;
+      return available.has(id) && saved.indexOf(id) === index && id !== DEFAULT_PIN_ID;
     });
-    pinnedIds.unshift(ANALYSIS_ID);
+    pinnedIds.unshift(DEFAULT_PIN_ID);
     pinnedIds = pinnedIds.slice(0, MAX_PINS);
     savePins();
   }
@@ -99,7 +99,7 @@
     });
 
     count.textContent = pinnedIds.length + '/' + MAX_PINS;
-    bar.querySelector('.gt-pinned-help').textContent = 'Analisis otomatis \u00b7 ' + (MAX_PINS - pinnedIds.length) + ' slot pilihan';
+    bar.querySelector('.gt-pinned-help').textContent = 'Harga pangan PIHPS \u00b7 ' + (MAX_PINS - pinnedIds.length) + ' slot pilihan';
     bar.hidden = false;
   }
 
@@ -107,13 +107,13 @@
     var pinned = pinnedIds.indexOf(card.id) !== -1;
     button.classList.toggle('is-pinned', pinned);
     button.setAttribute('aria-pressed', String(pinned));
-    button.setAttribute('aria-label', card.id === ANALYSIS_ID
-      ? 'GeoFarm Analisis otomatis jadi favorit'
+    button.setAttribute('aria-label', card.id === DEFAULT_PIN_ID
+      ? 'Harga Pangan PIHPS otomatis jadi favorit'
       : (pinned ? 'Hapus ' + getCardTitle(card) + ' dari Favorit' : 'Tambah ' + getCardTitle(card) + ' ke Favorit'));
-    button.title = card.id === ANALYSIS_ID
+    button.title = card.id === DEFAULT_PIN_ID
       ? 'Favorit otomatis'
       : (pinned ? 'Hapus dari Favorit' : 'Tambah ke Favorit');
-    button.disabled = card.id === ANALYSIS_ID;
+    button.disabled = card.id === DEFAULT_PIN_ID;
   }
 
   function addPinButtons(cards) {
@@ -130,7 +130,7 @@
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (card.id === ANALYSIS_ID) return;
+        if (card.id === DEFAULT_PIN_ID) return;
 
         var index = pinnedIds.indexOf(card.id);
         if (index !== -1) {
@@ -157,32 +157,12 @@
 
   function initialize() {
     panel = document.getElementById(PANEL_ID);
-    var analysis = panel && panel.querySelector('.geofarm-card[aria-labelledby="geofarmCardTitle"]');
-    if (!panel || !analysis) return;
-
-    analysis.id = ANALYSIS_ID;
+    if (!panel) return;
     var bar = document.createElement('section');
     bar.className = 'gt-pinned-bar';
     bar.setAttribute('aria-label', 'Kartu favorit');
     bar.innerHTML = '<div class="gt-pinned-heading"><strong>Favorit</strong><span class="gt-pinned-count"></span></div><p class="gt-pinned-help"></p><div class="gt-pinned-list"></div><p class="gt-pinned-status" role="status" aria-live="polite"></p>';
     panel.insertBefore(bar, panel.firstChild);
-
-    var categories = Array.from(panel.querySelectorAll(':scope > .gt-card-category'));
-    var analysisCategory = categories.find(function (item) {
-      return item.querySelector('h3')?.textContent.trim() === 'Analisis & kondisi lahan';
-    });
-    var weatherCategory = categories.find(function (item) {
-      return item.querySelector('h3')?.textContent.trim() === 'Cuaca & risiko';
-    });
-    var weatherPanel = document.getElementById('gempa-subtab-infocuaca');
-    var analysisCard = panel.querySelector('#geofarm-analysis-card');
-    if (analysisCategory && analysisCard && analysisCard.parentElement === panel) {
-      panel.insertBefore(analysisCategory, analysisCard);
-    }
-    if (weatherCategory && weatherPanel && weatherPanel.parentElement === panel) {
-      panel.appendChild(weatherCategory);
-      panel.appendChild(weatherPanel);
-    }
 
     var cards = getCards();
     assignCardIds(cards);

@@ -3144,35 +3144,12 @@
     button.title = label;
   }
 
-  // Tombol "Buka Analisis" di tab GeoTools. Sheet analisis tidak lagi muncul
-  // sendiri begitu polygon dibuat, jadi tombol inilah yang memanggilnya.
-  //
-  // Letaknya di dalam tab GeoTools, bukan melayang di peta: sebagai elemen
-  // dalam sheet, posisinya ikut mengalir dan tidak pernah menutupi peta.
-  // Karena tidak lagi condemning di luar panel, kondisinya juga bisa lebih
-  // sederhana -- cukup "ada polygon", tanpa perlu tahu panel sedang
-  // terbuka atau jadi chip.
-  function syncReopenChip() {
-    const btn = document.getElementById('geofarmOpenAnalysisBtn');
-    if (!btn) return;
-    const belum = state.items.filter((item) => !item.analyzed).length;
-    const count = document.getElementById('geofarmOpenCount');
-    if (count) count.textContent = state.items.length + ' polygon';
-    const pending = document.getElementById('geofarmOpenPending');
-    if (pending) {
-      pending.hidden = belum === 0;
-      if (belum) pending.textContent = belum + ' belum dianalisis';
-    }
-    btn.hidden = state.items.length === 0;
-  }
-
   function setMinimized(next) {
     if (window.SheetDrag) {
       if (next) window.SheetDrag.minimize('geofarm');
       else window.SheetDrag.restore('geofarm');
       syncTitle();
       syncActions();
-      syncReopenChip();
       return;
     }
     const panel = panelEl();
@@ -3184,7 +3161,6 @@
     document.body.classList.toggle('pa-panel-minimized', state.minimized);
     syncTitle();
     syncActions();
-    syncReopenChip();
   }
 
   function restoreFromTitle() {
@@ -3267,19 +3243,7 @@
   });
 
   function openPanel(expand) {
-    // Pergantian kategori GeoTools maupun tab utama biasanya menjalankan
-    // resetAllLayers(). Saat membuka daftar GeoFarm, reset itu akan menghapus
-    // layer gambar dan item yang justru sedang diminta untuk ditampilkan.
-    var wasResetting = window.__resetAllLayersRunning === true;
-    window.__resetAllLayersRunning = true;
-    try {
-      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab('geotoolsTabGeoFarm');
-      if (typeof window.openTab === 'function') {
-        window.openTab(null, 'tab-geotools');
-      }
-    } finally {
-      if (!wasResetting) window.__resetAllLayersRunning = false;
-    }
+    // Panel GeoFarm dibuka langsung dari QuickLayer tanpa berpindah tab.
     keepSatelliteBasemap();
     hideGeotoolsSidebar();
     setMinimized(false);
@@ -3299,7 +3263,6 @@
     }
     syncTitle();
     syncActions();
-    syncReopenChip();
     stopGeofarmDrawTool();
   }
 
@@ -3345,7 +3308,6 @@
     }
     syncTitle();
     syncActions();
-    syncReopenChip();
     if (window.map && typeof window.map.invalidateSize === 'function') {
       setTimeout(function () { window.map.invalidateSize(); }, 300);
     }
@@ -4348,7 +4310,6 @@
     // Tombol pemanggil disinkronkan lebih dulu supaya ikut benar saat
     // polygon ditambah, dihapus, atau selesai dianalisis -- semuanya
     // melewati render().
-    syncReopenChip();
     if (!list) return;
     const hasItems = state.items.length > 0;
     // Kontrol export di kepala panel hanya muncul setelah semua polygon
@@ -5185,8 +5146,8 @@
    * berwarna di peta; menjalankannya diam-diam akan mengubah peta di belakang
    * layar tanpa user meminta apa pun.
    *
-   * Panel tidak dibuka otomatis; tombol Buka Analisis ditampilkan setelah
-   * polygon terdaftar, dan analisis raster dijalankan manual per kartu.
+   * Panel tidak dibuka otomatis; buka panel dari tombol GEOFARM di QuickLayer.
+   * Analisis raster tetap dijalankan manual per kartu.
    */
   function addPolygonItem(layer, areaHa, opts) {
     if (!layer || !layer.getLatLngs) return null;
@@ -5281,10 +5242,8 @@
     /* Sheet analisis sengaja TIDAK dibuka di sini. Dulu openPanel(true)
        dipanggil otomatis begitu polygon selesai digambar, jadi panel menutupi
        peta persis saat user masih ingin melihat hasil gambarnya. Sekarang
-       panel hanya terbuka lewat tombol "Buka Analisis" di tab GeoTools
-       (#geofarmOpenAnalysisBtn), atau lewat judul chip ketika panel dalam
-       mode minimal. render() sudah menyinkronkan tombol itu, jadi cukup
-       dipanggil di sini. */
+       panel hanya terbuka lewat tombol GEOFARM di QuickLayer atau judul chip
+       ketika panel dalam mode minimal. */
     render();
     return item;
   }
@@ -5361,6 +5320,17 @@
    */
   window.reopenGeoFarmPanel = function () {
     if (!state.items.length) return false;
+    openPanel(true);
+    return true;
+  };
+
+  window.toggleGeoFarmPanel = function () {
+    var panel = panelEl();
+    if (!panel) return false;
+    if (panel.classList.contains('pa-open') && !panel.classList.contains('pa-min')) {
+      closePanel();
+      return false;
+    }
     openPanel(true);
     return true;
   };

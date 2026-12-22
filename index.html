@@ -295,6 +295,7 @@
           <span class="rk-fab-label">Join WhatsApp</span>
         </a>
         <a class="rk-landing-fab rk-saweria-fab" href="https://saweria.co/ruangkita" target="_blank" rel="noopener noreferrer" aria-label="Donasi melalui Saweria" title="Saweria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.9A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11Z"/></svg><span class="rk-fab-label">Saweria</span></a>
+        <a class="rk-landing-fab rk-trakteer-fab" href="https://trakteer.id/ruangkita" target="_blank" rel="noopener noreferrer" aria-label="Dukung Saya di Trakteer" title="Trakteer"><img src="https://edge-cdn.trakteer.id/images/embed/trbtn-icon.png?v=14-05-2025" alt=""><span class="rk-fab-label">Trakteer</span></a>
         <a class="rk-landing-fab rk-paypal-fab" href="https://www.paypal.com/paypalme/panjidanutirto" target="_blank" rel="noopener noreferrer" aria-label="Donasi melalui PayPal" title="PayPal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 10.3 3h7.1a4.7 4.7 0 0 1 4.6 5.6l-.5 2.8a5.7 5.7 0 0 1-5.6 4.7h-4.2L10.5 21H7Zm5.3-8.2h3.5a3.3 3.3 0 0 0 3.2-2.7l.4-2.1a2.4 2.4 0 0 0-2.3-2.9h-4.3l-1.3 7.7h.8Z"/></svg><span class="rk-fab-label">PayPal</span></a>
       </div>
     </main>
@@ -549,6 +550,13 @@
 
     <!-- QUICK ACCESS LAYER TOOLBAR -->
     <div class="quick-layer-bar" id="quickLayerBar">
+      <button type="button" class="ql-btn" id="qlGeoFarm" title="GeoFarm" aria-controls="polygonAnalysisSidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m3 18 5-12 4 9 3-6 6 9H3Z"/><path d="M5 18h14"/>
+        </svg>
+        <span>GEOFARM</span>
+        <span class="ql-badge">NEW</span>
+      </button>
       <button type="button" class="ql-btn" id="qlRtrw" title="Tata Ruang">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 6.5 8 4l8 2.5L21 4v13.5L16 20l-8-2.5L3 20z"/>
@@ -1786,7 +1794,26 @@
         </div>
       </div>
 
+      <div class="pa-body">
+      <div id="polygonAnalysisPromos" class="pa-promos"></div>
+      <div class="pa-quick-actions" aria-label="Alat GeoFarm">
+        <button id="geofarmDrawPolygonBtn" class="pa-tool-btn pa-tool-draw" type="button" onclick="startGeofarmPolygonDraw()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l-8 5v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M4 7l8 5 8-5"/></svg>
+          <span><strong>Buat polygon</strong><small>Klik titik sudut petak di peta</small></span>
+        </button>
+        <button id="geofarmUploadBtn" class="pa-tool-btn pa-tool-upload" type="button" onclick="startGeofarmPolygonUpload()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 0 01-2 2H5a2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span><strong>Unggah polygon</strong><small>SHP, ZIP, atau GeoJSON</small></span>
+        </button>
+        <input type="file" id="geofarmUploadInput" class="geofarm-upload-input" accept=".shp,.dbf,.shx,.prj,.zip,.geojson,.json" multiple onchange="handleGeofarmUploadFiles(event)">
+      </div>
+      <details class="pa-file-note">
+        <summary>Format polygon</summary>
+        <p>Unggah GeoJSON satu berkas. Untuk SHP, pilih berkas .shp, .dbf, .shx, dan .prj bersama-sama, atau unggah satu ZIP.</p>
+      </details>
+      <p class="geofarm-upload-status pa-upload-status" id="geofarmUploadStatus" role="status" aria-live="polite" hidden></p>
       <div id="polygonAnalysisList" class="pa-list"></div>
+      </div>
     </div>
 
     <!-- SIDEBAR KIRI -->
@@ -3383,152 +3410,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                   </details>
 
 
-            <!-- ============ KARTU: GeoFarm Analisis ============
-                 Dulu tombol "Buat Polygon" dan "Unggah Polygon" berdiri
-                 sendiri tanpa judul, sehingga sheet GeoTools terlihat seperti
-                 daftar tombol lepas. Sekarang keduanya dan tombol Buka
-                 Analisis dikelompokkan dalam satu kartu bernama, jadi sheet
-                 langsung terbaca: ini modul analisis lahan.
-
-                 panduan (bagian bawah kartu) memakai <details> supaya tidak
-                 memakan ruang sheet, tapi tetap bisa dibuka kapan saja.
-
-                 September 2026: kartu ini sendiri diubah jadi <details> yang
-                 mulai terlipat, sama seperti kartu GeoOSS dan KKPR. Pembungkus
-                 baru (geofarm-card-body)omena perlu: supaya isi kartu punya
-                 padding sendiri, bukan bergantung pada padding kartu yang
-                 sekaligus dipakai untuk menyedot tepi kepala ke atas. -->
-            <div class="gt-card-category"><h3>Analisis &amp; kondisi lahan</h3><p>Gambar petak, lalu tinjau data tanah, tutupan, hutan, dan sawah.</p></div>
-            <details id="geofarm-analysis-card" class="geofarm-card" aria-labelledby="geofarmCardTitle">
-              <summary class="gt-card-head">
-                <span class="gt-card-icon" aria-hidden="true">&#127919;</span>
-                <span>
-                  <b id="geofarmCardTitle">GeoFarm Analisis</b>
-                  <small>Gambar petak lalu cek kondisi lahan & kebutuhan air.</small>
-                </span>
-              </summary>
-              <div class="geofarm-card-body">
-
-              <div class="geofarm-card-actions">
-                <button id="geofarmDrawPolygonBtn" class="geofarm-draw-btn" type="button" onclick="startGeofarmPolygonDraw()">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l-8 5v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M4 7l8 5 8-5"/></svg>
-                  <span class="geofarm-btn-label">Buat Polygon</span>
-                  <span class="geofarm-btn-sub">klik titik di peta</span>
-                </button>
-                <button id="geofarmUploadBtn" class="geofarm-upload-btn" type="button" onclick="startGeofarmPolygonUpload()">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 0 01-2 2H5a2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span class="geofarm-btn-label">Unggah Polygon</span>
-                  <span class="geofarm-btn-sub">dari berkas SHP/GeoJSON</span>
-                </button>
-              </div>
-
-              <!-- Status unggah: tepat di atas tombol Buka Analisis (lihat catatan
-                   di bawah kartu soal alasannya), bukan di bawah catatan SHP. -->
-              <p class="geofarm-upload-status" id="geofarmUploadStatus" role="status"
-                 aria-live="polite" hidden></p>
-
-              <!-- Pemanggil sheet analisis GeoFarm. Sheet itu tidak lagi muncul
-                   otomatis begitu polygon dibuat, jadi tombol inilah satu-satunya
-                   jalan membukanya dari tab ini. disembunyikan sampai ada polygon. -->
-              <button id="geofarmOpenAnalysisBtn" class="geofarm-open-analysis-btn" type="button" hidden
-                      title="Buka sheet analisis GeoFarm"
-                      aria-label="Buka sheet analisis GeoFarm"
-                      onclick="if(window.reopenGeoFarmPanel) window.reopenGeoFarmPanel();">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 0 01-2 2H5a2 0 01-2-2V5a2 0 012-2h11"/></svg>
-                <span class="geofarm-open-analysis-label">Buka Analisis</span>
-                <span class="geofarm-open-analysis-count" id="geofarmOpenCount">0 polygon</span>
-                <span class="geofarm-open-analysis-pending" id="geofarmOpenPending" hidden>0 belum dianalisis</span>
-              </button>
-
-              <input type="file" id="geofarmUploadInput" class="geofarm-upload-input"
-                     accept=".shp,.dbf,.shx,.prj,.zip,.geojson,.json" multiple
-                     onchange="handleGeofarmUploadFiles(event)">
-              <details class="geofarm-shp-note">
-                <summary class="geofarm-shp-note-summary">Memakai berkas SHP (.shp)?</summary>
-                <div class="geofarm-shp-note-body">
-                  <p>Berkas SHP <b>bukan satu berkas</b>. Pilih beberapa berkas sekaligus, atau kumpulkan menjadi ZIP.</p>
-                  <ul>
-                    <li><b>Wajib:</b> <code>.shp</code> (geometri), <code>.dbf</code> (atribut), <code>.shx</code> (indeks)</li>
-                    <li><b>Sangat disarankan:</b> <code>.prj</code> - berisi proyeksi. Tanpa itu, koordinat bisa salah baca dan luas menjadi tidak akurat untuk petak yang memakai proyeksi UTM (WGS 84 / UTM zona 49S untuk wilayah Indonesia)</li>
-                  </ul>
-                  <p><b>Cara termudah:</b> letakkan <code>.shp</code>, <code>.dbf</code>, <code>.shx</code>, dan <code>.prj</code> dalam satu folder, lalu <b>zip folder tersebut</b> (nama berkas di dalam ZIP harus sama persis, tanpa ekstensi tambahan).</p>
-                  <p>Kalau data Anda berformat GeoJSON, cukup pilih satu berkas <code>.geojson</code> - tidak perlu berkas lain.</p>
-                </div>
-              </details>
-
-                  <!-- ============ PANDUAN SINGKAT ============
-                       Ditulis untuk pembaca non-pertanian: istilah teknik
-                       (NDVI, Kc, ETc) disebut pertama kali lalu dijelaskan apa
-                       artinya, dan tiap langkah menyebut apa yang terjadi
-                       setelahnya. Jumlah langkah dijaga pendek supaya tidak
-                       terasa seperti dokumen teknis. -->
-              <details class="geofarm-guide">
-                <summary class="geofarm-guide-summary">
-                  <span class="geofarm-guide-summary-txt">
-                    <span class="geofarm-guide-title">Panduan singkat</span>
-                    <span class="geofarm-guide-sub">kalau belum pernah analisis petak</span>
-                  </span>
-                </summary>
-                <div class="geofarm-guide-body">
-
-                  <ol class="geofarm-guide-steps">
-                    <li>
-                      <b>Tandai petak Anda</b>
-                      <p>Tekan <b>Buat Polygon</b>, lalu klik titik-titik sudut petak di peta. Tekan sekali lagi di titik pertama untuk menutup. Makin banyak titik, makin tepinya tepat mengikuti bentuk lahan.</p>
-                      <p class="gf-note">Sudah punya data bentuk lahan dari peta atau drone? Lewati ini, pakai <b>Unggah Polygon</b> dengan berkas .shp atau .geojson.</p>
-                    </li>
-                    <li>
-                      <b>Tekan Buka Analisis</b>
-                      <p>Luas petak dihitung otomatis dari titik-titik itu, memakai rumus yang tepat untuk lokasi di Indonesia, bukan sekadar perkiraan kotak.</p>
-                    </li>
-                    <li>
-                      <b>Pilih mode analisis</b>
-                      <p>Ada dua pilihan di setiap petak:</p>
-                      <ul>
-                        <li><b>Otomatis</b> &mdash; sekali klik, langsung dapat semua ukuran standar dengan citra terbaru. Pilih ini kalau Anda ingin cepat melihat gambaran kondisi lahan.</li>
-                        <li><b>Mandiri</b> &mdash; Anda menentukan citra tanggal berapa dan ukuran mana yang dihitung. Pilih ini kalau perlu membandingkan petak pada tanggal yang sama, atau menyusun laporan untuk periode tertentu.</li>
-                      </ul>
-                    </li>
-                    <li>
-                      <b>Baca hasilnya</b>
-                      <p>Tiap ukuran punya arti sendiri. Ringkasnya:</p>
-                      <dl class="geofarm-guide-defs">
-                        <dt>NDVI</dt>
-                        <dd>Seberapa hijau dan subur tumbuhan di petak itu. Makin tinggi, makin banyak tumbuhan yang tumbuh baik. Ini ukuran paling umum untuk menilai kesuburan dari citra.</dd>
-                        <dt>NDMI</dt>
-                        <dd>Seberapa lembap daunnya. Makin tinggi, makin banyak air yang ada di tumbuhan. Berguna untuk melihat apakah lahan cukup basah.</dd>
-                        <dt>NDWI</dt>
-                        <dd>Seberapa banyak air yang terlihat di permukaan lahan, misalnya petak yang disiram atau tergenang.</dd>
-                        <dt>NDRE</dt>
-                        <dd>Mirip NDVI, tapi lebih peka untuk membedakan tanaman yang sudah rapat dedaulnya.</dd>
-                        <dt>LST</dt>
-                        <dd>Suhu permukaan lahan. Berguna untuk melihat petak yang terasa lebih panas dari sekitarnya, misalnya yang lebih kering.</dd>
-                        <dt>Karakteristik Tanah</dt>
-                      <dd>Menunjukkan seberapa basah tanah di beberapa kedalaman. Bukan ukuran langsung, jadi lebih baik dibaca sebagai gambaran umum.</dd>
-                      </dl>
-                    </li>
-                    <li>
-                      <b>Kebutuhan air (opsional)</b>
-                      <p>Section <b>Kebutuhan Air Tanaman</b> menghitung berapa banyak air yang dibutuhkan tanaman untuk tumbuh normal dalam satu musim, dari luas petak yang sudah Anda gambar. Pilih jenis tanamannya, lalu tekan hitung.</p>
-                      <p class="gf-note">Angka ini adalah kebutuhan air tanaman, <b>bukan</b> jumlah air yang harus Anda siram. Curah hujan dan daya tampung tanah belum ikut dihitung, jadi angkanya belum bisa dipakai langsung sebagai takaran penyiraman.</p>
-                    </li>
-                  </ol>
-
-                  <div class="geofarm-guide-care">
-                    <b>Angka yang perlu dibaca hati-hati</b>
-                    <p>Semua hasil berasal dari citra satelit, jadi ada dua hal yang perlu diingat:</p>
-                    <ul>
-                        <li><b>Awan menutupi citra.</b> Kalau tutupan awan tinggi, angka bisa terlalu rendah. Di Mode Otomatis, tutupan awan yang tampil hanya perkiraan. Kalau hasilnya tidak masuk akal, pilih Mode Mandiri dan cari citra dengan awan paling sedikit.</li>
-                      <li><b>Ukuran bukan satu angka mutlak.</b> Semua nilai dihitung di dalam petak yang Anda gambar, jadi hasilnya sangat bergantung pada seberapa tepat Anda menandai batasnya.</li>
-                    </ul>
-                  </div>
-
-                  <p class="geofarm-guide-foot">Sumber citra: Sentinel-2 (ESA), setiap 5 hari. Data cuaca dan ET0: Open-Meteo. Data kemiringan lahan: DEMNAS, courtesy BMKG.</p>
-                </div>
-              </details>
-              </div>
-            </details>
-
+            <div class="gt-card-category"><h3>Tanah &amp; tutupan lahan</h3><p>Kenali karakteristik tanah, vegetasi, hutan, dan sawah.</p></div>
             <details class="geotani-lbslsd" id="geofarm-wosis-card" aria-labelledby="geofarm-wosis-title">
               <summary class="gt-card-head">
                 <span class="gt-card-icon" aria-hidden="true">&#127793;</span>
@@ -3824,7 +3706,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
             </details>
 
             <!-- Kenapa status unggah (#geofarmUploadStatus) diletakkan tepat di
-                 atas tombol Buka Analisis, bukan di bawah catatan SHP:
+                 sebelum catatan SHP:
                  pesan "1 poligon dimuat &middot; total 0,21 ha" adalah hasil dari aksi
                  yang baru saja dilakukan pengguna, jadi harus muncul dekat
                  tombol yang terkait. Kalau ditaruh paling bawah, pesan
@@ -3839,8 +3721,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                  tidak ada dua sumber kebenaran.
 
                  September 2026: diubah jadi <details> yang mulai terlipat,
-                 sama seperti kartu GeoFarm Analisis di atasnya. Elemen di
-                 dalamnya dicari per ID oleh geofarm-kalkulator.js, jadi
+                 sama seperti kartu referensi lainnya. Elemen di dalamnya
+                 dicari per ID oleh geofarm-kalkulator.js, jadi
                  pembungkus geofarm-kalk-body tidak menggentarkan apa pun. -->
             <details class="geofarm-kalk" id="geofarm-kalkulator-card" aria-labelledby="geofarm-kalk-title">
               <summary class="gt-card-head">
@@ -3963,8 +3845,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                  sudah tidak ada di halaman ini.
 
                  Listriknya <details> tanpa atribut open = mulai terlipat,
-                 sama seperti kartu GeoFarm Analisis dan Kalkulator di
-                 atasnya. Status terbuka atau tertutupnya kartu sepenuhnya
+                 sama seperti kartu Kalkulator. Status terbuka atau tertutupnya
+                 kartu sepenuhnya
                  milik pengguna. -->
             <div class="gt-card-category"><h3>Panduan &amp; referensi</h3><p>Temukan e-book, informasi varietas, pupuk, dan pestisida.</p></div>
             <div class="geofarm-ref-group" id="geofarm-referensi">

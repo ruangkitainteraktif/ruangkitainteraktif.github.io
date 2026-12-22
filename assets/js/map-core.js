@@ -6839,6 +6839,7 @@ const SAWAH_COLOR = '#87cf15';
      ═══════════════════════════════════════════════════════ */
   (function initQuickLayerBar() {
     var cfg = {
+      qlGeoFarm:     { type: 'geofarm-sheet' },
       qlRtrw:        { type: 'toggle-fn',                    fn: toggleRtrwLayer },
       qlHotspot:     { type: 'sheet' },
       qlTransportasi:{ type: 'toggle-fn',                    fn: function(v) {
@@ -6867,7 +6868,12 @@ const SAWAH_COLOR = '#87cf15';
         var btn = document.getElementById(btnId);
         var c = cfg[btnId];
         if (!btn) return;
-        if (c.type === 'sheet') {
+        if (c.type === 'geofarm-sheet') {
+          var geoFarmSheet = document.getElementById('polygonAnalysisSidebar');
+          var geoFarmOpen = !!(geoFarmSheet && geoFarmSheet.classList.contains('pa-open') && !geoFarmSheet.classList.contains('pa-min'));
+          btn.classList.toggle('active', geoFarmOpen);
+          btn.setAttribute('aria-expanded', geoFarmOpen ? 'true' : 'false');
+        } else if (c.type === 'sheet') {
           var sheet = document.getElementById('hotspot-sheet');
           /* Sheet yang diminimalkan tetap menyisakan sheet-open, jadi kedua
              kelas dicek supaya tombol toolbar tidak menyala untuk chip. */
@@ -6899,7 +6905,9 @@ const SAWAH_COLOR = '#87cf15';
         var c = cfg[btnId];
         if (!btn) return;
         btn.addEventListener('click', function () {
-          if (c.type === 'sheet') {
+          if (c.type === 'geofarm-sheet') {
+            if (typeof window.toggleGeoFarmPanel === 'function') window.toggleGeoFarmPanel();
+          } else if (c.type === 'sheet') {
             if (typeof toggleHotspotSheet === 'function') toggleHotspotSheet();
             if (btnId === 'qlHotspot') {
               var hotspotSheet = document.getElementById('hotspot-sheet');
@@ -7259,8 +7267,8 @@ const SAWAH_COLOR = '#87cf15';
    * GeoData adalah tab yang paling sering dipakai (lihat komentar urutan
    * <option> di index.html), dan tombol ini adalah jalan 1-klik ke sana.
    *
-   * Dua hal soal URUTANNYA, keduanya sudah dibuktikan oleh
-   * returnToGeoFarmTab() di geofarm-draw.js - jadi jangan dibalik:
+   * Dua hal soal URUTANNYA perlu dijaga supaya isi tab dipindahkan sebelum
+   * dropdown-nya dipakai:
    *
    *  1. openGeotoolsSheet() harus lebih dulu. Hook onOpen sheet ini
    *     memindahkan SELURUH isi #tab-geotools ke dalam #geotoolsSheetBody

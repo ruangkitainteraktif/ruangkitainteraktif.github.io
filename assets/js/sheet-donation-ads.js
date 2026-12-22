@@ -18,7 +18,7 @@
     '#attr-table-sheet .at-sheet-body',
     '#drawSidebar .dm-sidebar-body',
     '#legendSidebarBody',
-    '#polygonAnalysisList'
+    '#polygonAnalysisPromos'
   ];
 
   function createDonationBanner() {
@@ -167,7 +167,8 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
     { key: 'layer-active', anchor: '#activeLayersSidebarBody', className: 'active-layers-menu-adsense', position: 'beforeend' },
     { key: 'rtrw-selection', anchor: '.rtrw-sheet-selection', className: 'rtrw-selection-adsense', position: 'beforebegin' },
     { key: 'geointel-metadata', anchor: '#gi-sheet-body .geointel-metadata', className: 'geointel-metadata-adsense', position: 'beforebegin' },
-    { key: 'wofi-player', anchor: '#wofiPlayer', className: 'wofi-player-adsense', position: 'afterend' }
+    { key: 'wofi-player', anchor: '#wofiPlayer', className: 'wofi-player-adsense', position: 'afterend' },
+    { key: 'geofarm-analysis', anchor: '#polygonAnalysisPromos', className: 'geofarm-analysis-adsense', position: 'beforeend', adSlot: '1306506445' }
   ];
 
   function addSheetAds() {
@@ -177,7 +178,7 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
       var target = (placement.climb && el.closest) ? (el.closest(placement.climb) || el) : el;
       if (!target.parentNode) return;
       if (target.querySelector(':scope > .' + placement.className)) return;
-      var ad = createAdUnit();
+      var ad = createAdUnit(placement.adSlot);
       ad.classList.add(placement.className, placement.className + '--' + placement.key);
       ad.setAttribute('aria-label', 'Iklan');
       target.insertAdjacentElement(placement.position, ad);
@@ -187,7 +188,7 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
 
   /* Unit fluid untuk posisi di antara kartu GeoTools. Loader AdSense hanya
      dimuat sekali di <head> index.html. */
-  function createAdUnit() {
+  function createAdUnit(slotId) {
     var wrap = document.createElement('div');
     wrap.className = 'lc-adsense sheet-adsense';
     wrap.setAttribute('aria-label', 'Iklan');
@@ -196,7 +197,7 @@ Penempatan memakai iterasi children panel, bukan selektor :scope, karena
       ' data-ad-format="auto"' +
       ' data-full-width-responsive="true"' +
       ' data-ad-client="ca-pub-7501816933195235"' +
-      ' data-ad-slot="5975101505"></ins>';
+      ' data-ad-slot="' + (slotId || '5975101505') + '"></ins>';
     return wrap;
   }
 

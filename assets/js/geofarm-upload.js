@@ -339,12 +339,8 @@
   /**
    * Peta diperlebar, pindah basemap, lalu SOROT ke petak yang baru dimuat.
    *
-   * Sheet GeoTools SENGAJA TIDAK ditutup atau diminimalkan. Dulu fungsi ini
-   * memanggil closeGeotoolsSheet() supaya peta dapat ruang penuh, tapi
-   * begitu unggahan selesai, GeoTools yang baru saja dipilih pengguna ikut
-   * hilang dari layar -- dan di situ tombol "Buka Analisis" berada. Untuk
-   * memindahkan tampilan ke petak, menutup pial tidak diperlukan; cukup
-   * menyisakan ruang lewat padding (lihat sheetPaddingPx di bawah).
+   * Sheet GeoFarm tetap terbuka setelah unggahan supaya pengguna bisa
+   * langsung meninjau hasil. Peta diberi padding saat petak disorot.
    *
    * Fungsi ini juga sebelumnya tidak pernah menggerakkan peta sama sekali --
    * tidak ada flyToBounds/fitBounds di seluruh file. Akibatnya polygon yang
@@ -363,19 +359,6 @@
       try { window.setBaseMap('google-satellite-kh'); } catch (e) { /* abaikan */ }
     }
 
-    // Upload dari sidebar membuat sidebar diciutkan di atas. Pastikan tombol
-    // Buka Analisis tetap terlihat di GeoTools sheet, tanpa membuka panel
-    // analisis secara otomatis.
-    var wasResetting = window.__resetAllLayersRunning === true;
-    window.__resetAllLayersRunning = true;
-    try {
-      if (typeof window.openGeotoolsSheet === 'function') window.openGeotoolsSheet();
-      if (typeof window.openGeotoolsMainTab === 'function') window.openGeotoolsMainTab('geotoolsTabGeoFarm');
-    } catch (e) {
-      console.warn('[GeoFarm] Gagal menampilkan tombol Buka Analisis:', e);
-    } finally {
-      if (!wasResetting) window.__resetAllLayersRunning = false;
-    }
 
     /* Peta diperlebar dulu: sidebar yang baru ditutup masih men-placeholder
        ruang, jadi invalidateSize ditunda. Gerakkan layar dilakukan setelah
