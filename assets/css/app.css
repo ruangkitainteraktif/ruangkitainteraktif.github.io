@@ -15240,6 +15240,8 @@ details[open] > .gt-card-head::after {
 /* Baris tombol yang hanya berisi satu tombol (mis. "Hitung" indeks lanjutan)
    dibuat selebar panel supaya luas sentuhnya enak untuk jari. */
 .pa-btn-row-single { grid-template-columns: 1fr; }
+.pa-ndvi-actions { grid-template-columns: 1fr; }
+.pa-spectral-actions { grid-template-columns: 1fr; }
 .pa-btn[disabled] { opacity: .6; cursor: progress; }
 
 /* Subjudul pemisah kelompok di dalam satu section (mis. "Indeks lanjutan"
@@ -15530,7 +15532,8 @@ details[open] > .gt-card-head::after {
   /* Field tanaman: label di atas, select penuh di bawah. Label-inline lama
      membuat select terpotong karena nama tanaman panjang ("Kelapa Sawit").
      Ini pola komponen form ArcGIS. */
-.pa-air-field { margin: 0 0 8px; }
+.pa-air-field { margin: 0 0 13px; }
+.pa-section-air .pa-note { margin-bottom: 12px; }
 .pa-air-label {
   display: block;
   margin: 0 0 3px;
@@ -15584,7 +15587,7 @@ details[open] > .gt-card-head::after {
   justify-content: center;
   gap: 6px;
   width: 100%;
-  margin-top: 7px;
+  margin-top: 14px;
   padding: 5px 8px;
   font: inherit;
   font-size: 10.5px;
@@ -15667,7 +15670,44 @@ details[open] > .gt-card-head::after {
   color: var(--text-secondary);
   line-height: 1.4;
 }
+.pa-weather-days { display: grid; gap: 7px; margin: 7px 0; }
+.pa-weather-day { padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); }
+.pa-weather-day > header { display: flex; align-items: center; gap: 7px; }
+.pa-weather-icon { font-size: 21px; line-height: 1; }
+.pa-weather-day > header > div { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.pa-weather-day > header > div b { color: var(--text-primary); font-size: 11px; }
+.pa-weather-day > header > div span { color: var(--text-secondary); font-size: 9px; }
+.pa-weather-day > header > strong { color: var(--accent); font-size: 13px; white-space: nowrap; }
+.pa-weather-metrics { display: flex; flex-wrap: wrap; gap: 5px 9px; margin-top: 8px; color: var(--text-secondary); font-size: 9px; }
+.pa-weather-metrics b { color: var(--text-primary); font-weight: 650; }
+.pa-weather-advice { margin: 8px 0 3px; padding-left: 15px; color: var(--text-secondary); font-size: 9px; line-height: 1.5; }
+.pa-weather-advice li + li { margin-top: 3px; }
+.pa-weather-hours { margin-top: 7px; border-top: 1px solid var(--border-color); padding-top: 6px; color: var(--text-secondary); font-size: 9px; }
+.pa-weather-hours summary { cursor: pointer; color: var(--text-primary); font-weight: 600; }
+.pa-weather-hours > div { display: grid; gap: 4px; margin-top: 6px; }
+.pa-weather-hours > div > span { padding: 4px 5px; border-radius: 5px; background: var(--bg-card-hover); }
+.pa-weather-hours > div b { margin-right: 3px; color: var(--text-primary); }
+.pa-weather-source { margin: 6px 0; color: var(--text-secondary); font-size: 9px; line-height: 1.5; }
+.pa-weather-source a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .pa-wi-range { display: block; width: 100%; accent-color: var(--accent); }
+.pa-section-geocontext .pa-section-body > :not(.pa-geocontext-content) { display: none !important; }
+.pa-geocontext-content { display: grid; gap: 7px; }
+.pa-geocontext { display: grid; gap: 7px; margin: 3px 0; }
+.pa-geocontext-layer { padding: 7px 8px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-card); }
+.pa-geocontext-layer h4 { margin: 0 0 5px; color: var(--text-primary); font-size: 10px; }
+.pa-farm-overlap { display: grid; gap: 5px; padding: 7px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); }
+.pa-farm-overlap.is-overlap { border-color: rgba(22, 163, 74, .32); background: rgba(22, 163, 74, .06); }
+.pa-farm-overlap.is-clear { border-color: rgba(100, 116, 139, .24); }
+.pa-farm-overlap > strong { color: var(--text-primary); font-size: 10px; }
+.pa-farm-overlap > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 9px; }
+.pa-farm-overlap > div b { flex: 0 0 auto; color: var(--text-primary); font-size: 10px; }
+.pa-farm-overlap > small { color: var(--text-secondary); font-size: 8px; line-height: 1.4; }
+.pa-farm-overlap > .pa-farm-overlap-breakdown { display: grid; gap: 4px; padding-top: 5px; border-top: 1px solid var(--border-color); }
+.pa-farm-overlap-breakdown > span { color: var(--text-secondary); font-size: 8px; }
+.pa-farm-overlap-breakdown > b { color: var(--text-primary); font-size: 9px; }
+.pa-geocontext-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pa-geocontext-list li { display: grid; gap: 2px; color: var(--text-primary); font-size: 9px; }
+.pa-geocontext-list li span, .pa-geocontext-list li small { color: var(--text-secondary); font-size: 8px; }
 .pa-wi-hint { display: block; margin-top: 3px; color: var(--text-muted); font-size: 9px; line-height: 1.35; }
 .pa-wi-card { margin: 8px 0; padding: 8px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-card); }
 .pa-wi-title { margin-bottom: 7px; color: var(--text-primary); font-size: 11px; font-weight: 700; }

@@ -2543,9 +2543,9 @@
       '</select>' +
       ICON_CHEVRON +
       '</div>' +
+      '</div>' +
       '<div class="pa-air-field"><label class="pa-air-label" for="pa-air-date-' + item.id + '">Tanggal tanam / mulai fase</label><input id="pa-air-date-' + item.id + '" class="pa-air-select" type="date" data-pa-air-date data-pa-id="' + item.id + '" value="' + escapeHtml(item.airSowingDate || localDateInputValue()) + '"></div>' +
       '<div class="pa-air-field"><label class="pa-air-label" for="pa-air-rain-' + item.id + '">Porsi hujan yang diasumsikan efektif <b data-pa-air-rain-label>' + fmt(item.airRainEffectivePct == null ? 70 : item.airRainEffectivePct, 0) + '%</b></label><input id="pa-air-rain-' + item.id + '" class="pa-wi-range" type="range" min="50" max="90" step="5" data-pa-air-rain data-pa-id="' + item.id + '" value="' + (item.airRainEffectivePct == null ? 70 : item.airRainEffectivePct) + '"><small class="pa-wi-hint">Atur sebagai skenario 50–90%; bukan pengukuran hujan efektif di petak.</small></div>' +
-      '</div>' +
       /* Tombol-primary gaya ArcGIS: ikon, label pendek, state terlihat.
          Teksnya "Hitung" saja -- isi panel sudah menjelaskan apa yang dihitung,
          jadi "Hitung kebutuhan air" itu redundant. */
@@ -2635,43 +2635,151 @@
       });
   }
 
-  /* Prakiraan cuaca per centroid. Rekomendasi dibatasi pada keputusan
-     operasional yang memang didukung data cuaca; diagnosis hama/penyakit
-     dan dosis pupuk memerlukan pengamatan lapang serta data tanah. */
+  function weatherNormalize(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/^(desa|kelurahan|kel\.?|kecamatan|kec\.?)\s+/i, '').trim();
+  }
+
+  async function bmkgVillageAt(point) {
+    const data = window.KODE_WILAYAH_DATA || await fetch('assets/data/kode_wilayah.json').then(function (response) {
+      if (!response.ok) throw new Error('Daftar kode desa tidak dapat dimuat.');
+      return response.json();
+    });
+    const rows = Array.isArray(data) ? data : data && data.value;
+    if (!Array.isArray(rows)) throw new Error('Daftar kode desa BMKG tidak valid.');
+    const byCode = Object.create(null);
+    rows.forEach(function (row) { byCode[String(row.kode)] = row.nama || ''; });
+    const villages = rows.filter(function (row) { return /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(String(row.kode || '')); })
+      .map(function (row) {
+        const parts = String(row.kode).split('.');
+        return { kode: String(row.kode), desa: row.nama || '', kecamatan: byCode[parts.slice(0, 3).join('.')], kabkota: byCode[parts.slice(0, 2).join('.')], provinsi: byCode[parts[0]] };
+      });
+    const reverseUrl = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&langCode=id&featureTypes=&location='
+      + encodeURIComponent(point.lng + ',' + point.lat);
+    const reverseResponse = await fetch(reverseUrl);
+    if (!reverseResponse.ok) throw new Error('Nama desa untuk polygon tidak dapat ditemukan.');
+    const reverseData = await reverseResponse.json();
+    const address = reverseData && reverseData.address;
+    if (!address) throw new Error('Nama desa untuk polygon tidak dapat ditemukan.');
+    let matches = villages;
+    function narrow(value, key) {
+      const target = weatherNormalize(value);
+      if (!target) return;
+      const found = matches.filter(function (entry) { return weatherNormalize(entry[key]) === target; });
+      if (found.length) matches = found;
+    }
+    narrow(address.Region, 'provinsi');
+    narrow(address.Subregion, 'kabkota');
+    narrow(address.City, 'kecamatan');
+    const villageNames = [address.Neighborhood, address.PlaceName, address.District, address.City]
+      .map(weatherNormalize).filter(Boolean);
+    let villageMatches = [];
+    for (let i = 0; i < villageNames.length; i++) {
+      villageMatches = matches.filter(function (entry) { return weatherNormalize(entry.desa) === villageNames[i]; });
+      if (villageMatches.length) break;
+    }
+    const village = villageMatches.length === 1 ? villageMatches[0] : null;
+    if (!village) throw new Error('Kode desa BMKG tidak cocok dengan lokasi polygon ini.');
+    return village;
+  }
+
+  function bmkgWeatherIcon(description) {
+    const text = String(description || '').toLowerCase();
+    if (/petir/.test(text)) return '⛈️';
+    if (/hujan/.test(text)) return '🌧️';
+    if (/kabut|kabur|asap/.test(text)) return '🌫️';
+    if (/berawan/.test(text)) return '☁️';
+    return '☀️';
+  }
+
+  function summarizeBmkgForecast(periods) {
+    const groups = Object.create(null);
+    periods.forEach(function (period) {
+      const match = String(period && period.local_datetime || '').match(/\d{4}-\d{2}-\d{2}/);
+      if (match) (groups[match[0]] || (groups[match[0]] = [])).push(period);
+    });
+    return Object.keys(groups).sort().slice(0, 3).map(function (date) {
+      const rows = groups[date];
+      const counts = Object.create(null);
+      rows.forEach(function (row) { const label = row.weather_desc || 'Cuaca tidak tersedia'; counts[label] = (counts[label] || 0) + 1; });
+      const condition = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+      const numbers = function (key) { return rows.filter(function (row) { return row[key] != null && row[key] !== ''; }).map(function (row) { return Number(row[key]); }).filter(Number.isFinite); };
+      const temps = numbers('t'), humidity = numbers('hu'), wind = numbers('ws'), cloud = numbers('tcc');
+      const visibility = rows.map(function (row) { const m = String(row.vs_text || '').match(/[\d,.]+/); return m ? Number(m[0].replace(',', '.')) : NaN; }).filter(Number.isFinite);
+      const directions = Object.create(null);
+      rows.forEach(function (row) { if (row.wd) directions[row.wd] = (directions[row.wd] || 0) + 1; });
+      return {
+        date: date, periods: rows, condition: condition,
+        rainPeriods: rows.filter(function (row) { return /hujan|petir/.test(String(row.weather_desc || '').toLowerCase()); }).length,
+        count: rows.length, min: temps.length ? Math.min.apply(Math, temps) : null, max: temps.length ? Math.max.apply(Math, temps) : null,
+        humidity: humidity.length ? humidity.reduce(function (sum, value) { return sum + value; }, 0) / humidity.length : null,
+        wind: wind.length ? Math.max.apply(Math, wind) : null,
+        direction: Object.keys(directions).sort(function (a, b) { return directions[b] - directions[a]; })[0] || '',
+        cloud: cloud.length ? cloud.reduce(function (sum, value) { return sum + value; }, 0) / cloud.length : null,
+        visibility: visibility.length ? Math.min.apply(Math, visibility) : null
+      };
+    });
+  }
+
+  function weatherAdvice(day) {
+    const advice = [];
+    if (day.rainPeriods) advice.push('Hujan terindikasi pada ' + day.rainPeriods + ' dari ' + day.count + ' interval. Tunda penyemprotan dan pemupukan yang mudah tercuci saat hujan.');
+    else advice.push('Tidak ada interval hujan yang terdeteksi. Cek kelembapan tanah sebelum menyiram, terutama saat suhu tinggi.');
+    if (day.wind != null && day.wind >= 20) advice.push('Angin dapat mengganggu penyemprotan (maks. ' + Math.round(day.wind) + ' km/jam). Tinjau kondisi aktual dan label produk.');
+    else advice.push('Angin puncak ' + (day.wind == null ? 'tidak tersedia' : Math.round(day.wind) + ' km/jam') + '. Cek ulang sebelum aplikasi semprot.');
+    if (day.humidity != null && day.humidity >= 85 && day.rainPeriods) advice.push('Udara lembap dan hujan: tingkatkan pemantauan tanaman terhadap gejala penyakit. Ini bukan diagnosis.');
+    if (day.max != null && day.max >= 34 && !day.rainPeriods) advice.push('Suhu maksimum tinggi (' + Math.round(day.max) + '°C). Periksa kondisi tanaman dan kelembapan tanah pada siang hari.');
+    return advice;
+  }
+
+  function weatherDayHtml(day) {
+    const date = new Date(day.date + 'T12:00:00');
+    const label = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+    let html = '<article class="pa-weather-day"><header><span class="pa-weather-icon" aria-hidden="true">' + bmkgWeatherIcon(day.condition) + '</span><div><b>' + escapeHtml(label) + '</b><span>' + escapeHtml(day.condition) + '</span></div><strong>' + fmt(day.min, 0) + '°–' + fmt(day.max, 0) + '°</strong></header>';
+    html += '<div class="pa-weather-metrics"><span>💧 RH <b>' + fmt(day.humidity, 0) + '%</b></span><span>🌬️ <b>' + fmt(day.wind, 0) + ' km/j</b>' + (day.direction ? ' ' + escapeHtml(day.direction) : '') + '</span><span>☁️ Awan <b>' + fmt(day.cloud, 0) + '%</b></span>';
+    html += '<span>👁️ Pandang <b>' + (day.visibility == null ? '—' : fmt(day.visibility, 1) + ' km') + '</b></span><span>🌧️ Hujan <b>' + day.rainPeriods + '/' + day.count + ' interval</b></span></div>';
+    html += '<ul class="pa-weather-advice">' + weatherAdvice(day).map(function (text) { return '<li>' + escapeHtml(text) + '</li>'; }).join('') + '</ul>';
+    html += '<details class="pa-weather-hours"><summary>Rincian per 3 jam (' + day.periods.length + ')</summary><div>';
+    day.periods.forEach(function (period) {
+      const time = String(period.local_datetime || '').match(/\d{2}:\d{2}/);
+      html += '<span><b>' + (time ? time[0] : '—') + '</b> ' + bmkgWeatherIcon(period.weather_desc) + ' ' + fmt(period.t, 0) + '° · RH ' + fmt(period.hu, 0) + '% · ' + fmt(period.ws, 0) + ' km/j</span>';
+    });
+    return html + '</div></details></article>';
+  }
+
   function weatherSectionHtml(item) {
-    let body = '<div class="pa-note">Prakiraan 7 hari di titik tengah polygon dari Open-Meteo.</div>';
-    if (item.weatherBusy) body += '<div class="pa-block pa-block-muted"><span class="pa-spin"></span> Mengambil prakiraan cuaca…</div>';
+    let body = '<div class="pa-note">Prakiraan BMKG 3 hari untuk wilayah desa polygon.</div>';
+    if (item.weatherBusy) body += '<div class="pa-block pa-block-muted"><span class="pa-spin"></span> Mengambil prakiraan BMKG…</div>';
     else if (item.weatherError) body += '<div class="pa-block pa-block-error">' + escapeHtml(item.weatherError) + '</div>';
     else if (item.weather) {
-      const w = item.weather;
-      body += '<div class="pa-block"><div class="pa-air-row"><span>Sekarang</span><b>' + fmt(w.temp, 1) + ' °C · RH ' + fmt(w.humidity, 0) + '% · angin ' + fmt(w.wind, 0) + ' km/j</b></div>';
-      body += '<div class="pa-subhead">Prakiraan 7 hari</div>';
-      w.days.forEach(function (d) { body += '<div class="pa-air-row"><span>' + escapeHtml(d.date) + '</span><b>' + fmt(d.min, 0) + '–' + fmt(d.max, 0) + ' °C · hujan ' + fmt(d.rain, 1) + ' mm</b></div>'; });
-      const wet = w.days.some(function (d) { return d.rain >= 10; });
-      const windy = Number(w.wind) >= 15;
-      const humid = Number(w.humidity) >= 85 && w.days.some(function (d) { return d.rain >= 1; });
-      body += '<div class="pa-block pa-block-muted"><b>Catatan tindakan</b><ul>';
-      body += wet ? '<li>Tunda pemupukan yang mudah tercuci bila hujan lebat diperkirakan; ikuti label dan kondisi lahan.</li>' : '<li>Tidak tampak sinyal hujan lebat pada prakiraan ini; waktu pemupukan tetap mengikuti fase dan rekomendasi setempat.</li>';
-      body += (wet || windy) ? '<li>Hindari penyemprotan saat hujan atau angin kencang; periksa label produk dan kondisi aktual.</li>' : '<li>Cuaca prakiraan relatif memungkinkan untuk aplikasi; cek angin dan hujan tepat sebelum menyemprot.</li>';
-      body += humid ? '<li>Kelembapan dan hujan mendukung kondisi lembap: tingkatkan pemantauan gejala penyakit jamur, ini bukan diagnosis.</li>' : '<li>Belum ada sinyal cuaca kuat untuk risiko penyakit jamur; lakukan pemantauan rutin.</li>';
-      body += '</ul><small>Data cuaca tidak cukup untuk menentukan dosis pupuk, jenis pestisida, atau memastikan hama/penyakit. Perlu jenis/fase tanaman, uji tanah, dan pengamatan lapang.</small></div></div>';
-      body += '<div class="pa-air-src">Sumber: Open-Meteo · prakiraan titik centroid, bukan pengukuran di seluruh petak.</div>';
+      body += '<div class="pa-weather-days">' + item.weather.days.map(weatherDayHtml).join('') + '</div>';
+      body += '<div class="pa-weather-source">' + escapeHtml(item.weather.location.desa + ', ' + item.weather.location.kecamatan + ', ' + item.weather.location.kabkota) + '<br>Sumber: <a href="https://www.bmkg.go.id/data/prakiraan-cuaca" target="_blank" rel="noopener noreferrer">BMKG Data Terbuka</a> · prakiraan wilayah desa, bukan pengukuran di seluruh petak.</div>';
     }
-    return '<div class="pa-section' + (isSectionCollapsed(item, 'weather') ? ' is-collapsed' : '') + '">' + sectionHeadHtml(item, 'weather', 'Cuaca & Rekomendasi') + '<div class="pa-section-body">' + body + '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="weather" data-pa-id="' + item.id + '"' + (item.weatherBusy ? ' disabled' : '') + '>' + (item.weather ? 'Perbarui prakiraan' : 'Analisis cuaca') + '</button></div></div>';
+    return '<div class="pa-section' + (isSectionCollapsed(item, 'weather') ? ' is-collapsed' : '') + '">' + sectionHeadHtml(item, 'weather', 'Cuaca & Rekomendasi') + '<div class="pa-section-body">' + body + '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="weather" data-pa-id="' + item.id + '"' + (item.weatherBusy ? ' disabled' : '') + '>' + (item.weather ? 'Perbarui prakiraan BMKG' : 'Ambil prakiraan BMKG') + '</button></div></div>';
   }
 
   function runPolygonWeather(item) {
     if (item.weatherBusy) return;
-    const c = centroidOf(item.rings);
-    if (!c) { item.weatherError = 'Centroid polygon tidak bisa dihitung.'; render(); return; }
+    const point = centroidOf(item.rings);
+    if (!point) { item.weatherError = 'Titik tengah polygon tidak bisa dihitung.'; render(); return; }
     item.weatherBusy = true; item.weatherError = null; render();
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(c.lat) + '&longitude=' + encodeURIComponent(c.lng) + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Asia%2FJakarta&forecast_days=7';
-    fetch(url).then(function (r) { if (!r.ok) throw new Error('Layanan cuaca tidak merespons (' + r.status + ').'); return r.json(); })
-      .then(function (d) {
-        if (!d.current || !d.daily || !Array.isArray(d.daily.time)) throw new Error('Data prakiraan tidak lengkap.');
-        item.weather = { temp: d.current.temperature_2m, humidity: d.current.relative_humidity_2m, wind: d.current.wind_speed_10m, days: d.daily.time.map(function (date, i) { return { date: date, min: d.daily.temperature_2m_min[i], max: d.daily.temperature_2m_max[i], rain: d.daily.precipitation_sum[i] }; }) };
-      }).catch(function (e) { item.weatherError = e.message || 'Gagal mengambil prakiraan cuaca.'; })
-      .then(function () { item.weatherBusy = false; render(); });
+    bmkgVillageAt(point).then(function (location) {
+      return fetch('https://www.bmkg.go.id/publik/cuaca/' + encodeURIComponent(location.kode)).then(function (response) {
+        if (!response.ok) throw new Error('Layanan prakiraan BMKG merespons HTTP ' + response.status + '.');
+        return response.json();
+      }).then(function (payload) {
+        const periods = [];
+        (payload && payload.data || []).forEach(function (day) {
+          (day.cuaca || []).forEach(function (group) { (Array.isArray(group) ? group : []).forEach(function (period) { if (period) periods.push(period); }); });
+        });
+        const days = summarizeBmkgForecast(periods);
+        if (!days.length) throw new Error('Prakiraan BMKG belum tersedia untuk wilayah ini.');
+        item.weather = { location: location, days: days };
+      });
+    }).catch(function (error) {
+      item.weather = null;
+      item.weatherError = error && error.message ? error.message : 'Gagal mengambil prakiraan BMKG.';
+    }).then(function () { item.weatherBusy = false; render(); });
   }
 
   /* Select tanaman tidak memicu render penuh supaya select tidak kehilangan
@@ -3112,6 +3220,170 @@
 
   /* ── Panel & kartu ── */
 
+  const GEO_CONTEXT_URL = 'https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/';
+  const GEO_CONTEXT_LAYERS = [
+    { key: 'geologi', label: 'Geologi', id: 8, fields: 'namobj,umurobj,simobj,remark,metadata,fcode', valueFields: ['namobj', 'umurobj', 'simobj'] },
+    { key: 'penggunaan', label: 'Penggunaan tanah', id: 5, fields: 'ptnobjname,ptnsbjname,ptnremarks,ptndate,area,namobj,remark,metadata,fcode', valueFields: ['ptnobjname', 'ptnsbjname'] },
+    { key: 'lbs', label: 'Lahan Baku Sawah 2019 (BIG 1:50.000)', id: 36, fields: 'q_name19,luas_polyg,wadmpr,wadmkk', valueFields: ['q_name19'], areaSummary: true },
+    { key: 'lsd', label: 'Lahan Sawah Dilindungi (LSD 1:50.000)', id: 59, fields: 'lsd,luasha,wadmpr,wadmkk,fgsfrf,remark', valueFields: ['lsd'], areaSummary: true }
+  ];
+
+  function esriRingsToGeoJson(rings) {
+    const outer = [], holes = [];
+    (rings || []).forEach(function (ring) {
+      if (!Array.isArray(ring) || ring.length < 4) return;
+      let signed = 0;
+      for (let i = 0; i < ring.length - 1; i++) signed += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+      (signed < 0 ? outer : holes).push(ring);
+    });
+    if (!outer.length && rings && rings.length) { outer.push(rings[0]); holes.splice(0, 1); }
+    if (!outer.length) return null;
+    return outer.length === 1
+      ? { type: 'Polygon', coordinates: [outer[0]].concat(holes) }
+      : { type: 'MultiPolygon', coordinates: outer.map(function (ring, index) { return index ? [ring] : [ring].concat(holes); }) };
+  }
+
+  function summarizeAgricultureOverlap(item, config, features, exceeded) {
+    if (typeof turf === 'undefined' || !turf.intersect || typeof geoArea === 'undefined') {
+      throw new Error('Modul geometri belum siap untuk menghitung luas irisan.');
+    }
+    const boundaryGeometry = esriRingsToGeoJson(item.rings);
+    if (!boundaryGeometry) throw new Error('Geometri petak tidak dapat dibaca.');
+    const boundary = turf.rewind({ type: 'Feature', properties: {}, geometry: boundaryGeometry });
+    let overlapHa = 0;
+    let overlapCount = 0;
+    let invalidCount = 0;
+    const byClass = Object.create(null);
+    (features || []).forEach(function (feature) {
+      const geometry = feature && feature.geometry;
+      const parcelGeometry = geometry && esriRingsToGeoJson(geometry.rings);
+      if (!parcelGeometry) { invalidCount++; return; }
+      try {
+        const candidate = turf.rewind({ type: 'Feature', properties: {}, geometry: parcelGeometry });
+        const intersection = turf.intersect(turf.featureCollection([boundary, candidate]));
+        if (!intersection || !intersection.geometry) return;
+        const area = geoArea.areaHaFromGeoJSON(intersection);
+        if (Number.isFinite(area) && area > 0.000001) {
+          overlapHa += area;
+          overlapCount++;
+          const attrs = feature.attributes || {};
+          const name = String(attrs[config.valueFields[0]] || 'Kelas tidak tercantum');
+          if (!byClass[name]) byClass[name] = { name: name, areaHa: 0, count: 0 };
+          byClass[name].areaHa += area;
+          byClass[name].count++;
+        }
+      } catch (_) { invalidCount++; /* Geometri invalid tidak dihitung; hasil lain tetap ditampilkan. */ }
+    });
+    const parcelHa = Number(item.areaHa) || 0;
+    return {
+      overlapHa: overlapHa,
+      percent: parcelHa > 0 ? Math.min(100, overlapHa / parcelHa * 100) : null,
+      parcelHa: parcelHa,
+      count: overlapCount,
+      byClass: Object.keys(byClass).map(function (key) { return byClass[key]; }).sort(function (a, b) { return b.areaHa - a.areaHa; }),
+      exceeded: exceeded === true,
+      invalidCount: invalidCount
+    };
+  }
+
+  function queryGeoContextLayer(item, config) {
+    const controller = new AbortController();
+    const timeout = setTimeout(function () { controller.abort(); }, 18000);
+    const params = new URLSearchParams({
+      f: 'json',
+      where: '1=1',
+      outFields: config.fields,
+      returnGeometry: config.areaSummary ? 'true' : 'false',
+      outSR: '4326',
+      geometry: JSON.stringify({ rings: item.rings, spatialReference: { wkid: 4326 } }),
+      geometryType: 'esriGeometryPolygon',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      resultRecordCount: '1000'
+    });
+    return fetch(GEO_CONTEXT_URL + config.id + '/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: params.toString(),
+      signal: controller.signal
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (payload) {
+      if (payload && payload.error) throw new Error(payload.error.message || 'Layanan BIG tidak dapat membaca polygon.');
+      const features = payload && Array.isArray(payload.features) ? payload.features : [];
+      if (config.areaSummary) return summarizeAgricultureOverlap(item, config, features, payload && payload.exceededTransferLimit);
+      return features.map(function (feature) { return feature && feature.attributes || {}; });
+    }).finally(function () { clearTimeout(timeout); });
+  }
+
+  function loadGeoContext(item) {
+    if (item.geoContextBusy) return;
+    item.geoContextBusy = true;
+    item.geoContextError = null;
+    render();
+    Promise.all(GEO_CONTEXT_LAYERS.map(function (config) {
+      return queryGeoContextLayer(item, config).then(function (features) {
+        return { key: config.key, label: config.label, features: config.areaSummary ? [] : features, areaSummary: config.areaSummary ? features : null };
+      }).catch(function (error) {
+        return { key: config.key, label: config.label, error: error && error.name === 'AbortError' ? 'Permintaan melewati batas waktu.' : (error.message || 'Data tidak dapat dimuat.') };
+      });
+    })).then(function (results) {
+      item.geoContext = results;
+    }).catch(function (error) {
+      item.geoContextError = error && error.message ? error.message : 'Data geospasial tidak dapat dimuat.';
+    }).then(function () {
+      item.geoContextBusy = false;
+      render();
+    });
+  }
+
+  function geoContextLayerHtml(layer) {
+    let html = '<section class="pa-geocontext-layer"><h4>' + escapeHtml(layer.label) + '</h4>';
+    if (layer.error) return html + '<p class="pa-meta">' + escapeHtml(layer.error) + '</p></section>';
+    if (layer.areaSummary) {
+      const summary = layer.areaSummary;
+      const intersects = summary.count > 0 && summary.overlapHa > 0;
+      const cannotConfirm = !intersects && (summary.invalidCount > 0 || summary.exceeded);
+      html += '<div class="pa-farm-overlap ' + (intersects ? 'is-overlap' : 'is-clear') + '">' +
+        '<strong>' + (intersects ? 'Beririsan dengan petak' : (cannotConfirm ? 'Irisan belum dapat dipastikan' : 'Tidak beririsan dengan petak')) + '</strong>' +
+        '<div><span>Luas irisan</span><b>' + (cannotConfirm ? '—' : fmt(summary.overlapHa, 2) + ' ha') + '</b></div>' +
+        '<div><span>Bagian dari luas petak (' + fmt(summary.parcelHa, 2) + ' ha)</span><b>' + (cannotConfirm || summary.percent == null ? '—' : fmt(summary.percent, 1) + '%') + '</b></div>' +
+        (intersects ? '<small>' + summary.count.toLocaleString('id-ID') + ' fitur beririsan</small>' : '') +
+        (summary.exceeded ? '<small>Hasil layanan mencapai batas jumlah fitur; luas irisan bisa kurang dari nilai sebenarnya.</small>' : '') +
+        (summary.invalidCount ? '<small>' + summary.invalidCount.toLocaleString('id-ID') + ' geometri sumber tidak dapat dihitung.</small>' : '') +
+        (summary.byClass.length ? '<div class="pa-farm-overlap-breakdown">' + summary.byClass.map(function (entry) {
+          return '<span>' + escapeHtml(entry.name) + '</span><b>' + fmt(entry.areaHa, 2) + ' ha · ' + (summary.parcelHa > 0 ? fmt(Math.min(100, entry.areaHa / summary.parcelHa * 100), 1) + '%' : '—') + '</b>';
+        }).join('') + '</div>' : '') +
+        '</div></section>';
+      return html;
+    }
+    if (!layer.features || !layer.features.length) return html + '<p class="pa-meta">Tidak ada fitur yang beririsan dengan polygon.</p></section>';
+    const seen = Object.create(null);
+    const rows = [];
+    layer.features.forEach(function (attributes) {
+      const values = layer.config.valueFields.map(function (key) { return attributes[key]; }).filter(function (value) { return value != null && String(value).trim(); });
+      const signature = values.join('|').toLowerCase();
+      if (!seen[signature]) { seen[signature] = { primary: values[0] || 'Kelas tidak tercantum', detail: values.slice(1), count: 0 }; rows.push(seen[signature]); }
+      seen[signature].count++;
+    });
+    html += '<ul class="pa-geocontext-list">' + rows.map(function (row) {
+      return '<li><b>' + escapeHtml(row.primary) + '</b>' + (row.detail.length ? '<span>' + escapeHtml(row.detail.join(' · ')) + '</span>' : '') +
+        (row.count > 1 ? '<small>' + row.count + ' fitur beririsan</small>' : '') + '</li>';
+    }).join('') + '</ul>';
+    return html + '</section>';
+  }
+
+  function geoContextBlockHtml(item) {
+    if (item.geoContextBusy) return '<div class="pa-block pa-block-muted"><span class="pa-spin"></span> Membaca geologi, penggunaan tanah, LBS, dan LSD…</div>';
+    if (item.geoContextError) return '<div class="pa-block pa-block-error">' + escapeHtml(item.geoContextError) + '</div>';
+    if (!item.geoContext) return '<p class="pa-note">Cek geologi, penggunaan tanah, Lahan Baku Sawah, dan Lahan Sawah Dilindungi yang beririsan dengan polygon.</p>';
+    return '<div class="pa-geocontext">' + item.geoContext.map(function (layer) {
+      layer.config = GEO_CONTEXT_LAYERS.filter(function (config) { return config.key === layer.key; })[0];
+      return geoContextLayerHtml(layer);
+    }).join('') + '</div><div class="pa-meta">Sumber LBS dan LSD: BIG KSP SatuPeta, skala 1:50.000. Luas irisan dihitung dari geometri sumber terhadap petak; persentase memakai luas petak sebagai pembagi. Hasil mengikuti ketelitian dan kelengkapan layer, bukan pengukuran lapangan.</div>';
+  }
+
   function panelEl() {
     return document.getElementById('polygonAnalysisSidebar');
   }
@@ -3531,7 +3803,7 @@
       coverageNote +
       '<div class="pa-dist">' + rows + '</div>' +
       '<div class="pa-meta">Raster ' + escapeHtml(item.rasterSize || '-') + ' · 10 m/piksel</div>' +
-      '<div class="pa-btn-row">' +
+      '<div class="pa-btn-row pa-spectral-actions">' +
         '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="spectral-trend" data-pa-trend="' +
           spec.key + '" data-pa-id="' + item.id + '"' + (trendBusy ? ' disabled' : '') + '>' +
           (trendBusy ? 'Memuat tren ' + spec.label + '…' : escapeHtml(trendButtonLabel(item, spec))) + '</button>' +
@@ -3936,18 +4208,24 @@
     if (!item.analyzed) return cardOpen + head + cardInfo + '</div>';
 
     return cardOpen + head + cardInfo +
+      '<div class="pa-section' + (isSectionCollapsed(item, 'terrain') ? ' is-collapsed' : '') + '">' +
+        sectionHeadHtml(item, 'terrain', 'Topografi', terrainEyeBtnHtml(item)) +
+        '<div class="pa-section-body">' +
+        terrainBlockHtml(item) +
+        '</div>' +
+      '</div>' +
       '<div class="pa-section' + (isSectionCollapsed(item, 'ndvi') ? ' is-collapsed' : '') + '">' +
         sectionHeadHtml(item, 'ndvi', 'NDVI', ndviEyeBtnHtml(item)) +
         '<div class="pa-section-body">' +
         ndviColorbarHtml() +
         cloudBadgeHtml(item) +
-        '<div class="pa-btn-row">' +
+        ndviBlockHtml(item) +
+        '<div class="pa-btn-row pa-ndvi-actions">' +
           '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="cloud" data-pa-id="' + item.id + '">Perbarui awan</button>' +
           '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="ndvi-trend" data-pa-id="' + item.id + '"' +
             (item.ndviTrendBusy ? ' disabled' : '') + '>' +
             (item.ndviTrendBusy ? 'Memuat tren…' : trendButtonLabel(item)) + '</button>' +
         '</div>' +
-        ndviBlockHtml(item) +
         (item.ndviTrendBusy ? '<div class="pa-block pa-block-muted"><span class="pa-spin"></span>' + escapeHtml(item.busy || 'Mengambil deret waktu NDVI…') + '</div>' : '') +
         (item.ndviTrendError
           ? '<div class="pa-block pa-block-error pa-trend-error">Tren NDVI: ' + escapeHtml(item.ndviTrendError) + '</div>'
@@ -3965,10 +4243,11 @@
         spectralBlockHtml(item) +
         '</div>' +
       '</div>' +
+      weatherSectionHtml(item) +
       '<div class="pa-section' + (isSectionCollapsed(item, 'lst') ? ' is-collapsed' : '') + '">' +
         sectionHeadHtml(item, 'lst', 'Suhu Permukaan (LST)') +
         '<div class="pa-section-body">' +
-        '<div class="pa-btn-row">' +
+        '<div class="pa-btn-row pa-btn-row-single">' +
           '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="lst" data-pa-id="' + item.id + '"' +
             (item.lstBusy ? ' disabled' : '') + '>' +
             (item.lstBusy ? 'Memuat…' : (item.lst ? 'Muat ulang suhu' : 'Ambil suhu permukaan')) + '</button>' +
@@ -3981,17 +4260,14 @@
          diletakkan paling akhir karena topografi dan kelembapan tanah punya
          sifat berbeda -- keduanya data tanah, bukan hasil pengukuran
          permukaan. */
-      weatherSectionHtml(item) +
       airSectionHtml(item) +
-      '<div class="pa-section' + (isSectionCollapsed(item, 'terrain') ? ' is-collapsed' : '') + '">' +
-        sectionHeadHtml(item, 'terrain', 'Topografi', terrainEyeBtnHtml(item)) +
+      '<div class="pa-section pa-section-geocontext' + (isSectionCollapsed(item, 'soil') ? ' is-collapsed' : '') + '">' +
+        sectionHeadHtml(item, 'soil', 'Geologi & Penggunaan Lahan') +
         '<div class="pa-section-body">' +
-        terrainBlockHtml(item) +
-        '</div>' +
-      '</div>' +
-      '<div class="pa-section' + (isSectionCollapsed(item, 'soil') ? ' is-collapsed' : '') + '">' +
-        sectionHeadHtml(item, 'soil', 'Karakteristik Tanah') +
-        '<div class="pa-section-body">' +
+        '<div class="pa-geocontext-content">' + geoContextBlockHtml(item) +
+        '<button class="pa-btn pa-btn-ghost" type="button" data-pa-action="geo-context" data-pa-id="' + item.id + '"' +
+          (item.geoContextBusy ? ' disabled' : '') + '>' +
+          (item.geoContext ? 'Perbarui data geospasial' : 'Cek data pada polygon') + '</button></div>' +
         (item.soilBusy ? '<div class="pa-block pa-block-muted"><span class="pa-spin"></span>' + escapeHtml(item.busy || 'Mengambil data kelembapan tanah…') + '</div>' : '') +
         soilBlockHtml(item) +
         (item.soilWeeklyBusy ? '<div class="pa-block pa-block-muted"><span class="pa-spin"></span>' + escapeHtml(item.busy || 'Mengambil data kelembapan tanah mingguan…') + '</div>' : '') +
@@ -4510,7 +4786,7 @@
 
     // Section kembali ke keadaan tertutup seperti kartu baru, supaya hasil
     // yang baru tidak langsung memenuhi layar dengan section yang terbuka.
-    item.collapsed = { ndvi: false, terrain: true, soil: true, spectral: true, lst: true, air: true };
+    item.collapsed = { ndvi: false, terrain: false, soil: true, spectral: true, lst: true, air: true };
 
     render();
     return true;
@@ -4698,6 +4974,11 @@
     if (action === 'terrain-overlay') {
       toggleTerrainOverlay(item);
       render();
+      return;
+    }
+
+    if (action === 'geo-context') {
+      loadGeoContext(item);
       return;
     }
 
@@ -5176,7 +5457,7 @@
       // hitungan terpisah dari citra satelit, bukan bagian dari rantai
       // NDVI/topografi. Kalau ikut terbuka, kartu jadi padat dan tombolnya
       // terlihat tumpang tindih dengan tombol analisis citra.
-      collapsed: { ndvi: false, terrain: true, soil: true, spectral: true, lst: true, air: true },
+      collapsed: { ndvi: false, terrain: false, soil: true, spectral: true, lst: true, air: true },
       ndvi: null,
       ndviError: null,
       ndviTrend: null,
