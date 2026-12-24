@@ -19669,3 +19669,50 @@ body.sheet-terbuka #rtrw-legend-sheet.sheet-minimized { visibility: hidden !impo
 .rdtr-malang-feature-info dt { color: var(--text-secondary); overflow-wrap: anywhere; }
 .rdtr-malang-feature-info dd { margin: 0; overflow-wrap: anywhere; }
 .rdtr-malang-feature { cursor: pointer; }
+\r\n    .rwkumuh-card { margin-top: 10px; }
+    .rwkumuh-body { display: grid; gap: 7px; min-width: 0; }
+    .rwkumuh-date-note { margin: 0; padding: 8px 9px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 10.5px; line-height: 1.5; }
+    .rwkumuh-actions { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-top: 3px; }
+    .rwkumuh-actions .geotools-btn { width: auto; min-height: 34px; padding: 0 10px; border-radius: 8px; font-size: 11px; }
+    .rwkumuh-stats { padding: 9px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 10.5px; line-height: 1.5; }
+    .rwkumuh-stats strong { color: var(--text-primary); font-size: 14px; }
+    .rwkumuh-toggle { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .rwkumuh-toggle input { width: 16px; height: 16px; margin: 0; accent-color: #15803d; }
+    .rwkumuh-method { margin-top: 2px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); }
+    .rwkumuh-method > summary { padding: 9px 10px; color: var(--text-primary); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .rwkumuh-method-content { display: grid; gap: 7px; padding: 0 10px 10px; color: var(--text-secondary); font-size: 10.5px; line-height: 1.55; }
+    .rwkumuh-method-content p { margin: 0; }
+    .rwkumuh-method-content code { color: var(--text-primary); font-size: 10px; }
+    .rwkumuh-method-content a { color: #0369a1; text-underline-offset: 2px; }
+    .agol-popup-header.agol-geo-rw-kumuh { background: linear-gradient(135deg, #7f1d1d, #c2410c); }
+    .rwkumuh-agol-popup .rwkumuh-indicators { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb; }
+    .rwkumuh-agol-popup .rwkumuh-indicators > summary { color: #475569; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .rwkumuh-agol-popup .rwkumuh-indicators .agol-popup-fields { margin-top: 4px; }
+    #catalog-popup-sheet .rwkumuh-agol-popup { width: 100%; max-width: none; min-width: 0; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+
+    .inflasi-card { margin-top: 10px; }
+    .inflasi-body { display: grid; gap: 10px; min-width: 0; }
+    .inflasi-intro, .inflasi-source { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.55; }
+    .inflasi-controls { display: grid; grid-template-columns: minmax(92px, .7fr) minmax(0, 1.3fr); align-items: center; gap: 7px; }
+    .inflasi-controls > label:not(.inflasi-map-toggle) { color: var(--text-secondary); font-size: 10.5px; }
+    .inflasi-controls .geotani-form-select { min-width: 0; }
+    .inflasi-map-toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 9px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .inflasi-map-toggle input { width: 16px; height: 16px; margin: 0; accent-color: #ea580c; }
+    .inflasi-summary { display: grid; gap: 3px; padding: 10px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-secondary); }
+    .inflasi-summary strong { color: var(--text-primary); font-size: 14px; }
+    .inflasi-summary span { color: var(--text-secondary); font-size: 10.5px; line-height: 1.45; }
+    .inflasi-chart-wrap { position: relative; height: 300px; min-width: 0; padding: 6px; border: 1px solid var(--border-color); border-radius: 9px; }
+    .inflasi-map-wrap { overflow: hidden; border: 1px solid var(--border-color); border-radius: 9px; }
+    .inflasi-map-wrap[hidden] { display: none; }
+    #inflasi-map { display: grid; min-height: 48px; place-items: center; background: #eef4f7; color: #334155; font-size: 11px; font-weight: 600; }
+    .inflasi-map-wrap > p { margin: 0; padding: 7px 9px; color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
+    .inflasi-reading { border: 1px solid var(--border-color); border-radius: 8px; }
+    .inflasi-reading > summary { padding: 9px; color: var(--text-primary); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .inflasi-reading ul { display: grid; gap: 5px; margin: 0; padding: 0 12px 10px 26px; color: var(--text-secondary); font-size: 10.5px; line-height: 1.5; }
+    .inflasi-status { margin: 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+    .inflasi-status.is-busy { color: #0369a1; }
+    .inflasi-status.is-error { color: #b91c1c; }
+    .inflasi-errors { padding: 8px 9px; border: 1px solid #fecaca; border-radius: 8px; background: #fff7f7; color: #991b1b; font-size: 10px; line-height: 1.5; }
+    .inflasi-errors > summary { font-weight: 700; cursor: pointer; }
+    .inflasi-errors ul { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+    #inflasi-reload { width: 100%; min-height: 34px; border-radius: 8px; font-size: 11px; }\r\n

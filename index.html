@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261219-legend-draw-sheet">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261224-rw-kumuh-agol">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2146,783 +2146,7 @@
                #geopulseResetLayersBtn) sengaja tidak berubah, jadi
                weather-data.js dan weather-init.js tidak perlu disentuh. -->
 
-          <div class="gt-card-category"><h3>Cuaca &amp; risiko</h3><p>Prakiraan cuaca, kualitas udara, gempa, dan skrining bahaya.</p></div>
-          <div class="gempa-subtabs" style="display:none;">
-
-            <button class="gempa-subtab-btn active" data-subtab="gempa-subtab-infocuaca" onclick="openGempaSubtab(this)">Cuaca</button>
-            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-gempa" onclick="openGempaSubtab(this)">Gempa</button>
-            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-karhutla" onclick="openGempaSubtab(this)">Kehutanan</button>
-            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-gunungapi" onclick="openGempaSubtab(this)">Geologi</button>
-            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-prediksicuaca" onclick="openGempaSubtab(this)">Forecasting</button>
-
-          </div>
-
-          <div id="gempa-subtab-gempa" class="gempa-subtab-panel" style="display:none;" hidden>
-            <div id="earthquake-content" class="quake-message" style="margin-bottom:12px;">Buka tab ini untuk memuat data gempabumi BMKG.</div>
-            <input type="checkbox" id="toggleLatestEarthquake" style="display:none">
-            <div id="weather-search-card" class="cctv-card" style="margin-bottom:12px;">
-              <div class="cctv-card-header">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-                <span>Layer Gempa</span>
-              </div>
-              <div class="cctv-card-body cctv-layers">
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleSignificantMarkers">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">15 Gempa M 5.0+ (BMKG)</span>
-                  <small id="significantMarkersInfo">Gempa signifikan terkini dari BMKG</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleFeltMarkers">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">15 Gempa Dirasakan (BMKG)</span>
-                  <small id="feltMarkersInfo">Gempa yang dirasakan masyarakat dari BMKG</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleWorldPlatesLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Zona Patahan Dunia (USGS)</span>
-                  <small>Plat tektonik &amp; batas lempeng global dari USGS</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleFaultLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Patahan Indonesia (BNPB)</span>
-                  <small>Garis patahan &amp; Megathrust dari INARISK BNPB</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleFaultLayerNew">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Patahan Indonesia Baru (PUSGEN 2024)</span>
-                  <small>Patahan Aktif Skala Besar PVMBG &amp; Shallow Crustal PUSGEN 2024</small>
-                </span>
-              </label>
-              <!-- Gempa NTT layers removed -->
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleJalurEvakuasi">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Jalur Evakuasi (BNPB)</span>
-                  <small>Jalur evakuasi bencana dari INARISK BNPB</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleHistoryGempa">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Riwayat Gempa BMKG</span>
-                  <small id="historyGempaInfo">Gempa M5+ tercatat dari BMKG</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleKatalogGempa">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Katalog Gempa BMKG</span>
-                  <small id="katalogGempaInfo">420 gempa signifikan historis (1923-2022)</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleHistoricalQuakes">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Katalog Gempa Global (USGS)</span>
-                  <small id="historicalQuakesInfo">Gempa per viewport &middot; zoom untuk M5+/M6+ (USGS)</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleSensorSeismic">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Sensor Seismic BMKG</span>
-                  <small id="sensorSeismicInfo">Stasiun sensor gempa aktif di Indonesia</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleSensorGlobal">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Sensor Global</span>
-                  <small id="sensorGlobalInfo">Stasiun sensor global (GEOFON/GSN)</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleViirsHotspots">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Hotspot VIIRS (Global)</span>
-                  <small id="viirsHotspotsInfo">Hotspot thermal &middot; filter per zoom (NASA/NOAA)</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleModisHotspots48">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Hotspot MODIS (48 Jam)</span>
-                  <small id="modisHotspots48Info">Terra/Aqua &middot; filter confidence per zoom</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleModisHotspots7d">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Hotspot MODIS (7 Hari)</span>
-                  <small id="modisHotspots7dInfo">Terra/Aqua &middot; filter confidence per zoom</small>
-                </span>
-              </label>
-            </div>
-            </div>
-          </div>
-
-          <div id="gempa-subtab-karhutla" class="gempa-subtab-panel" style="display:none;" hidden>
-           <div class="cctv-card" style="margin-bottom:12px;">
-             <div class="cctv-card-header">
-               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-               <span>Layer Kehutanan</span>
-             </div>
-              <div class="cctv-card-body cctv-layers">
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleConcessionsLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Konsesi (GFW)</span>
-                  <small>HGU sawit, HTI pulpwood, kayu, tambang</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleProtectedLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Kawasan Konservasi (WDPA)</span>
-                  <small>TN, CA, SM, HL, moratorium</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleMangroveLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Mangrove (GMW v3)</span>
-                  <small>Sebaran mangrove global 2020</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="togglePeatlandLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Lahan Gambut (GFW)</span>
-                  <small>Sebaran lahan gambut Indonesia</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleKawasanHutanLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Kawasan Hutan</span>
-                  <small>Batas kawasan hutan dari Geoportal ESDM</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleGambutLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Lahan Gambut</span>
-                  <small>Sebaran lahan gambut dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleKhLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Kawasan Hutan (Kemenhut)</span>
-                  <small>Penunjukan kawasan hutan dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="togglePippibLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">PIPPIB 2023 Periode I</span>
-                  <small>Penunjukan PIPPIB gambut/kawasan/primer dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleSawitNasionalLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Sawit Nasional</span>
-                  <small>Persebaran kelapa sawit nasional dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleSawitPerkebunanLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Sawit dan Perkebunan</span>
-                  <small>Sawit dan perkebunan dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRehabDasLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Rehab DAS</span>
-                  <small>Rehabilitasi DAS dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="togglePerkebunanPl24Layer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Perkebunan PL24</span>
-                  <small>Perkebunan PL24 dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnSumateraLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Sumatera</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Sumatera dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnSulawesiLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Sulawesi</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Sulawesi dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnPapuaLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Papua</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Papua dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnMalukuLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Maluku</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Maluku dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnKalimantanLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Kalimantan</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Kalimantan dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnJawaLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Jawa</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Jawa dari SIMONTANA</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRktnBaliNtLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">RKTN Bali &amp; NT</span>
-                  <small>Rencana Kebutuhan Tata Ruang Nasional Bali &amp; NT dari SIMONTANA</small>
-                </span>
-              </label>
-            </div>
-            </div>
-          </div>
-
-          <div id="gempa-subtab-infocuaca" class="gempa-subtab-panel active">
-            <!-- Section "Cuaca" GeoPulse: dua kartu .cctv-card + pita biru
-     .cctv-card-header diganti menjadi kartu <details> .geopulse-card yang
-     mengikuti template kartu GeoTools (GeoFarm, GeoTani, GeoWatch,
-     DEMNAS, GeoNusa, GeoPangan).
-
-     Bandingkan dengan empat section lain (Gempa, Kehutanan, Geologi,
-     Forecasting) yang masih memakai pita .cctv-card-header: tombol
-     subtabnya ada di .gempa-subtabs, tapi pembungkus itu inline
-     style="display:none;" dan tidak ada JS yang membukanya, sehingga
-     hanya section ini yang terlihat di aplikasi.
-
-     .cctv-layers sengaja dipertahankan di badan kartu: itu yang memberi
-     max-height 35vh + overflow-y:auto pada daftar 10 toggle kualitas
-     udara. Aturannya tetap berlaku karena wrapper .gempa-subtab-panel
-     tidak dihapus. Sebaliknya margin 12px bawaan .cctv-layers dinolkan
-     di CSS supaya tidak menumpuk dengan padding badan kartu.
-
-     Wrapper .gempa-subtab-panel TIDAK boleh dilepas: itu yang membuat
-     section ini terlihat, dan sidebar.js:162 mencari
-     '.gempa-subtab-panel' secara global untuk menukar .active. -->
-    <div id="weather-content">
-              <!-- Kartu "Cuaca Sekarang" sekarang STATIS.
-
-                  Sebelumnya kartu ini dibuat runtime oleh displayWeatherInfo()
-                  di weather-bmkg.js, dan itu membuat dua masalah yang tidak
-                  bisa diselesaikan dengan memindahkan markup:
-
-                  1. Chicken-and-egg. Kotak pencarian itulah yang dipakai
-                     untuk memilih lokasi pertama, sedangkan kartunya baru ada
-                     setelah ada lokasi. Kalau pencarian dipindahkan ke dalam
-                     kartu runtime, tidak ada cara masuk ke sana.
-                  2. #weather-content dihapus total di empat tempat
-                     (weather-bmkg.js: loading, error, data kosong, dan hasil
-                     render). Apa pun yang ditaruh di dalamnya ikut hilang
-                     tiap kali lokasi diganti.
-
-                  Karena itu #weather-content sekarang hanya pembungkus, dan
-                  dua host hasil render ditempatkan di badan kartu ini:
-                   - #weather-now-host  : hero cuaca saat ini (.weather-hero)
-                   - #weather-extra-host: kartu "Grafik Suhu", "Prakiraan
-                                          Cuaca", dan .weather-source
-
-JS hanya mengisi kedua host itu, tidak pernah mengosongkan
-                  #weather-content.
-
-                  Perhatikan bahwa ketiga pembungkus di dalam section ini tidak
-                  memakai kelas, hanya id. Alasannya: test-geopulse-cuaca.cjs
-                  memakai pola selector yang bergantung pada keberadaan
-                  `class="` untuk membedakan kartu yang jadi anak langsung
-                  section dari kartu yang dibungkus host.
-
-                  Dua kontrol (Cari + Reset Layer) diletakkan paling bawah
-                  badan kartu, setelah #weather-now-host. -->
-              <details class="geopulse-card" id="weather-card-sekarang" aria-labelledby="weatherCardSekarangTitle">
-                <summary class="gt-card-head">
-                  <span class="gt-card-icon" aria-hidden="true">&#9729;&#65039;</span>
-                  <span>
-                    <b id="weatherCardSekarangTitle">Cuaca Sekarang</b>
-                    <small id="weatherCardSekarangLokasi">Pilih lokasi di bawah</small>
-                  </span>
-                </summary>
-                <div class="geopulse-card-body">
-                  <div id="weather-now-host">
-                    <p class="weather-empty">&#9432;&#65039; Pilih lokasi dari pencarian di bawah untuk melihat cuaca.</p>
-                  </div>
-                  <div id="weather-extra-host"></div>
-
-                  <div class="search-weather-container">
-                    <input type="text" id="weatherSearchInput" class="search-weather-input"
-                      placeholder="&#128269; Cari Desa/Kelurahan..." autocomplete="off" />
-                    <div id="autocompleteResults" class="autocomplete-results"></div>
-                  </div>
-                  <button id="geopulseResetLayersBtn" class="geopangan-btn geopangan-reset-btn geotools-reset-layer-btn geotools-weather-reset-btn" type="button" title="Reset semua layer" aria-label="Reset layer">Reset Layer</button>
-                </div>
-              </details>
-            </div>
-            <details class="geopulse-card" id="geopulse-cuaca-maritim" aria-labelledby="geopulseCuacaMaritimTitle">
-              <summary class="gt-card-head">
-                <span class="gt-card-icon" aria-hidden="true">&#127818;</span>
-                <span>
-                  <b id="geopulseCuacaMaritimTitle">Cuaca Maritim</b>
-                  <small>Prakiraan cuaca perairan dan pelabuhan - BMKG Maritim</small>
-                </span>
-              </summary>
-              <div class="geopulse-card-body cctv-layers">
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleCuacaPerairanLayer">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">Cuaca Perairan</span>
-                    <small>Polygon prakiraan cuaca perairan - BMKG Maritim</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleCuacaPelabuhanLayer">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">Cuaca Pelabuhan</span>
-                    <small id="cuacaMaritimInfo">Cuaca pelabuhan &amp; perairan - BMKG Maritim</small>
-                  </span>
-                </label>
-              </div>
-            </details>
-            <details class="geopulse-card" id="geopulse-kualitas-udara" aria-labelledby="geopulseKualitasUdaraTitle">
-              <summary class="gt-card-head">
-                <span class="gt-card-icon" aria-hidden="true">&#127755;&#65039;</span>
-                <span>
-                  <b id="geopulseKualitasUdaraTitle">Kualitas Udara</b>
-                  <small>PM2.5, PM10, ozon, serta pemantauan stasiun OpenAQ</small>
-                </span>
-              </summary>
-              <div class="geopulse-card-body cctv-layers">
-                <label class="cctv-layer-toggle"><input type="checkbox" id="toggleAirVisualPm25" data-airvisual-layer="airvisual-pm25"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">PM2.5</span><small>Partikel halus PM2.5 dari AirVisual</small></span></label>
-                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-pm10"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">PM10</span><small>Partikel kasar PM10 dari AirVisual</small></span></label>
-                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-o3"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">O3 (Ozon)</span><small>Konsentrasi ozon dari AirVisual</small></span></label>
-                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-no2"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">NO2</span><small>Nitrogen dioksida dari AirVisual</small></span></label>
-                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-so2"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">SO2</span><small>Sulfur dioksida dari AirVisual</small></span></label>
-                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-co"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">CO</span><small>Karbon monoksida dari AirVisual</small></span></label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleOpenaqPm25">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">PM2.5 (OpenAQ)</span>
-                    <small id="openaqPm25Info">Stasiun OpenAQ PM2.5 (live)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleOpenaqPm10">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">PM10 (OpenAQ)</span>
-                    <small id="openaqPm10Info">Stasiun OpenAQ PM10 (live)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleOpenaqPm1">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">PM1 (OpenAQ)</span>
-                    <small id="openaqPm1Info">Stasiun OpenAQ PM1 (live)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSipongiAqms">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">AQMS (SiPongi)</span>
-                    <small id="sipongiAqmsInfo">Nilai AQMS dan detail stasiun</small>
-                  </span>
-                </label>
-              </div>
-            </details>
-          </div>
-
-          <div id="gempa-subtab-prediksicuaca" class="gempa-subtab-panel" style="display:none;" hidden>
-            <div class="cctv-card" style="margin-bottom:12px;">
-              <div class="cctv-card-header">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></svg>
-                <span>Layer Prediksi Cuaca</span>
-              </div>
-              <div class="cctv-card-body cctv-layers">
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleWindRgb">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Wind Speed and Direction</span>
-                  <small id="windRgbInfo">Layer warna kecepatan angin GFS</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleRhRgb">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Relative Humidity</span>
-                  <small id="rhRgbInfo">Layer kelembapan relatif GFS</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleTp24Rgb">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Total Precipitation 24 Jam</span>
-                  <small id="tp24RgbInfo">Layer curah hujan 24 jam GFS</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="togglePm25Rgb">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">PM2.5 Air Quality</span>
-                  <small id="pm25RgbInfo">Layer kualitas udara PM2.5 BMKG PCM</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleHthRgb">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Hari Tanpa Hujan (HTH)</span>
-                  <small id="hthRgbInfo">Layer hari tanpa hujan BMKG HTH</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleGhrsstSstAnomali">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">SST Anomaly (GHRSST MUR) <span style="display:inline-block;padding:1px 4px;font-size:7px;font-weight:700;color:#fff;background:#dc2626;border-radius:4px;vertical-align:middle;margin-left:2px;">NEW</span></span>
-                  <small>Selisih Suhu Permukaan Laut dari rata-rata (NASA GIBS)</small>
-                </span>
-              </label>
-            </div>
-            </div>
-            <div class="cctv-card" style="margin-bottom:12px;">
-              <div class="cctv-card-header">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M12 2v20"/><path d="M4.93 4.93l14.14 14.14"/><path d="M19.07 4.93L4.93 19.07"/></svg>
-                <span>Layer Prediksi Maritim</span>
-              </div>
-              <div class="cctv-card-body cctv-layers">
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleMaritimeAngin">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">Angin Laut</span>
-                    <small id="maritimeAnginInfo">Wind Speed &amp; Direction</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleMaritimeGelombang">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">Tinggi Gelombang</span>
-                    <small id="maritimeGelombangInfo">Significant Wave Height</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleMaritimeSwell">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">Swell</span>
-                    <small id="maritimeSwellInfo">Primary Swell Direction</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleGhrsstSstAnomali">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SST Anomaly (GHRSST MUR) <span style="display:inline-block;padding:1px 4px;font-size:7px;font-weight:700;color:#fff;background:#dc2626;border-radius:4px;vertical-align:middle;margin-left:2px;">NEW</span></span>
-                    <small>Selisih Suhu Permukaan Laut dari rata-rata (NASA GIBS)</small>
-                  </span>
-                </label>
-              </div>
-            </div>
-            <div class="cctv-card" style="margin-bottom:12px;">
-              <div class="cctv-card-header">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="10"/></svg>
-                <span>SPI &mdash; Standardized Precipitation Index</span>
-              </div>
-              <div class="cctv-card-body cctv-layers">
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpi1m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPI 1 Bulan</span>
-                    <small id="spi1mInfo">Indeks kekeringan 1 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpi3m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPI 3 Bulan</span>
-                    <small id="spi3mInfo">Indeks kekeringan 3 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpi6m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPI 6 Bulan</span>
-                    <small id="spi6mInfo">Indeks kekeringan 6 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpi9m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPI 9 Bulan</span>
-                    <small id="spi9mInfo">Indeks kekeringan 9 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpi12m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPI 12 Bulan</span>
-                    <small id="spi12mInfo">Indeks kekeringan 12 bulan (recent)</small>
-                  </span>
-                </label>
-              </div>
-            </div>
-            <div class="cctv-card" style="margin-bottom:12px;">
-              <div class="cctv-card-header">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="10"/></svg>
-                <span>SPEI &mdash; Standardized Precipitation-Evapotranspiration Index</span>
-              </div>
-              <div class="cctv-card-body cctv-layers">
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpei1m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPEI 1 Bulan</span>
-                    <small id="spei1mInfo">Indeks kekeringan 1 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpei3m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPEI 3 Bulan</span>
-                    <small id="spei3mInfo">Indeks kekeringan 3 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpei6m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPEI 6 Bulan</span>
-                    <small id="spei6mInfo">Indeks kekeringan 6 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpei9m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPEI 9 Bulan</span>
-                    <small id="spei9mInfo">Indeks kekeringan 9 bulan (recent)</small>
-                  </span>
-                </label>
-                <label class="cctv-layer-toggle">
-                  <input type="checkbox" id="toggleSpei12m">
-                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                  <span class="cctv-layer-info">
-                    <span class="cctv-layer-name">SPEI 12 Bulan</span>
-                    <small id="spei12mInfo">Indeks kekeringan 12 bulan (recent)</small>
-                  </span>
-                </label>
-              </div>
-            </div>
-            <div class="wind-toggle-row" style="display:none">
-              <label class="wind-toggle-label">
-                <input type="checkbox" id="toggleWindAnim">
-                <span class="wind-toggle-track"><span class="wind-toggle-thumb"></span></span>
-                <span class="wind-toggle-text">Animasi Angin (Wind Particle)</span>
-              </label>
-              <div id="windControls" class="wind-controls" style="display:none;">
-                <button class="wind-btn" id="windPrev" title="Segarkan data angin">&#10227;</button>
-                <span id="windTimestamp" class="wind-ts"></span>
-                <button class="wind-btn" id="windNext" title="Segarkan data angin">&#10227;</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="gempa-subtab-gunungapi" class="gempa-subtab-panel" style="display:none;" hidden>
-            <div class="cctv-card">
-              <div class="cctv-card-header">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>Layer Geologi</span>
-              </div>
-              <div class="cctv-card-body cctv-layers">
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleVolcanoLayer">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Gunung Api Indonesia (PVMBG)</span>
-                  <small id="volcanoInfo">Gunung Api aktif beserta status aktivitas dari MAGMA PVMBG</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleKrbGunungApi">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Kawasan Rawan Bencana Gunung Api (BIG)</span>
-                  <small id="krbGunungApiInfo">Peta KRB I, II, III dari BIG SatuPeta</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleKrbTitik">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Gas Vulkanik Gunung Api (BIG)</span>
-                  <small id="krbTitikInfo">Fumarol, Gas Vulkanik Beracun, Solfatara</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="togglePetaGeologi">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Peta Geologi (BIG)</span>
-                  <small>Peta litologi dan umur batuan Indonesia</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleGeostruktur">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Geologi Geostruktur (BIG)</span>
-                  <small>Lipatan, patahan, rekahan, kelurusan</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="togglePatahanAktif">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Patahan Aktif 1:50K (BIG)</span>
-                  <small>Peta patahan aktif skala besar</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleLikuifaksi">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Kerentanan Likuifaksi (BIG)</span>
-                  <small>Peta kerentanan likuifaksi 1:100K</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleKarst">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Kawasan Bentang Alam Karst (BIG)</span>
-                  <small>Delineasi KBAK dan sebaran batugamping</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleHillshade">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Hillshade</span>
-                  <small>Shaded relief Indonesia</small>
-                </span>
-              </label>
-              <label class="cctv-layer-toggle">
-                <input type="checkbox" id="toggleBatnas">
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                <span class="cctv-layer-info">
-                  <span class="cctv-layer-name">Batnas</span>
-                  <small>Batimetri nasional</small>
-                </span>
-              </label>
-            </div>
-            </div>
-             </div>
-                <details class="geonusa-card gd-card" aria-labelledby="gd-heading" hidden>
-                    <summary class="gt-card-head">
-                      <span class="gt-card-icon" aria-hidden="true">&#128167;</span>
-                      <span><b id="gd-heading">Water Risk Analysis</b><small>Skrining risiko kekeringan tingkat provinsi</small></span>
-                    </summary>
-                    <div class="geonusa-card-body">
-                    <div class="gd-controls">
-                      <label for="gd-province-select">Pilih provinsi</label>
-                      <select id="gd-province-select"><option value="">Memuat daftar provinsi</option></select>
-                      <button id="gd-run" type="button" disabled>Analisis Water Risk</button>
-                      <label class="gd-map-toggle"><input id="gd-map-layer-toggle" type="checkbox" disabled><span>Tampilkan hasil Water Risk di peta</span></label>
-                      <button id="gd-reset-polygon" type="button" disabled>Reset Polygon</button>
-                      <div id="gd-status" role="status" aria-live="polite">Memuat daftar provinsi</div>
-                    </div>
-                    <div id="gd-results" hidden>
-                      <div class="gd-summary" id="gd-summary"></div>
-                      <div class="gd-chart-wrap"><canvas id="gd-chart" aria-label="Grafik indikator risiko air"></canvas></div>
-                      <div class="gd-table-wrap"><table class="gd-table"><thead><tr><th>Indikator</th><th>Statistik</th><th>Skor skrining</th><th>Cakupan / catatan</th></tr></thead><tbody id="gd-table-body"></tbody></table></div>
-                      <details class="gd-method"><summary>Metode, sumber, dan keterbatasan</summary><div id="gd-method-body"></div></details>
-                    </div>
-                    </div>
-                  </details>
-
-
-            <div class="gt-card-category"><h3>Wilayah &amp; mobilitas</h3><p>Statistik penduduk, perencanaan rute, CCTV, dan transportasi.</p></div>
+          <div class="gt-card-category"><h3>Wilayah &amp; mobilitas</h3><p>Statistik penduduk, perencanaan rute, CCTV, dan transportasi.</p></div>
             <details class="geonusa-card" id="networkRouteCard" aria-labelledby="networkRouteTitle">
               <summary class="gt-card-head">
                 <span class="gt-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 18c7 0 3-12 10-12"/></svg></span>
@@ -3235,6 +2459,35 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                 data-ad-slot="5975101505"></ins>
             </div>
 
+
+                  <div class="gt-card-category"><h3>Administrasi wilayah</h3><p>Pilih batas administratif DKI Jakarta sampai tingkat RT.</p></div>
+                  <details class="geotani-kta-card geojakarta-card" id="geojakarta-card" aria-labelledby="geojakarta-title">
+                    <summary class="gt-card-head">
+                      <span class="gt-card-icon" aria-hidden="true">&#127961;</span>
+                      <span>
+                        <b id="geojakarta-title">GeoJakarta</b>
+                        <small>Cari batas administrasi hingga tingkat RT</small>
+                      </span>
+                    </summary>
+                    <div class="geojakarta-body">
+                      <p class="geojakarta-desc">Pilih wilayah berurutan. Batas RT terpilih akan ditampilkan pada peta.</p>
+                      <label class="geojakarta-label" for="geojakarta-kota">Kota/Kabupaten</label>
+                      <select id="geojakarta-kota" class="geotani-form-select" aria-label="Pilih kota atau kabupaten Jakarta" disabled><option value="">Memuat kota/kabupaten</option></select>
+                      <label class="geojakarta-label" for="geojakarta-kecamatan">Kecamatan</label>
+                      <select id="geojakarta-kecamatan" class="geotani-form-select" aria-label="Pilih kecamatan" disabled><option value="">Pilih kota/kabupaten dahulu</option></select>
+                      <label class="geojakarta-label" for="geojakarta-kelurahan">Kelurahan</label>
+                      <select id="geojakarta-kelurahan" class="geotani-form-select" aria-label="Pilih kelurahan" disabled><option value="">Pilih kecamatan dahulu</option></select>
+                      <label class="geojakarta-label" for="geojakarta-rw">RW</label>
+                      <select id="geojakarta-rw" class="geotani-form-select" aria-label="Pilih RW" disabled><option value="">Pilih kelurahan dahulu</option></select>
+                      <label class="geojakarta-label" for="geojakarta-rt">RT</label>
+                      <select id="geojakarta-rt" class="geotani-form-select" aria-label="Pilih RT" disabled><option value="">Pilih RW dahulu</option></select>
+                      <div class="geojakarta-actions">
+                        <button id="geojakarta-clear" class="geotools-btn" type="button" disabled>Hapus batas dari peta</button>
+                      </div>
+                      <p id="geojakarta-status" class="geojakarta-status" role="status" aria-live="polite">Sumber: Batas Administrasi DKI Jakarta &middot; RT</p>
+                    </div>
+                  </details>
+
                   <details class="geotani-kta-card geojogja-card" id="geojogja-card" aria-labelledby="geojogja-title">
                     <summary class="gt-card-head">
                       <span class="gt-card-icon" aria-hidden="true">&#127759;</span>
@@ -3270,33 +2523,30 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                     </div>
                   </details>
 
-                  <details class="geotani-kta-card geojakarta-card" id="geojakarta-card" aria-labelledby="geojakarta-title">
-                    <summary class="gt-card-head">
-                      <span class="gt-card-icon" aria-hidden="true">&#127961;</span>
-                      <span>
-                        <b id="geojakarta-title">GeoJakarta</b>
-                        <small>Cari batas administrasi hingga tingkat RT</small>
-                      </span>
-                    </summary>
-                    <div class="geojakarta-body">
-                      <p class="geojakarta-desc">Pilih wilayah berurutan. Batas RT terpilih akan ditampilkan pada peta.</p>
-                      <label class="geojakarta-label" for="geojakarta-kota">Kota/Kabupaten</label>
-                      <select id="geojakarta-kota" class="geotani-form-select" aria-label="Pilih kota atau kabupaten Jakarta" disabled><option value="">Memuat kota/kabupaten</option></select>
-                      <label class="geojakarta-label" for="geojakarta-kecamatan">Kecamatan</label>
-                      <select id="geojakarta-kecamatan" class="geotani-form-select" aria-label="Pilih kecamatan" disabled><option value="">Pilih kota/kabupaten dahulu</option></select>
-                      <label class="geojakarta-label" for="geojakarta-kelurahan">Kelurahan</label>
-                      <select id="geojakarta-kelurahan" class="geotani-form-select" aria-label="Pilih kelurahan" disabled><option value="">Pilih kecamatan dahulu</option></select>
-                      <label class="geojakarta-label" for="geojakarta-rw">RW</label>
-                      <select id="geojakarta-rw" class="geotani-form-select" aria-label="Pilih RW" disabled><option value="">Pilih kelurahan dahulu</option></select>
-                      <label class="geojakarta-label" for="geojakarta-rt">RT</label>
-                      <select id="geojakarta-rt" class="geotani-form-select" aria-label="Pilih RT" disabled><option value="">Pilih RW dahulu</option></select>
-                      <div class="geojakarta-actions">
-                        <button id="geojakarta-clear" class="geotools-btn" type="button" disabled>Hapus batas dari peta</button>
-                      </div>
-                      <p id="geojakarta-status" class="geojakarta-status" role="status" aria-live="polite">Sumber: Batas Administrasi DKI Jakarta &middot; RT</p>
+                  <div class="gt-card-category"><h3>Permukiman</h3><p>Jelajahi data RW kumuh dari BPS DKI Jakarta.</p></div>
+                  <details class="geotani-kta-card rwkumuh-card" id="rwkumuh-card" aria-labelledby="rwkumuh-title">
+                    <summary class="gt-card-head"><span class="gt-card-icon" aria-hidden="true">&#127960;</span><span><b id="rwkumuh-title">RW Kumuh DKI Jakarta</b><small>BPS &middot; klik area untuk rincian indikator</small></span></summary>
+                    <div class="rwkumuh-body">
+                      <p class="geojakarta-desc">Bandingkan klasifikasi dan skor RW. Pilih kategori lalu pilih wilayah untuk menyorotnya di peta.</p>
+                      <p class="rwkumuh-date-note"><b>Tanggal salinan:</b> 24 Desember 2026. Angka mencerminkan data yang disimpan pada tanggal tersebut, bukan pembaruan langsung.</p>
+                      <label class="geojakarta-label" for="rwkumuh-class">Klasifikasi</label>
+                      <select id="rwkumuh-class" class="geotani-form-select"><option value="">Semua klasifikasi</option></select>
+                      <label class="geojakarta-label" for="rwkumuh-village">Pilih wilayah</label>
+                      <select id="rwkumuh-village" class="geotani-form-select" disabled><option value="">Muat data untuk melihat daftar RW</option></select>
+                      <label class="rwkumuh-toggle"><input id="rwkumuh-show-all" type="checkbox"><span>Tampilkan semua RW di peta</span></label>
+                      <div class="rwkumuh-actions"><button id="rwkumuh-load" class="geotools-btn geotools-btn--green" type="button">Tampilkan data di peta</button><button id="rwkumuh-clear" class="geotools-btn" type="button" disabled>Hapus layer</button></div>
+                      <div class="rwkumuh-stats" id="rwkumuh-stats" aria-live="polite">Data belum dimuat.</div>
+                      <details class="rwkumuh-method">
+                        <summary>Asal data &amp; cara membaca</summary>
+                        <div class="rwkumuh-method-content">
+                          <p><b>Sumber data:</b> Badan Pusat Statistik (BPS). Nilai skor dan kategori ditampilkan sesuai data yang diterbitkan BPS.</p>
+                          <p>Pemprov DKI menyebut pendataan terbaru dilakukan pada 2025 dan difinalisasi pada 2026. Metodenya menggabungkan survei lapangan dengan analisis citra satelit berbasis big data. Penilaian memakai 11 indikator, termasuk kepadatan penduduk dan bangunan, kualitas hunian, sanitasi, sampah, drainase, jalan, penerangan, serta tata bangunan.</p>
+                          <a href="https://www.jakarta.go.id/siaran-pers/6678-SP-HMS-05-2026" target="_blank" rel="noopener noreferrer">Siaran pers resmi Pemprov DKI tentang pendataan RW kumuh ↗</a>
+                        </div>
+                      </details>
+                      <p id="rwkumuh-status" class="geojakarta-status" role="status" aria-live="polite">Data BPS &middot; salinan lokal per 24 Desember 2026</p>
                     </div>
                   </details>
-
                   <div class="gt-card-category"><h3>RTRW &amp; pertanahan</h3><p>Telusuri batas wilayah, rencana ruang, dan informasi bidang tanah.</p></div>
                   <details class="geotani-kta-card geotani-sls-card" id="geotani-sls-card" aria-labelledby="geotani-sls-title">
                     <summary class="gt-card-head">
@@ -3848,6 +3098,27 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
                  sama seperti kartu Kalkulator. Status terbuka atau tertutupnya
                  kartu sepenuhnya
                  milik pengguna. -->
+            <div class="gt-card-category"><h3>Inflasi Indonesia</h3><p>Lihat perubahan harga dari waktu ke waktu dan bandingkan antarwilayah.</p></div>
+            <details class="geotani-kta-card inflasi-card" id="geotools-inflasi-card" aria-labelledby="inflasi-title">
+              <summary class="gt-card-head"><span class="gt-card-icon" aria-hidden="true">&#128200;</span><span><b id="inflasi-title">Peta &amp; tren inflasi</b><small>Data Badan Pusat Statistik (BPS)</small></span></summary>
+              <div class="inflasi-body">
+                <p class="inflasi-intro">Inflasi menunjukkan perubahan harga barang dan jasa. Angka positif berarti harga rata-rata naik dibanding periode pembanding; angka negatif berarti turun.</p>
+                <div class="inflasi-controls">
+                  <label for="inflasi-mode">Tampilan</label><select id="inflasi-mode" class="geotani-form-select"><option value="wilayah">Bandingkan wilayah</option><option value="tren">Tren Indonesia</option></select>
+                  <label for="inflasi-region">Wilayah</label><select id="inflasi-region" class="geotani-form-select"><option value="9999">Indonesia</option></select>
+                  <label for="inflasi-month">Bulan data</label><select id="inflasi-month" class="geotani-form-select"><option value="11">November 2026</option></select>
+                  <label class="inflasi-map-toggle"><input id="inflasi-show-map" type="checkbox" checked><span>Tampilkan peta wilayah</span></label>
+                </div>
+                <div class="inflasi-summary" id="inflasi-summary" aria-live="polite"><strong>Menyiapkan data</strong><span>Data akan dimuat dari BPS saat kartu dibuka.</span></div>
+                <div class="inflasi-chart-wrap"><canvas id="inflasi-chart" aria-label="Grafik data inflasi menurut wilayah atau waktu"></canvas></div>
+                <div class="inflasi-map-wrap" id="inflasi-map-wrap"><div id="inflasi-map"><span>Layer wilayah tampil pada peta utama</span></div><p id="inflasi-map-note">Klik area berwarna pada peta utama untuk melihat rinciannya.</p></div>
+                <details class="inflasi-reading"><summary>Cara membaca angka</summary><ul><li>Bandingkan angka pada bulan yang sama untuk melihat perbedaan antarwilayah.</li><li>Tren menunjukkan perubahan dari satu periode ke periode berikutnya.</li><li>Angka inflasi bukan perubahan harga satu barang tertentu, melainkan perubahan harga secara umum.</li></ul></details>
+                <p class="inflasi-status" id="inflasi-status" role="status" aria-live="polite">Menunggu kartu dibuka.</p>
+                <details class="inflasi-errors" id="inflasi-errors" hidden><summary>Rincian koneksi data</summary><ul id="inflasi-errors-list"></ul></details>
+                <button id="inflasi-reload" class="geotools-btn" type="button">Muat ulang data</button>
+                <p class="inflasi-source">Sumber: Badan Pusat Statistik (BPS), data inflasi 2026.</p>
+              </div>
+            </details>
             <div class="gt-card-category"><h3>Panduan &amp; referensi</h3><p>Temukan e-book, informasi varietas, pupuk, dan pestisida.</p></div>
             <div class="geofarm-ref-group" id="geofarm-referensi">
               <details class="geofarm-ref gf-ebook" aria-labelledby="gfEbookTitle">
@@ -3983,8 +3254,1545 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
               </details>
             </div>
 
+          <div class="gt-card-category"><h3>Cuaca &amp; risiko</h3><p>Prakiraan cuaca, kualitas udara, gempa, dan skrining bahaya.</p></div>
+
+          <div class="gempa-subtabs" style="display:none;">
+
+
+            <button class="gempa-subtab-btn active" data-subtab="gempa-subtab-infocuaca" onclick="openGempaSubtab(this)">Cuaca</button>
+
+            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-gempa" onclick="openGempaSubtab(this)">Gempa</button>
+
+            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-karhutla" onclick="openGempaSubtab(this)">Kehutanan</button>
+
+            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-gunungapi" onclick="openGempaSubtab(this)">Geologi</button>
+
+            <button class="gempa-subtab-btn" data-subtab="gempa-subtab-prediksicuaca" onclick="openGempaSubtab(this)">Forecasting</button>
+
+
           </div>
+
+
+          <div id="gempa-subtab-gempa" class="gempa-subtab-panel" style="display:none;" hidden>
+
+            <div id="earthquake-content" class="quake-message" style="margin-bottom:12px;">Buka tab ini untuk memuat data gempabumi BMKG.</div>
+
+            <input type="checkbox" id="toggleLatestEarthquake" style="display:none">
+
+            <div id="weather-search-card" class="cctv-card" style="margin-bottom:12px;">
+
+              <div class="cctv-card-header">
+
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+
+                <span>Layer Gempa</span>
+
+              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleSignificantMarkers">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">15 Gempa M 5.0+ (BMKG)</span>
+
+                  <small id="significantMarkersInfo">Gempa signifikan terkini dari BMKG</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleFeltMarkers">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">15 Gempa Dirasakan (BMKG)</span>
+
+                  <small id="feltMarkersInfo">Gempa yang dirasakan masyarakat dari BMKG</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleWorldPlatesLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Zona Patahan Dunia (USGS)</span>
+
+                  <small>Plat tektonik &amp; batas lempeng global dari USGS</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleFaultLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Patahan Indonesia (BNPB)</span>
+
+                  <small>Garis patahan &amp; Megathrust dari INARISK BNPB</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleFaultLayerNew">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Patahan Indonesia Baru (PUSGEN 2024)</span>
+
+                  <small>Patahan Aktif Skala Besar PVMBG &amp; Shallow Crustal PUSGEN 2024</small>
+
+                </span>
+
+              </label>
+
+              <!-- Gempa NTT layers removed -->
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleJalurEvakuasi">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Jalur Evakuasi (BNPB)</span>
+
+                  <small>Jalur evakuasi bencana dari INARISK BNPB</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleHistoryGempa">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Riwayat Gempa BMKG</span>
+
+                  <small id="historyGempaInfo">Gempa M5+ tercatat dari BMKG</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleKatalogGempa">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Katalog Gempa BMKG</span>
+
+                  <small id="katalogGempaInfo">420 gempa signifikan historis (1923-2022)</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleHistoricalQuakes">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Katalog Gempa Global (USGS)</span>
+
+                  <small id="historicalQuakesInfo">Gempa per viewport &middot; zoom untuk M5+/M6+ (USGS)</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleSensorSeismic">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Sensor Seismic BMKG</span>
+
+                  <small id="sensorSeismicInfo">Stasiun sensor gempa aktif di Indonesia</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleSensorGlobal">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Sensor Global</span>
+
+                  <small id="sensorGlobalInfo">Stasiun sensor global (GEOFON/GSN)</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleViirsHotspots">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Hotspot VIIRS (Global)</span>
+
+                  <small id="viirsHotspotsInfo">Hotspot thermal &middot; filter per zoom (NASA/NOAA)</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleModisHotspots48">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Hotspot MODIS (48 Jam)</span>
+
+                  <small id="modisHotspots48Info">Terra/Aqua &middot; filter confidence per zoom</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleModisHotspots7d">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Hotspot MODIS (7 Hari)</span>
+
+                  <small id="modisHotspots7dInfo">Terra/Aqua &middot; filter confidence per zoom</small>
+
+                </span>
+
+              </label>
+
+            </div>
+
+            </div>
+
+          </div>
+
+
+          <div id="gempa-subtab-karhutla" class="gempa-subtab-panel" style="display:none;" hidden>
+
+           <div class="cctv-card" style="margin-bottom:12px;">
+
+             <div class="cctv-card-header">
+
+               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+
+               <span>Layer Kehutanan</span>
+
              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleConcessionsLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Konsesi (GFW)</span>
+
+                  <small>HGU sawit, HTI pulpwood, kayu, tambang</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleProtectedLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Kawasan Konservasi (WDPA)</span>
+
+                  <small>TN, CA, SM, HL, moratorium</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleMangroveLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Mangrove (GMW v3)</span>
+
+                  <small>Sebaran mangrove global 2020</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="togglePeatlandLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Lahan Gambut (GFW)</span>
+
+                  <small>Sebaran lahan gambut Indonesia</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleKawasanHutanLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Kawasan Hutan</span>
+
+                  <small>Batas kawasan hutan dari Geoportal ESDM</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleGambutLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Lahan Gambut</span>
+
+                  <small>Sebaran lahan gambut dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleKhLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Kawasan Hutan (Kemenhut)</span>
+
+                  <small>Penunjukan kawasan hutan dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="togglePippibLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">PIPPIB 2023 Periode I</span>
+
+                  <small>Penunjukan PIPPIB gambut/kawasan/primer dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleSawitNasionalLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Sawit Nasional</span>
+
+                  <small>Persebaran kelapa sawit nasional dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleSawitPerkebunanLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Sawit dan Perkebunan</span>
+
+                  <small>Sawit dan perkebunan dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRehabDasLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Rehab DAS</span>
+
+                  <small>Rehabilitasi DAS dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="togglePerkebunanPl24Layer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Perkebunan PL24</span>
+
+                  <small>Perkebunan PL24 dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnSumateraLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Sumatera</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Sumatera dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnSulawesiLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Sulawesi</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Sulawesi dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnPapuaLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Papua</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Papua dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnMalukuLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Maluku</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Maluku dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnKalimantanLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Kalimantan</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Kalimantan dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnJawaLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Jawa</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Jawa dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRktnBaliNtLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">RKTN Bali &amp; NT</span>
+
+                  <small>Rencana Kebutuhan Tata Ruang Nasional Bali &amp; NT dari SIMONTANA</small>
+
+                </span>
+
+              </label>
+
+            </div>
+
+            </div>
+
+          </div>
+
+
+          <div id="gempa-subtab-infocuaca" class="gempa-subtab-panel active">
+
+            <!-- Section "Cuaca" GeoPulse: dua kartu .cctv-card + pita biru
+
+     .cctv-card-header diganti menjadi kartu <details> .geopulse-card yang
+
+     mengikuti template kartu GeoTools (GeoFarm, GeoTani, GeoWatch,
+
+     DEMNAS, GeoNusa, GeoPangan).
+
+
+     Bandingkan dengan empat section lain (Gempa, Kehutanan, Geologi,
+
+     Forecasting) yang masih memakai pita .cctv-card-header: tombol
+
+     subtabnya ada di .gempa-subtabs, tapi pembungkus itu inline
+
+     style="display:none;" dan tidak ada JS yang membukanya, sehingga
+
+     hanya section ini yang terlihat di aplikasi.
+
+
+     .cctv-layers sengaja dipertahankan di badan kartu: itu yang memberi
+
+     max-height 35vh + overflow-y:auto pada daftar 10 toggle kualitas
+
+     udara. Aturannya tetap berlaku karena wrapper .gempa-subtab-panel
+
+     tidak dihapus. Sebaliknya margin 12px bawaan .cctv-layers dinolkan
+
+     di CSS supaya tidak menumpuk dengan padding badan kartu.
+
+
+     Wrapper .gempa-subtab-panel TIDAK boleh dilepas: itu yang membuat
+
+     section ini terlihat, dan sidebar.js:162 mencari
+
+     '.gempa-subtab-panel' secara global untuk menukar .active. -->
+
+    <div id="weather-content">
+
+              <!-- Kartu "Cuaca Sekarang" sekarang STATIS.
+
+
+                  Sebelumnya kartu ini dibuat runtime oleh displayWeatherInfo()
+
+                  di weather-bmkg.js, dan itu membuat dua masalah yang tidak
+
+                  bisa diselesaikan dengan memindahkan markup:
+
+
+                  1. Chicken-and-egg. Kotak pencarian itulah yang dipakai
+
+                     untuk memilih lokasi pertama, sedangkan kartunya baru ada
+
+                     setelah ada lokasi. Kalau pencarian dipindahkan ke dalam
+
+                     kartu runtime, tidak ada cara masuk ke sana.
+
+                  2. #weather-content dihapus total di empat tempat
+
+                     (weather-bmkg.js: loading, error, data kosong, dan hasil
+
+                     render). Apa pun yang ditaruh di dalamnya ikut hilang
+
+                     tiap kali lokasi diganti.
+
+
+                  Karena itu #weather-content sekarang hanya pembungkus, dan
+
+                  dua host hasil render ditempatkan di badan kartu ini:
+
+                   - #weather-now-host  : hero cuaca saat ini (.weather-hero)
+
+                   - #weather-extra-host: kartu "Grafik Suhu", "Prakiraan
+
+                                          Cuaca", dan .weather-source
+
+
+JS hanya mengisi kedua host itu, tidak pernah mengosongkan
+
+                  #weather-content.
+
+
+                  Perhatikan bahwa ketiga pembungkus di dalam section ini tidak
+
+                  memakai kelas, hanya id. Alasannya: test-geopulse-cuaca.cjs
+
+                  memakai pola selector yang bergantung pada keberadaan
+
+                  `class="` untuk membedakan kartu yang jadi anak langsung
+
+                  section dari kartu yang dibungkus host.
+
+
+                  Dua kontrol (Cari + Reset Layer) diletakkan paling bawah
+
+                  badan kartu, setelah #weather-now-host. -->
+
+              <details class="geopulse-card" id="weather-card-sekarang" aria-labelledby="weatherCardSekarangTitle">
+
+                <summary class="gt-card-head">
+
+                  <span class="gt-card-icon" aria-hidden="true">&#9729;&#65039;</span>
+
+                  <span>
+
+                    <b id="weatherCardSekarangTitle">Cuaca Sekarang</b>
+
+                    <small id="weatherCardSekarangLokasi">Pilih lokasi di bawah</small>
+
+                  </span>
+
+                </summary>
+
+                <div class="geopulse-card-body">
+
+                  <div id="weather-now-host">
+
+                    <p class="weather-empty">&#9432;&#65039; Pilih lokasi dari pencarian di bawah untuk melihat cuaca.</p>
+
+                  </div>
+
+                  <div id="weather-extra-host"></div>
+
+
+                  <div class="search-weather-container">
+
+                    <input type="text" id="weatherSearchInput" class="search-weather-input"
+
+                      placeholder="&#128269; Cari Desa/Kelurahan..." autocomplete="off" />
+
+                    <div id="autocompleteResults" class="autocomplete-results"></div>
+
+                  </div>
+
+                  <button id="geopulseResetLayersBtn" class="geopangan-btn geopangan-reset-btn geotools-reset-layer-btn geotools-weather-reset-btn" type="button" title="Reset semua layer" aria-label="Reset layer">Reset Layer</button>
+
+                </div>
+
+              </details>
+
+            </div>
+
+            <details class="geopulse-card" id="geopulse-cuaca-maritim" aria-labelledby="geopulseCuacaMaritimTitle">
+
+              <summary class="gt-card-head">
+
+                <span class="gt-card-icon" aria-hidden="true">&#127818;</span>
+
+                <span>
+
+                  <b id="geopulseCuacaMaritimTitle">Cuaca Maritim</b>
+
+                  <small>Prakiraan cuaca perairan dan pelabuhan - BMKG Maritim</small>
+
+                </span>
+
+              </summary>
+
+              <div class="geopulse-card-body cctv-layers">
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleCuacaPerairanLayer">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">Cuaca Perairan</span>
+
+                    <small>Polygon prakiraan cuaca perairan - BMKG Maritim</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleCuacaPelabuhanLayer">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">Cuaca Pelabuhan</span>
+
+                    <small id="cuacaMaritimInfo">Cuaca pelabuhan &amp; perairan - BMKG Maritim</small>
+
+                  </span>
+
+                </label>
+
+              </div>
+
+            </details>
+
+            <details class="geopulse-card" id="geopulse-kualitas-udara" aria-labelledby="geopulseKualitasUdaraTitle">
+
+              <summary class="gt-card-head">
+
+                <span class="gt-card-icon" aria-hidden="true">&#127755;&#65039;</span>
+
+                <span>
+
+                  <b id="geopulseKualitasUdaraTitle">Kualitas Udara</b>
+
+                  <small>PM2.5, PM10, ozon, serta pemantauan stasiun OpenAQ</small>
+
+                </span>
+
+              </summary>
+
+              <div class="geopulse-card-body cctv-layers">
+
+                <label class="cctv-layer-toggle"><input type="checkbox" id="toggleAirVisualPm25" data-airvisual-layer="airvisual-pm25"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">PM2.5</span><small>Partikel halus PM2.5 dari AirVisual</small></span></label>
+
+                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-pm10"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">PM10</span><small>Partikel kasar PM10 dari AirVisual</small></span></label>
+
+                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-o3"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">O3 (Ozon)</span><small>Konsentrasi ozon dari AirVisual</small></span></label>
+
+                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-no2"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">NO2</span><small>Nitrogen dioksida dari AirVisual</small></span></label>
+
+                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-so2"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">SO2</span><small>Sulfur dioksida dari AirVisual</small></span></label>
+
+                <label class="cctv-layer-toggle"><input type="checkbox" data-airvisual-layer="airvisual-co"><span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="cctv-layer-info"><span class="cctv-layer-name">CO</span><small>Karbon monoksida dari AirVisual</small></span></label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleOpenaqPm25">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">PM2.5 (OpenAQ)</span>
+
+                    <small id="openaqPm25Info">Stasiun OpenAQ PM2.5 (live)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleOpenaqPm10">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">PM10 (OpenAQ)</span>
+
+                    <small id="openaqPm10Info">Stasiun OpenAQ PM10 (live)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleOpenaqPm1">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">PM1 (OpenAQ)</span>
+
+                    <small id="openaqPm1Info">Stasiun OpenAQ PM1 (live)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSipongiAqms">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">AQMS (SiPongi)</span>
+
+                    <small id="sipongiAqmsInfo">Nilai AQMS dan detail stasiun</small>
+
+                  </span>
+
+                </label>
+
+              </div>
+
+            </details>
+
+          </div>
+
+
+          <div id="gempa-subtab-prediksicuaca" class="gempa-subtab-panel" style="display:none;" hidden>
+
+            <div class="cctv-card" style="margin-bottom:12px;">
+
+              <div class="cctv-card-header">
+
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></svg>
+
+                <span>Layer Prediksi Cuaca</span>
+
+              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleWindRgb">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Wind Speed and Direction</span>
+
+                  <small id="windRgbInfo">Layer warna kecepatan angin GFS</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleRhRgb">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Relative Humidity</span>
+
+                  <small id="rhRgbInfo">Layer kelembapan relatif GFS</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleTp24Rgb">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Total Precipitation 24 Jam</span>
+
+                  <small id="tp24RgbInfo">Layer curah hujan 24 jam GFS</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="togglePm25Rgb">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">PM2.5 Air Quality</span>
+
+                  <small id="pm25RgbInfo">Layer kualitas udara PM2.5 BMKG PCM</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleHthRgb">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Hari Tanpa Hujan (HTH)</span>
+
+                  <small id="hthRgbInfo">Layer hari tanpa hujan BMKG HTH</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleGhrsstSstAnomali">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">SST Anomaly (GHRSST MUR) <span style="display:inline-block;padding:1px 4px;font-size:7px;font-weight:700;color:#fff;background:#dc2626;border-radius:4px;vertical-align:middle;margin-left:2px;">NEW</span></span>
+
+                  <small>Selisih Suhu Permukaan Laut dari rata-rata (NASA GIBS)</small>
+
+                </span>
+
+              </label>
+
+            </div>
+
+            </div>
+
+            <div class="cctv-card" style="margin-bottom:12px;">
+
+              <div class="cctv-card-header">
+
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M12 2v20"/><path d="M4.93 4.93l14.14 14.14"/><path d="M19.07 4.93L4.93 19.07"/></svg>
+
+                <span>Layer Prediksi Maritim</span>
+
+              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleMaritimeAngin">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">Angin Laut</span>
+
+                    <small id="maritimeAnginInfo">Wind Speed &amp; Direction</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleMaritimeGelombang">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">Tinggi Gelombang</span>
+
+                    <small id="maritimeGelombangInfo">Significant Wave Height</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleMaritimeSwell">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">Swell</span>
+
+                    <small id="maritimeSwellInfo">Primary Swell Direction</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleGhrsstSstAnomali">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SST Anomaly (GHRSST MUR) <span style="display:inline-block;padding:1px 4px;font-size:7px;font-weight:700;color:#fff;background:#dc2626;border-radius:4px;vertical-align:middle;margin-left:2px;">NEW</span></span>
+
+                    <small>Selisih Suhu Permukaan Laut dari rata-rata (NASA GIBS)</small>
+
+                  </span>
+
+                </label>
+
+              </div>
+
+            </div>
+
+            <div class="cctv-card" style="margin-bottom:12px;">
+
+              <div class="cctv-card-header">
+
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="10"/></svg>
+
+                <span>SPI &mdash; Standardized Precipitation Index</span>
+
+              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpi1m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPI 1 Bulan</span>
+
+                    <small id="spi1mInfo">Indeks kekeringan 1 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpi3m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPI 3 Bulan</span>
+
+                    <small id="spi3mInfo">Indeks kekeringan 3 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpi6m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPI 6 Bulan</span>
+
+                    <small id="spi6mInfo">Indeks kekeringan 6 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpi9m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPI 9 Bulan</span>
+
+                    <small id="spi9mInfo">Indeks kekeringan 9 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpi12m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPI 12 Bulan</span>
+
+                    <small id="spi12mInfo">Indeks kekeringan 12 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+              </div>
+
+            </div>
+
+            <div class="cctv-card" style="margin-bottom:12px;">
+
+              <div class="cctv-card-header">
+
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="10"/></svg>
+
+                <span>SPEI &mdash; Standardized Precipitation-Evapotranspiration Index</span>
+
+              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpei1m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPEI 1 Bulan</span>
+
+                    <small id="spei1mInfo">Indeks kekeringan 1 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpei3m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPEI 3 Bulan</span>
+
+                    <small id="spei3mInfo">Indeks kekeringan 3 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpei6m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPEI 6 Bulan</span>
+
+                    <small id="spei6mInfo">Indeks kekeringan 6 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpei9m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPEI 9 Bulan</span>
+
+                    <small id="spei9mInfo">Indeks kekeringan 9 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+                <label class="cctv-layer-toggle">
+
+                  <input type="checkbox" id="toggleSpei12m">
+
+                  <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                  <span class="cctv-layer-info">
+
+                    <span class="cctv-layer-name">SPEI 12 Bulan</span>
+
+                    <small id="spei12mInfo">Indeks kekeringan 12 bulan (recent)</small>
+
+                  </span>
+
+                </label>
+
+              </div>
+
+            </div>
+
+            <div class="wind-toggle-row" style="display:none">
+
+              <label class="wind-toggle-label">
+
+                <input type="checkbox" id="toggleWindAnim">
+
+                <span class="wind-toggle-track"><span class="wind-toggle-thumb"></span></span>
+
+                <span class="wind-toggle-text">Animasi Angin (Wind Particle)</span>
+
+              </label>
+
+              <div id="windControls" class="wind-controls" style="display:none;">
+
+                <button class="wind-btn" id="windPrev" title="Segarkan data angin">&#10227;</button>
+
+                <span id="windTimestamp" class="wind-ts"></span>
+
+                <button class="wind-btn" id="windNext" title="Segarkan data angin">&#10227;</button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div id="gempa-subtab-gunungapi" class="gempa-subtab-panel" style="display:none;" hidden>
+
+            <div class="cctv-card">
+
+              <div class="cctv-card-header">
+
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+
+                <span>Layer Geologi</span>
+
+              </div>
+
+              <div class="cctv-card-body cctv-layers">
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleVolcanoLayer">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Gunung Api Indonesia (PVMBG)</span>
+
+                  <small id="volcanoInfo">Gunung Api aktif beserta status aktivitas dari MAGMA PVMBG</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleKrbGunungApi">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Kawasan Rawan Bencana Gunung Api (BIG)</span>
+
+                  <small id="krbGunungApiInfo">Peta KRB I, II, III dari BIG SatuPeta</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleKrbTitik">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Gas Vulkanik Gunung Api (BIG)</span>
+
+                  <small id="krbTitikInfo">Fumarol, Gas Vulkanik Beracun, Solfatara</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="togglePetaGeologi">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Peta Geologi (BIG)</span>
+
+                  <small>Peta litologi dan umur batuan Indonesia</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleGeostruktur">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Geologi Geostruktur (BIG)</span>
+
+                  <small>Lipatan, patahan, rekahan, kelurusan</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="togglePatahanAktif">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Patahan Aktif 1:50K (BIG)</span>
+
+                  <small>Peta patahan aktif skala besar</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleLikuifaksi">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Kerentanan Likuifaksi (BIG)</span>
+
+                  <small>Peta kerentanan likuifaksi 1:100K</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleKarst">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Kawasan Bentang Alam Karst (BIG)</span>
+
+                  <small>Delineasi KBAK dan sebaran batugamping</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleHillshade">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Hillshade</span>
+
+                  <small>Shaded relief Indonesia</small>
+
+                </span>
+
+              </label>
+
+              <label class="cctv-layer-toggle">
+
+                <input type="checkbox" id="toggleBatnas">
+
+                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+
+                <span class="cctv-layer-info">
+
+                  <span class="cctv-layer-name">Batnas</span>
+
+                  <small>Batimetri nasional</small>
+
+                </span>
+
+              </label>
+
+            </div>
+
+            </div>
+
+             </div>
+
+                <details class="geonusa-card gd-card" aria-labelledby="gd-heading" hidden>
+
+                    <summary class="gt-card-head">
+
+                      <span class="gt-card-icon" aria-hidden="true">&#128167;</span>
+
+                      <span><b id="gd-heading">Water Risk Analysis</b><small>Skrining risiko kekeringan tingkat provinsi</small></span>
+
+                    </summary>
+
+                    <div class="geonusa-card-body">
+
+                    <div class="gd-controls">
+
+                      <label for="gd-province-select">Pilih provinsi</label>
+
+                      <select id="gd-province-select"><option value="">Memuat daftar provinsi</option></select>
+
+                      <button id="gd-run" type="button" disabled>Analisis Water Risk</button>
+
+                      <label class="gd-map-toggle"><input id="gd-map-layer-toggle" type="checkbox" disabled><span>Tampilkan hasil Water Risk di peta</span></label>
+
+                      <button id="gd-reset-polygon" type="button" disabled>Reset Polygon</button>
+
+                      <div id="gd-status" role="status" aria-live="polite">Memuat daftar provinsi</div>
+
+                    </div>
+
+                    <div id="gd-results" hidden>
+
+                      <div class="gd-summary" id="gd-summary"></div>
+
+                      <div class="gd-chart-wrap"><canvas id="gd-chart" aria-label="Grafik indikator risiko air"></canvas></div>
+
+                      <div class="gd-table-wrap"><table class="gd-table"><thead><tr><th>Indikator</th><th>Statistik</th><th>Skor skrining</th><th>Cakupan / catatan</th></tr></thead><tbody id="gd-table-body"></tbody></table></div>
+
+                      <details class="gd-method"><summary>Metode, sumber, dan keterbatasan</summary><div id="gd-method-body"></div></details>
+
+                    </div>
+
+                    </div>
+
+                  </details>
+
+
+
+
+
+          </div>
+
+             </div>
+
 
          <!-- TAB 3: CUACA BMKG -->
         <!-- TAB 3: CUACA BMKG (content moved to tab-gempa sub-tabs) -->
@@ -4541,6 +5349,8 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/rdtr-interaktif.js?v=20261030-php-relay"></script>
     <script src="assets/js/geojogja.js?v=20261007"></script>
     <script src="assets/js/geojakarta.js?v=20261007-rt-search"></script>
+    <script src="assets/js/geojakarta-rw-kumuh.js?v=20261224-local-copy-date"></script>
+    <script src="assets/js/geotools-inflasi.js?v=20261224-inflasi-indonesia"></script>
     <script src="assets/js/admin-boundary-fallback.js?v=20261010-big-bnpb-boundary-fallback"></script>
     <script src="assets/js/demnas-download.js?v=20261010-village-boundary-fallbacks"></script>
     <script src="assets/js/geoportal-search.js"></script>

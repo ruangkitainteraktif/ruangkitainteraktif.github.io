@@ -167,10 +167,9 @@ function jsonError(status, message, origin) {
    Hanya berlaku untuk host BPS. Semua host lain di allowlist -- arcgis,
    big.go.id, BMKG, dan sisanya -- tidak tersentuh. */
 const RATE_LIMIT_BPS = {
-  // 2 request, bukan 1: satu analisis SLS di geotani-sls.js memanggil
-  // findDesaId() lalu loadSlsOfDesa(), berurutan karena yang kedua memakai
-  // iddesa dari yang pertama. Dengan kuota 1, analisis tidak pernah selesai.
-  max: 2,
+  // Cukup untuk beberapa tampilan data BPS (tren, peta, dan rincian)
+  // sekaligus menjaga agar penggunaan berulang tidak membebani layanan sumber.
+  max: 12,
   windowMs: 24 * 60 * 60 * 1000, // jendela bergulir 24 jam
   // Berapa lama respons 429 disimpan di cache edge, supaya klien tidak
   // membanjiri Worker dengan probing yang sama.
@@ -247,11 +246,11 @@ function respons429(origin, k) {
   });
   return new Response(
     JSON.stringify({
-      error: "Kuota data SLS BPS harian sudah habis.",
+      error: "Batas permintaan data BPS harian sudah tercapai.",
       detail:
         "Setiap alamat IP hanya boleh " +
         RATE_LIMIT_BPS.max +
-        " request ke BPS per 24 jam, cukup untuk satu analisis polygon. " +
+        " permintaan ke BPS per 24 jam. " +
         "Kuota berikutnya tersedia pukul " +
         teks +
         " WIB.",
