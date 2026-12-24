@@ -8283,9 +8283,17 @@ const SAWAH_COLOR = '#87cf15';
     if (boundaries.length) {
       LAYER_CATALOG_DATA.push({ cat: 'Batas & Referensi Wilayah', layers: boundaries });
     }
+    var wilkerstatInsertAfter = LAYER_CATALOG_DATA.findIndex(function (category) { return category.cat === 'Transportasi'; });
+    var wilkerstatCategory = {
+      cat: 'BPS & Statistik Wilayah',
+      layers: [{ id: 'bps-wilkerstat-desa-2025', label: 'Batas Desa 2025 (Wilkerstat · BPS)' }]
+    };
+    if (wilkerstatInsertAfter >= 0) LAYER_CATALOG_DATA.splice(wilkerstatInsertAfter + 1, 0, wilkerstatCategory);
+    else LAYER_CATALOG_DATA.unshift(wilkerstatCategory);
   })();
 
   var LAYER_CATALOG_DESCRIPTIONS = {
+    'BPS & Statistik Wilayah': 'Batas desa tahun 2025 dari Wilkerstat Badan Pusat Statistik.',
     'Peta Dasar': 'Peta untuk orientasi dan mencari lokasi. Pilih satu sebagai latar peta.',
     'Foto Udara & Peta BIG': 'Foto udara dan produk peta BIG untuk melihat detail kondisi wilayah.',
     'Batas & Referensi Wilayah': 'Batas administrasi dan pembagian wilayah yang membantu menemukan lokasi atau membandingkan data antarwilayah.',
@@ -10176,6 +10184,7 @@ html += '<input type="checkbox" id="lc_' + l.id + '" data-layer-id="' + l.id + '
           (id === 'toggleFeltMarkers' && typeof window.toggleFeltMarkers === 'function') ||
           (id === 'toggleLatestEarthquake' && typeof window.toggleLatestEarthquake === 'function') ||
           (id === 'toggleHguVectorTiles' && typeof window.toggleHguVectorTiles === 'function') ||
+          (id === 'bps-wilkerstat-desa-2025' && typeof window.toggleBpsWilkerstatLayer === 'function') ||
           (id.indexOf('big-hosted-') === 0 && typeof window.toggleBigHostedService === 'function') ||
           (id.indexOf('bmkg-nowcasting-') === 0 && typeof window.toggleBmkgNowcastingLayer === 'function') ||
           (id.indexOf('arcgis-hosted-vector-') === 0 && typeof window.toggleHostedArcgisVectorTile === 'function') ||
@@ -10411,6 +10420,9 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
         }
         if (id === 'bps-lbs-2024' && typeof window.toggleBpsWmts === 'function') {
           window.toggleBpsWmts(id, cb.checked);
+        }
+        if (id === 'bps-wilkerstat-desa-2025' && typeof window.toggleBpsWilkerstatLayer === 'function') {
+          window.toggleBpsWilkerstatLayer(cb.checked);
         }
         if (id.indexOf('arcgis-') === 0 && typeof window.toggleArcgisSawah === 'function') {
           window.toggleArcgisSawah(id, cb.checked);
