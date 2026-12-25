@@ -458,6 +458,11 @@ export default {
       fwdHeaders["Referer"] = "https://cctv.raf.my.id/";
       fwdHeaders["Origin"] = "https://cctv.raf.my.id";
     }
+    if (target.hostname.endsWith(".bmkg.go.id")) {
+      const sourceOrigin = `https://${target.hostname}`;
+      fwdHeaders["Referer"] = `${sourceOrigin}/`;
+      fwdHeaders["Origin"] = sourceOrigin;
+    }
     if (target.hostname === "stamet-juanda.bmkg.go.id") {
       fwdHeaders["Referer"] = "https://stamet-juanda.bmkg.go.id/radar/";
       fwdHeaders["Origin"] = "https://stamet-juanda.bmkg.go.id";
