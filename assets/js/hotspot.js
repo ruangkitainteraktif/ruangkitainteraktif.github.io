@@ -31,10 +31,7 @@
   });
   var spartanGetTileUrl = spartanLayer.getTileUrl.bind(spartanLayer);
   spartanLayer.getTileUrl = function (coords) {
-    var upstreamUrl = spartanGetTileUrl(coords);
-    return typeof window.bmkgSatelliteProxyUrl === 'function'
-      ? window.bmkgSatelliteProxyUrl(upstreamUrl)
-      : upstreamUrl;
+    return spartanGetTileUrl(coords);
   };
 
   function spartanRunStamp(date) {
@@ -48,9 +45,7 @@
   }
 
   function spartanRequestUrl(upstreamUrl) {
-    return typeof window.bmkgSatelliteProxyUrl === 'function'
-      ? window.bmkgSatelliteProxyUrl(upstreamUrl)
-      : upstreamUrl;
+    return upstreamUrl;
   }
 
   function checkSpartanRun(model, run) {

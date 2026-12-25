@@ -77,7 +77,7 @@
     );
     for (var x = tileBounds.min.x; x <= tileBounds.max.x; x++) {
       for (var y = tileBounds.min.y; y <= tileBounds.max.y; y++) {
-        urls.push(window.bmkgSatelliteProxyUrl(baseUrl.replace('{z}', zoom).replace('{x}', x).replace('{y}', y)));
+        urls.push(baseUrl.replace('{z}', zoom).replace('{x}', x).replace('{y}', y));
       }
     }
     return urls;
@@ -124,7 +124,7 @@
 
     _crossfadeLayer = window.createBmkgSatelliteTileLayer(url, {
       maxZoom: 10, minZoom: 0, opacity: 0,
-      crossOrigin: true, interactive: false
+      interactive: false
     });
     _crossfadeLayer.addTo(map);
 

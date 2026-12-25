@@ -616,7 +616,7 @@
     <section class="wofi-control-panel" id="wofiControlPanel" aria-label="Info Cuaca BMKG" hidden>
       <div class="sheet-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel Info Cuaca BMKG"></div>
       <header class="wofi-sheet-head">
-        <div class="wofi-control-heading"><span class="wofi-live-dot"></span><strong>Info Cuaca BMKG</strong><span class="wofi-control-source">BMKG Juanda</span></div>
+        <div class="wofi-control-heading"><span class="wofi-live-dot"></span><strong>Info Cuaca BMKG</strong><span class="wofi-control-source">BMKG</span></div>
         <div class="wofi-sheet-actions">
           <button type="button" id="wofiMinimize" class="wofi-sheet-action" aria-label="Minimalkan panel Info Cuaca BMKG" title="Minimalkan panel">−</button>
           <button type="button" id="wofiClose" class="wofi-sheet-action" aria-label="Tutup panel Info Cuaca BMKG" title="Tutup">&times;</button>
@@ -668,14 +668,6 @@
                 </div>
 
           </details>
-        </section>
-        <section class="wofi-section wofi-data-section" id="wofiJuandaDataSection" aria-label="Waktu pembaruan data">
-          <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiUpdateStatus"></span></span></div>
-            <strong class="wofi-update-time" id="wofiTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
-            <div class="wofi-update-source"><span>Radar SMR · Juanda</span><span>BMKG Juanda</span></div>
-            <p>Waktu Indonesia Barat (WIB). Data diperiksa otomatis setiap menit.</p>
-          </div>
         </section>
         <section class="wofi-section ahmadyani-data-section" id="wofiAhmadyaniDataSection" aria-label="Waktu data radar Ahmad Yani" hidden>
           <div class="wofi-update-card">
@@ -744,7 +736,6 @@
             <label class="wofi-layer-option"><input type="checkbox" id="wofiTanjungpinangSourceToggle"><span class="wofi-layer-swatch wofi-tanjungpinang-swatch"></span><span><strong>Radar SMR · Tanjungpinang</strong><small>Citra CMAX · Kepulauan Riau</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiBalikpapanSourceToggle"><span class="wofi-layer-swatch wofi-balikpapan-swatch"></span><span><strong>Radar SMR · Balikpapan</strong><small>Citra CMAX · Kalimantan Timur</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiMuaratewehSourceToggle"><span class="wofi-layer-swatch wofi-muarateweh-swatch"></span><span><strong>Radar SMR · Muara Teweh</strong><small>Citra CMAX · Kalimantan Tengah</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle"><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
             <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
           </div>
           <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
@@ -5217,7 +5208,7 @@
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261219-visible-map-center"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261225-radar-dot-only"></script>
+  <script src="assets/js/map-core.js?v=20261226-bmkg-direct-tiles-no-juanda"></script>
   <script src="assets/js/pulaukecil-layer.js?v=20261219-sheet-center"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
@@ -5244,7 +5235,7 @@
     <script src="assets/js/landsat-time-slider.js?v=20261008"></script>
     <script src="assets/js/eox-s2cloudless-slider.js"></script>
     <script src="assets/js/sentinel2-l1c-time-slider.js"></script>
-    <script src="assets/js/bmkg-himawari-slider.js?v=20261225-satellite-proxy"></script>
+    <script src="assets/js/bmkg-himawari-slider.js?v=20261226-bmkg-direct-tiles"></script>
     <script src="assets/js/nowcoast-visible-imagery-slider.js"></script>
     <script src="assets/js/gsmap-time-slider.js"></script>
     <script src="assets/js/sentinel1-rtc-slider.js"></script>
@@ -5388,7 +5379,7 @@
   <script src="assets/js/fasilitas-umum.js"></script>
     <script src="assets/js/unified-search.js?v=20261219-pulau-search"></script>
   <script src="assets/js/choropleth.js"></script>
-  <script src="assets/js/hotspot.js?v=20261225-spartan-overlay-toggle"></script>
+  <script src="assets/js/hotspot.js?v=20261226-spartan-direct-tiles"></script>
   <script src="assets/js/pondok-kerja.js?v=20261220-table-map-highlight-v2"></script>
   <script src="assets/js/sipongi-daops-tables.js?v=20261220-table-scroll-map-highlight"></script>
   <script src="assets/js/kawasan-hutan.js"></script>
