@@ -17,6 +17,8 @@
  */
 
 const ALLOWED_ORIGINS = new Set([
+  "https://ruangkita.net",
+  "https://www.ruangkita.net",
   "https://ruangkitainteraktif.github.io",
   "https://www.ruangkitainteraktif.github.io",
   "http://localhost:8080",

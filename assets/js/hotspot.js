@@ -44,8 +44,15 @@
     return 'https://spartan.bmkg.go.id/map/rgb_req/' + model + '/' + index + '/0/' + run + '/' + valid + '/' + z + '/' + x + '/' + y + '.png';
   }
 
+  function spartanProxyTileUrl(url) {
+    return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url)
+      .replace(/%7Bz%7D/gi, '{z}')
+      .replace(/%7Bx%7D/gi, '{x}')
+      .replace(/%7By%7D/gi, '{y}');
+  }
+
   function spartanRequestUrl(upstreamUrl) {
-    return upstreamUrl;
+    return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(upstreamUrl);
   }
 
   function checkSpartanRun(model, run) {
@@ -98,7 +105,7 @@
   function applySpartanTileUrl() {
     if (!spartanRun) return;
     var valid = spartanDate || spartanRun;
-    spartanLayer.setUrl(spartanTileUrl(spartanModel, spartanIndex, spartanRun, valid, '{z}', '{x}', '{y}'));
+    spartanLayer.setUrl(spartanProxyTileUrl(spartanTileUrl(spartanModel, spartanIndex, spartanRun, valid, '{z}', '{x}', '{y}')));
   }
 
   function refreshSpartanRun() {

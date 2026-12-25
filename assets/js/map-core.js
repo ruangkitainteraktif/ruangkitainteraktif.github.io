@@ -402,8 +402,14 @@ L.control.scale({
   function bmkgSatelliteProxyUrl(url) {
     return BMKG_SATELLITE_PROXY_PREFIX + encodeURIComponent(url);
   }
+  function bmkgSatelliteProxyTileUrl(url) {
+    return BMKG_SATELLITE_PROXY_PREFIX + encodeURIComponent(url)
+      .replace(/%7Bz%7D/gi, '{z}')
+      .replace(/%7Bx%7D/gi, '{x}')
+      .replace(/%7By%7D/gi, '{y}');
+  }
   function createBmkgSatelliteTileLayer(url, options) {
-    return L.tileLayer(url, options || {});
+    return L.tileLayer(bmkgSatelliteProxyTileUrl(url), options || {});
   }
   window.bmkgSatelliteProxyUrl = bmkgSatelliteProxyUrl;
   window.createBmkgSatelliteTileLayer = createBmkgSatelliteTileLayer;
@@ -4923,7 +4929,7 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   function bmkgRadarImageUrl(url) {
-    return url;
+    return bmkgSatelliteProxyUrl(url);
   }
 
   function refreshRadarFallback() {

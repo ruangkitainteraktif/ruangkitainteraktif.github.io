@@ -120,7 +120,7 @@
     var fc = GfsBase.buildDateStr(forecast);
     var url = 'https://spartan.bmkg.go.id/map/rgb_req/' + BASE_PATH + '/' + LAYER_NAME + '/1000/' + mr + '/' + fc + '/{z}/{x}/{y}.png';
     if (layer) { map.removeLayer(layer); layer = null; }
-    layer = L.tileLayer(url, { tileSize: 256, opacity: 0.7, maxZoom: 8, minZoom: 0, tms: true, attribution: 'BMKG HTH' }).addTo(map);
+    layer = L.tileLayer(GfsBase.proxyTileUrl(url), { tileSize: 256, opacity: 0.7, maxZoom: 8, minZoom: 0, tms: true, attribution: 'BMKG HTH' }).addTo(map);
     GfsBase.loadProvinsi(PROV_GEOJSON_URL);
     showLegend();
     var info = document.getElementById('hthRgbInfo');

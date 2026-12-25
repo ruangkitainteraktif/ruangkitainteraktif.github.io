@@ -4,7 +4,13 @@
 
   var BASE_URL = 'https://spartan.bmkg.go.id/map/rgb_req';
   var MODELRUN_API = 'https://spartan.bmkg.go.id/map/modelrun';
+  var PROXY_PREFIX = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   var CACHE_MS = 10 * 60 * 1000;
+
+  function proxyUrl(url) { return PROXY_PREFIX + encodeURIComponent(url); }
+  function proxyTileUrl(url) {
+    return proxyUrl(url).replace(/%7Bz%7D/gi, '{z}').replace(/%7Bx%7D/gi, '{x}').replace(/%7By%7D/gi, '{y}');
+  }
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
@@ -80,7 +86,7 @@
     if (cached && (Date.now() - cached.ts) < CACHE_MS) {
       return Promise.resolve(cached.runs);
     }
-    return fetch(MODELRUN_API)
+    return fetch(proxyUrl(MODELRUN_API))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var runs = [];
@@ -154,7 +160,7 @@
       var timeout = setTimeout(function () { img.src = ''; resolve(false); }, 5000);
       img.onload = function () { clearTimeout(timeout); resolve(true); };
       img.onerror = function () { clearTimeout(timeout); resolve(false); };
-      img.src = BASE_URL + '/' + basePath + '/1000/' + mrStr + '/' + fcStr + '/5/24/16.png';
+      img.src = proxyUrl(BASE_URL + '/' + basePath + '/1000/' + mrStr + '/' + fcStr + '/5/24/16.png');
     });
   }
 
@@ -164,7 +170,7 @@
       var timeout = setTimeout(function () { img.src = ''; resolve(false); }, 5000);
       img.onload = function () { clearTimeout(timeout); resolve(true); };
       img.onerror = function () { clearTimeout(timeout); resolve(false); };
-      img.src = BASE_URL + '/' + basePath + '/' + layer + '/1000/' + mrStr + '/' + fcStr + '/5/24/16.png';
+      img.src = proxyUrl(BASE_URL + '/' + basePath + '/' + layer + '/1000/' + mrStr + '/' + fcStr + '/5/24/16.png');
     });
   }
 
@@ -240,6 +246,7 @@
 
   window.GfsBase = {
     basePath: BASE_URL + '/gfs_indo',
+    proxyTileUrl: proxyTileUrl,
     buildDateStr: buildDateStr,
     buildCandidateList: buildCandidateList,
     buildCandidateListAsync: buildCandidateListAsync,
