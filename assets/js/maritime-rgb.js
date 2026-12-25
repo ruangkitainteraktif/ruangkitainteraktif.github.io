@@ -4,9 +4,20 @@
 
   var MARITIME_BASE = 'https://peta-maritim.bmkg.go.id/api21';
   var MARITIME_MODELRUN_API = MARITIME_BASE + '/modelrun';
+  var BMKG_PROXY_PREFIX = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   var PROV_GEOJSON_URL = 'assets/data/bps/geojson/provinsi.geojson';
   var PROBE_ZXY = '3/7/3';
   var CACHE_MS = 10 * 60 * 1000;
+
+  function proxyUrl(url) {
+    return typeof window.bmkgSatelliteProxyUrl === 'function'
+      ? window.bmkgSatelliteProxyUrl(url)
+      : BMKG_PROXY_PREFIX + encodeURIComponent(url);
+  }
+
+  function proxyTileUrl(url) {
+    return proxyUrl(url).replace(/%7Bz%7D/gi, '{z}').replace(/%7Bx%7D/gi, '{x}').replace(/%7By%7D/gi, '{y}');
+  }
 
   var LAYERS = [
     {
@@ -95,7 +106,7 @@
     var now = Date.now();
     if (_mrCacheTime && (now - _mrCacheTime) < CACHE_MS && _mrCache.w3g_hires) return _mrCache;
     try {
-      var res = await fetch(MARITIME_MODELRUN_API);
+      var res = await fetch(proxyUrl(MARITIME_MODELRUN_API));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       _mrCache = await res.json();
       _mrCacheTime = now;
@@ -136,7 +147,7 @@
       var timeout = setTimeout(function () { img.src = ''; resolve(false); }, 5000);
       img.onload = function () { clearTimeout(timeout); resolve(true); };
       img.onerror = function () { clearTimeout(timeout); resolve(false); };
-      img.src = MARITIME_BASE + '/tile_req/' + model + '/' + layer + '/0/' + mrStr + '/' + fcStr + '/' + PROBE_ZXY + '.png';
+      img.src = proxyUrl(MARITIME_BASE + '/tile_req/' + model + '/' + layer + '/0/' + mrStr + '/' + fcStr + '/' + PROBE_ZXY + '.png');
     });
   }
 
@@ -146,7 +157,7 @@
     var fc = buildDateStr(forecast);
     var url = MARITIME_BASE + '/tile_req/' + config.model + '/' + config.layer + '/0/' + mr + '/' + fc + '/{z}/{x}/{y}.png';
     if (activeLayer) { map.removeLayer(activeLayer); activeLayer = null; }
-    activeLayer = L.tileLayer(url, {
+    activeLayer = L.tileLayer(proxyTileUrl(url), {
       tileSize: 256, opacity: 0.7, maxZoom: 8, minZoom: 3, tms: true,
       attribution: 'BMKG ' + config.name
     }).addTo(map);
