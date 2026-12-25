@@ -185,13 +185,72 @@
     });
   }
 
+  function arcGeometryToGeoJSON(geometry) {
+    if (!geometry) return null;
+    if (geometry.x != null && geometry.y != null) return { type: 'Point', coordinates: [geometry.x, geometry.y] };
+    if (geometry.rings && geometry.rings.length) return { type: 'Polygon', coordinates: geometry.rings };
+    if (geometry.paths && geometry.paths.length) {
+      return geometry.paths.length === 1
+        ? { type: 'LineString', coordinates: geometry.paths[0] }
+        : { type: 'MultiLineString', coordinates: geometry.paths };
+    }
+    return null;
+  }
+
+  function fetchNowcastingFeatures(id, bounds) {
+    var params = new URLSearchParams({
+      geometry: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].join(','),
+      geometryType: 'esriGeometryEnvelope',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      outFields: '*',
+      returnGeometry: 'true',
+      outSR: '4326',
+      resultRecordCount: '500',
+      f: 'json'
+    });
+    var baseUrl = SERVICE_URL + '/' + id + '/query?' + params.toString();
+    function fetchPage(offset) {
+      var url = baseUrl + '&resultOffset=' + offset;
+      function getJson(target) {
+        return fetch(target).then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        }).then(function (data) {
+          if (data && data.error) throw new Error(data.error.message || 'ArcGIS query gagal');
+          return data;
+        });
+      }
+      return getJson(url).catch(function () { return getJson(CORS_PROXY + encodeURIComponent(url)); });
+    }
+    var collected = [];
+    function next(offset, pageNumber) {
+      return fetchPage(offset).then(function (data) {
+        var page = data.features || [];
+        collected = collected.concat(page.map(function (feature) {
+          return {
+            type: 'Feature',
+            properties: feature.attributes || {},
+            geometry: arcGeometryToGeoJSON(feature.geometry)
+          };
+        }).filter(function (feature) { return !!feature.geometry; }));
+        if (page.length === 500 && (data.exceededTransferLimit || pageNumber === 0) && pageNumber < 5) {
+          return next(offset + page.length, pageNumber + 1);
+        }
+        return collected;
+      });
+    }
+    return next(0, 0);
+  }
+
   function createNowcastingMapLayer(id, opacity) {
     return L.Layer.extend({
       options: { attribution: 'BMKG Nowcasting' },
       initialize: function () {
         this._nowcastingId = id;
         this._nowcastingOpacity = opacity;
-        this._imageLayer = null;
+        this._featureLayer = null;
+        this._requestId = 0;
         this._refreshBound = this._refresh.bind(this);
       },
       onAdd: function (currentMap) {
@@ -201,45 +260,41 @@
           currentMap.getPane('bmkgNowcastingPane').style.zIndex = '450';
         }
         currentMap.on('moveend resize', this._refreshBound, this);
+        this._featureLayer = L.geoJSON([], {
+          pane: 'bmkgNowcastingPane',
+          style: function (feature) {
+            if (id === 2) {
+              var kind = String((feature.properties || {}).tipearea || '').toLowerCase();
+              var color = kind.indexOf('meluas') !== -1 ? '#facc15' : '#f97316';
+              return { color: '#9a3412', weight: 1.6, opacity: 0.95, fillColor: color, fillOpacity: opacity * 0.52 };
+            }
+            return { color: id === 0 ? '#0e7490' : '#155e75', weight: id === 0 ? 1 : 1.25, opacity: 0.95, fill: false };
+          }
+        }).addTo(currentMap);
         this._refresh();
       },
       onRemove: function (currentMap) {
         currentMap.off('moveend resize', this._refreshBound, this);
-        if (this._imageLayer && currentMap.hasLayer(this._imageLayer)) currentMap.removeLayer(this._imageLayer);
-        this._imageLayer = null;
+        this._requestId += 1;
+        if (this._featureLayer && currentMap.hasLayer(this._featureLayer)) currentMap.removeLayer(this._featureLayer);
+        this._featureLayer = null;
         this._map = null;
       },
       _refresh: function () {
         if (!this._map) return;
-        var bounds = this._map.getBounds();
-        var southWest = this._map.options.crs.project(bounds.getSouthWest());
-        var northEast = this._map.options.crs.project(bounds.getNorthEast());
-        var size = this._map.getSize();
-        var params = new URLSearchParams({
-          bbox: [southWest.x, southWest.y, northEast.x, northEast.y].join(','),
-          bboxSR: '3857',
-          imageSR: '3857',
-          size: Math.max(1, Math.min(2048, Math.round(size.x))) + ',' + Math.max(1, Math.min(2048, Math.round(size.y))),
-          dpi: '96',
-          format: 'png32',
-          transparent: 'true',
-          layers: 'show:' + this._nowcastingId,
-          f: 'image'
-        });
-        var exportUrl = SERVICE_URL + '/export?' + params.toString();
-        var imageUrl = CORS_PROXY + encodeURIComponent(exportUrl);
-        if (!this._imageLayer) {
-          this._imageLayer = L.imageOverlay(imageUrl, bounds, {
-            opacity: this._nowcastingOpacity,
-            interactive: false,
-            pane: 'bmkgNowcastingPane'
-          });
-          this._imageLayer.addTo(this._map);
-        } else {
-          this._imageLayer.setBounds(bounds);
-          this._imageLayer.setUrl(imageUrl);
-          this._imageLayer.bringToFront();
-        }
+        var requestId = ++this._requestId;
+        var currentMap = this._map;
+        fetchNowcastingFeatures(this._nowcastingId, currentMap.getBounds()).then(function (features) {
+          if (!this._map || this._map !== currentMap || requestId !== this._requestId) return;
+          this._featureLayer.clearLayers();
+          this._featureLayer.addData({ type: 'FeatureCollection', features: features });
+          this._featureLayer.bringToFront();
+          if (!features.length) console.info('[BMKG Nowcasting] Tidak ada fitur pada area peta saat ini untuk layer ' + this._nowcastingId + '.');
+        }.bind(this)).catch(function (error) {
+          if (this._map === currentMap && requestId === this._requestId) {
+            console.error('[BMKG Nowcasting] Gagal memuat geometri layer ' + this._nowcastingId + ':', error);
+          }
+        }.bind(this));
       }
     })();
   }

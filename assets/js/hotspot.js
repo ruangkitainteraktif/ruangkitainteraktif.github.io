@@ -291,9 +291,6 @@
   }
 
   function showHotspotLayer() {
-    spartanVisible = true;
-    if (spartanRun) spartanLayer.addTo(map);
-    else refreshSpartanRun();
     loadHotspotData(function (ok) {
       if (!ok || !hotspotFeatures.length) {
         console.error('[Hotspot] Tidak ada data');
@@ -430,8 +427,6 @@
   }
 
   function hideHotspotLayer() {
-    spartanVisible = false;
-    if (map.hasLayer(spartanLayer)) map.removeLayer(spartanLayer);
     if (heatmapLayer) {
       map.removeLayer(heatmapLayer);
       heatmapLayer = null;
@@ -499,6 +494,21 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    var spartanToggle = document.getElementById('spartanOverlayToggle');
+    if (spartanToggle) {
+      spartanToggle.addEventListener('click', function () {
+        spartanVisible = !spartanVisible;
+        if (spartanVisible) {
+          if (spartanRun) spartanLayer.addTo(map);
+          else refreshSpartanRun();
+        } else if (map.hasLayer(spartanLayer)) {
+          map.removeLayer(spartanLayer);
+        }
+        spartanToggle.setAttribute('aria-pressed', spartanVisible ? 'true' : 'false');
+        spartanToggle.textContent = spartanVisible ? 'Matikan overlay' : 'Tampilkan overlay';
+        spartanToggle.classList.toggle('is-active', spartanVisible);
+      });
+    }
     var checkbox = document.getElementById('toggleHotspotLayer');
     if (checkbox) {
       checkbox.addEventListener('change', function () {

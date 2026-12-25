@@ -416,7 +416,11 @@
       name: 'Cuaca Pelabuhan (BMKG)',
       type: 'vector',
       getFeatures: function () { return window._cuacaPelabuhanData || []; },
-      getFeaturesAsync: function () { return waitForVectorFeatures(function () { return window._cuacaPelabuhanData || []; }); },
+      getFeaturesAsync: function () {
+        return Promise.resolve(window._cuacaPelabuhanPromise).then(function () {
+          return window._cuacaPelabuhanData || [];
+        });
+      },
       props: ['name', 'code', 'weather', 'weather_desc', 'wave_cat', 'wave_desc', 'wind_from', 'wind_to', 'wind_speed_min', 'wind_speed_max', 'current_from', 'current_to', 'current_speed_min', 'current_speed_max', 'visibility', 'temp_min', 'temp_max', 'rh_min', 'rh_max', 'warning_desc', 'valid_from', 'valid_to'],
       getLatLng: function (item) {
         if (item.latitude && item.longitude) return [parseFloat(item.latitude), parseFloat(item.longitude)];
@@ -427,7 +431,19 @@
     },
     toggleCuacaPerairanLayer: {
       name: 'Cuaca Perairan (BMKG)',
-      type: 'geojson',
+      type: 'vector',
+      getFeaturesAsync: function () {
+        return Promise.resolve(window._cuacaPerairanPromise).then(function () {
+          var data = window._cuacaPerairanData;
+          return data && data.geojson && data.geojson.features
+            ? data.geojson.features.map(function (feature) {
+              var item = Object.assign({}, feature.properties || {});
+              item.geometry = feature.geometry;
+              return item;
+            })
+            : [];
+        });
+      },
       getLayer: function () { return window._cuacaPerairanGroup || null; },
       props: ['name', 'ID_MAR', 'WP_IMM', 'WilPel', 'weather', 'weather_desc', 'wave_cat', 'wave_desc', 'wind_from', 'wind_to', 'wind_speed_min', 'wind_speed_max', 'warning_desc', 'valid_from', 'valid_to'],
       getLatLng: function (f) {

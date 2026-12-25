@@ -23,6 +23,10 @@
   var pelGroup = null, pelLoaded = false, pelLoading = false;
   var perGroup = null, perLoaded = false, perLoading = false;
   var geojson = null, weatherByCode = null;
+  var pelPorts = null;
+  window._cuacaPelabuhanData = window._cuacaPelabuhanData || [];
+  window._cuacaPelabuhanPromise = Promise.resolve(window._cuacaPelabuhanData);
+  window._cuacaPerairanPromise = Promise.resolve([]);
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -325,31 +329,38 @@
 
   /* ── Enable / Disable Pelabuhan ── */
   function enablePelabuhan() {
-    if (pelGroup && !map.hasLayer(pelGroup)) { pelGroup.addTo(map); return; }
-    if (pelLoaded && pelGroup) { pelGroup.addTo(map); return; }
+    if (pelLoaded && pelPorts) {
+      if (pelGroup && map.hasLayer(pelGroup)) map.removeLayer(pelGroup);
+      pelGroup = buildPelabuhanGroup(pelPorts);
+      pelGroup.addTo(map);
+      return;
+    }
     if (pelLoading) return;
     pelLoading = true;
     setInfo('Memuat pelabuhan…');
-    loadPelabuhan().then(function (ports) {
+    window._cuacaPelabuhanPromise = loadPelabuhan().then(function (ports) {
       if (!document.getElementById('toggleCuacaPelabuhanLayer').checked) return;
+      pelPorts = ports;
       pelGroup = buildPelabuhanGroup(ports);
       pelGroup.addTo(map);
       pelLoaded = true;
       pelLoading = false;
-      window._cuacaPelabuhanData = flattenPelabuhanData(ports);
       setInfo('Pelabuhan tampil; memuat prakiraan BMKG…');
-      loadPelabuhanForecast(ports, function (d, t) { setInfo('Memuat prakiraan pelabuhan… ' + d + '/' + t); }).then(function () {
-        if (!document.getElementById('toggleCuacaPelabuhanLayer').checked) return;
-        if (map.hasLayer(pelGroup)) map.removeLayer(pelGroup);
-        pelGroup = buildPelabuhanGroup(ports);
-        pelGroup.addTo(map);
+      return loadPelabuhanForecast(ports, function (d, t) { setInfo('Memuat prakiraan pelabuhan… ' + d + '/' + t); }).then(function () {
         window._cuacaPelabuhanData = flattenPelabuhanData(ports);
-        setInfo('Cuaca pelabuhan: ' + ports.length + ' stasiun — BMKG Maritim');
+        if (document.getElementById('toggleCuacaPelabuhanLayer').checked) {
+          if (map.hasLayer(pelGroup)) map.removeLayer(pelGroup);
+          pelGroup = buildPelabuhanGroup(ports);
+          pelGroup.addTo(map);
+          setInfo('Cuaca pelabuhan: ' + ports.length + ' stasiun — BMKG Maritim');
+        }
+        return window._cuacaPelabuhanData;
       });
     }).catch(function (e) {
       pelLoading = false;
       setInfo('Gagal memuat data cuaca pelabuhan.');
       console.error('[Cuaca Maritim] pelabuhan gagal:', e);
+      return [];
     });
   }
 
@@ -360,12 +371,17 @@
 
   /* ── Enable / Disable Perairan ── */
   function enablePerairan() {
-    if (perGroup && !map.hasLayer(perGroup)) { perGroup.addTo(map); return; }
-    if (perLoaded && perGroup) { perGroup.addTo(map); return; }
+    if (perLoaded && geojson) {
+      if (perGroup && map.hasLayer(perGroup)) map.removeLayer(perGroup);
+      perGroup = buildPerairanGroup();
+      perGroup.addTo(map);
+      window._cuacaPerairanGroup = perGroup;
+      return;
+    }
     if (perLoading) return;
     perLoading = true;
     setInfo('Memuat perairan…');
-    loadPerairanGeojson().then(function () {
+    window._cuacaPerairanPromise = loadPerairanGeojson().then(function () {
       if (!document.getElementById('toggleCuacaPerairanLayer').checked) return;
       weatherByCode = {};
       perGroup = buildPerairanGroup();
@@ -374,19 +390,22 @@
       perLoading = false;
       window._cuacaPerairanGroup = perGroup;
       setInfo('Area perairan tampil; memuat prakiraan BMKG…');
-      loadPerairanWeather(function (d, t) { setInfo('Memuat prakiraan perairan… ' + d + '/' + t); }).then(function () {
-        if (!document.getElementById('toggleCuacaPerairanLayer').checked) return;
-        if (map.hasLayer(perGroup)) map.removeLayer(perGroup);
-        perGroup = buildPerairanGroup();
-        perGroup.addTo(map);
-        window._cuacaPerairanGroup = perGroup;
+      return loadPerairanWeather(function (d, t) { setInfo('Memuat prakiraan perairan… ' + d + '/' + t); }).then(function () {
         window._cuacaPerairanData = { geojson: geojson, weather: weatherByCode };
-        setInfo('Cuaca perairan: ' + Object.keys(weatherByCode).length + ' wilayah — BMKG Maritim');
+        if (document.getElementById('toggleCuacaPerairanLayer').checked) {
+          if (map.hasLayer(perGroup)) map.removeLayer(perGroup);
+          perGroup = buildPerairanGroup();
+          perGroup.addTo(map);
+          window._cuacaPerairanGroup = perGroup;
+          setInfo('Cuaca perairan: ' + Object.keys(weatherByCode).length + ' wilayah — BMKG Maritim');
+        }
+        return geojson.features || [];
       });
     }).catch(function (e) {
       perLoading = false;
       setInfo('Gagal memuat data cuaca perairan.');
       console.error('[Cuaca Maritim] perairan gagal:', e);
+      return [];
     });
   }
 

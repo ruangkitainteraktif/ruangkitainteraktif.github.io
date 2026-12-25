@@ -4887,6 +4887,36 @@ const SAWAH_COLOR = '#87cf15';
   var radarFallbackTimer = null;
   var radarFallbackWanted = false;
   var radarFallbackStatusHandler = null;
+  var radarFallbackDataSectionId = null;
+
+  function selectedRadarDataSectionId() {
+    if (iskandarSourceActive) return 'wofiIskandarDataSection';
+    var regionalName = Object.keys(regionalRadarStates).find(function (name) { return regionalRadarStates[name].active; });
+    if (regionalName) return regionalRadarConfigs[regionalName].sectionId;
+    if (ahmadyaniSourceActive) return 'wofiAhmadyaniDataSection';
+    if (yogyaSourceActive) return 'wofiYogyaDataSection';
+    if (soettaSourceActive) return 'wofiSoettaDataSection';
+    return 'wofiJuandaDataSection';
+  }
+
+  function syncRadarFallbackDataCard(isActive) {
+    if (isActive) {
+      var sectionId = selectedRadarDataSectionId();
+      var section = document.getElementById(sectionId);
+      if (section && !section.hidden) {
+        radarFallbackDataSectionId = sectionId;
+        section.hidden = true;
+      }
+      return;
+    }
+    if (!radarFallbackDataSectionId) return;
+    var restoreId = radarFallbackDataSectionId;
+    radarFallbackDataSectionId = null;
+    if (restoreId === selectedRadarDataSectionId()) {
+      var restoreSection = document.getElementById(restoreId);
+      if (restoreSection) restoreSection.hidden = false;
+    }
+  }
 
   function clearRadarFallback() {
     radarFallbackWanted = false;
@@ -4894,6 +4924,7 @@ const SAWAH_COLOR = '#87cf15';
     radarFallbackTimer = null;
     if (radarFallbackLayer && map.hasLayer(radarFallbackLayer)) map.removeLayer(radarFallbackLayer);
     radarFallbackLayer = null;
+    syncRadarFallbackDataCard(false);
   }
 
   function refreshRadarFallback() {
@@ -4918,6 +4949,7 @@ const SAWAH_COLOR = '#87cf15';
           radarFallbackLayer.setUrl(url);
         }
         if (!map.hasLayer(radarFallbackLayer)) radarFallbackLayer.addTo(map);
+        syncRadarFallbackDataCard(true);
         if (!radarFallbackTimer) radarFallbackTimer = window.setInterval(refreshRadarFallback, 5 * 60 * 1000);
         if (radarFallbackStatusHandler) radarFallbackStatusHandler('Radar komposit global RainViewer aktif.', false);
         return true;
@@ -6980,14 +7012,14 @@ const SAWAH_COLOR = '#87cf15';
       qlWind:        { target: 'toggleWindAnim',              type: 'checkbox' },
       qlHujan:     { type: 'toggle-fn',                    fn: toggleHujanLayer },
       qlProvinsi:  { type: 'toggle-fn',                    fn: function(v) { if (typeof window.toggleProvinceBoundary === 'function') window.toggleProvinceBoundary(v); } },
-      qlEcmwfFire: { type: 'toggle-fn',                    fn: toggleEcmwfFireLayer },
-      qlViirsNoaa20:{ type: 'toggle-fn',                    fn: toggleViirsNoaa20Layer },
-      qlKonsesi:   { target: 'toggleConcessionsLayer',      type: 'checkbox' },
+      qlEcmwfFire: { type: 'layer-checkbox',               fn: toggleEcmwfFireLayer },
+      qlViirsNoaa20:{ type: 'layer-checkbox',              fn: toggleViirsNoaa20Layer },
+      qlKonsesi:   { target: 'toggleConcessionsLayer',      type: 'layer-checkbox' },
       qlPelabuhan: { target: 'toggleCuacaPelabuhanLayer',   type: 'checkbox' },
       qlPerairan:  { target: 'toggleCuacaPerairanLayer',    type: 'checkbox' },
-      qlGambut:    { target: 'togglePeatlandLayer',         type: 'checkbox' },
-      qlSawit:     { target: 'toggleSawitNasionalLayer',    type: 'checkbox' },
-      qlGunungApi: { target: 'toggleVolcanoLayer',          type: 'checkbox' },
+      qlGambut:    { target: 'togglePeatlandLayer',         type: 'layer-checkbox' },
+      qlSawit:     { target: 'toggleSawitNasionalLayer',    type: 'layer-checkbox' },
+      qlGunungApi: { target: 'toggleVolcanoLayer',          type: 'layer-checkbox' },
       qlSstAnomali:{ type: 'toggle-fn',                    fn: toggleGhrsstSstAnomali }
     };
 
@@ -7009,6 +7041,13 @@ const SAWAH_COLOR = '#87cf15';
         } else if (c.type === 'checkbox') {
           var cb = document.getElementById(c.target);
           btn.classList.toggle('active', !!(cb && cb.checked));
+        } else if (c.type === 'layer-checkbox') {
+          if (c.fn === toggleViirsNoaa20Layer) btn.checked = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
+          else if (c.fn === toggleEcmwfFireLayer) btn.checked = !!(ecmwfFireLayer && map.hasLayer(ecmwfFireLayer));
+          else {
+            var layerCheckboxTarget = document.getElementById(c.target);
+            btn.checked = !!(layerCheckboxTarget && layerCheckboxTarget.checked);
+          }
         } else if (c.type === 'toggle-fn') {
           var isOn = false;
           if (c.fn === toggleViirsNoaa20Layer) isOn = !!(viirsNoaa20Layer && map.hasLayer(viirsNoaa20Layer));
@@ -7032,6 +7071,20 @@ const SAWAH_COLOR = '#87cf15';
         var btn = document.getElementById(btnId);
         var c = cfg[btnId];
         if (!btn) return;
+        if (c.type === 'layer-checkbox') {
+          btn.addEventListener('change', function () {
+            if (c.fn) c.fn(btn.checked);
+            else {
+              var targetCheckbox = document.getElementById(c.target);
+              if (targetCheckbox) {
+                targetCheckbox.checked = btn.checked;
+                targetCheckbox.dispatchEvent(new Event('change'));
+              }
+            }
+            syncToolbarState();
+          });
+          return;
+        }
         btn.addEventListener('click', function () {
           if (c.type === 'geofarm-sheet') {
             if (typeof window.toggleGeoFarmPanel === 'function') window.toggleGeoFarmPanel();
