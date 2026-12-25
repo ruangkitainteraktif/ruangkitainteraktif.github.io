@@ -91,13 +91,16 @@
       });
     });
 
-    /* Panel Radar menempatkan banner dukungan di atas card metrik. */
+    /* Banner dukungan tampil sebelum card Cuaca Sekarang di panel BMKG. */
     var wofiBody = document.querySelector('#wofiControlPanel .wofi-sheet-body');
-    var wofiMetrics = wofiBody && wofiBody.querySelector('.wofi-data-section');
-    if (wofiBody && wofiMetrics && !wofiBody.querySelector(':scope > .wofi-donation-banner')) {
-      var wofiBanner = createDonationBanner();
-      wofiBanner.classList.add('wofi-donation-banner');
-      wofiBody.insertBefore(wofiBanner, wofiMetrics);
+    var wofiWeatherCard = wofiBody && wofiBody.querySelector(':scope > .wofi-weather-info-section');
+    if (wofiBody && wofiWeatherCard) {
+      var wofiBanner = wofiBody.querySelector(':scope > .wofi-donation-banner');
+      if (!wofiBanner) {
+        wofiBanner = createDonationBanner();
+        wofiBanner.classList.add('wofi-donation-banner');
+      }
+      if (wofiBanner.nextElementSibling !== wofiWeatherCard) wofiBody.insertBefore(wofiBanner, wofiWeatherCard);
     }
   }
 

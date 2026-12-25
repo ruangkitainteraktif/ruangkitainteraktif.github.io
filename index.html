@@ -173,12 +173,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261225-unified-search-mobile-fit">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261225-quake-popup-fit">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/landing-page.css?v=20261219-footer-center">
+  <link rel="stylesheet" href="assets/css/landing-page.css?v=20261225-capability-card-ads">
     <link rel="stylesheet" href="assets/css/rdtr-interaktif.css?v=20261024-catalog-pager3">
   <link rel="stylesheet" href="assets/css/geodisaster.css?v=5">
 
@@ -283,8 +283,8 @@
           <div class="rk-landing-section-head"><div><span>LIHAT DARI LOKASI PILIHAN</span><h2 id="rkLandingCapabilitiesTitle">Apa yang bisa Anda temukan?</h2></div><p>Informasi ditampilkan berdasarkan lokasi dan ketersediaan dari tiap sumber data.</p></div>
           <div class="rk-location-data-grid">
             <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><h3>Wilayah &amp; penduduk</h3><p>Kenali batas administratif dan gambaran penduduk di lokasi pilihan.</p></article>
-            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18h10a4 4 0 0 0 .3-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7Z"/><path d="m9 21 1-2m4 2 1-2"/></svg></span><h3>Cuaca &amp; risiko</h3><p>Periksa cuaca, kualitas udara, gempa, banjir, dan informasi lingkungan.</p></article>
-            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><h3>Layanan &amp; kebutuhan</h3><p>Temukan fasilitas, penyuluhan, sumber air, pasar, dan data ketahanan pangan.</p></article>
+            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18h10a4 4 0 0 0 .3-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7Z"/><path d="m9 21 1-2m4 2 1-2"/></svg></span><h3>Cuaca &amp; risiko</h3><div class="rk-location-data-ad" aria-label="Iklan"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7501816933195235" data-ad-slot="5975101505" data-ad-format="auto" data-full-width-responsive="true"></ins></div><p>Periksa cuaca, kualitas udara, gempa, banjir, dan informasi lingkungan.</p></article>
+            <article><span class="rk-location-data-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><h3>Layanan &amp; kebutuhan</h3><div class="rk-location-data-ad" aria-label="Iklan"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7501816933195235" data-ad-slot="5975101505" data-ad-format="auto" data-full-width-responsive="true"></ins></div><p>Temukan fasilitas, penyuluhan, sumber air, pasar, dan data ketahanan pangan.</p></article>
           </div>
         </section>
         <footer class="rk-landing-foot"><span>Gunakan informasi ini untuk mengenal tempat. Untuk keputusan resmi, periksa kembali ke sumber terkait.</span><span class="rk-donation-encouragement">Terbantu oleh Ruang Kita? Dukung pengembangannya lewat donasi.</span><span class="rk-landing-copyright">&copy; 2026 Ruang Kita. Hak cipta dilindungi.</span></footer>
@@ -300,7 +300,7 @@
       </div>
     </main>
     <!-- END RUANG KITA LANDING PAGE -->
-    <script src="assets/js/landing-page.js?v=20261219-fab-compact"></script>
+    <script src="assets/js/landing-page.js?v=20261225-capability-card-ads"></script>
 
     <!-- WELCOME FEATURE MODAL -->
     <div id="welcomeFeatureModal" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
@@ -557,6 +557,14 @@
         <span>GEOFARM</span>
         <span class="ql-badge">NEW</span>
       </button>
+      <button type="button" class="ql-btn" id="qlWofi" title="BMKG · Radar cuaca">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v2M12 19v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/>
+          <circle cx="12" cy="12" r="5"/><path d="m12 12 3-2"/>
+        </svg>
+        <span>BMKG</span>
+        <span class="ql-badge">NEW</span>
+      </button>
       <button type="button" class="ql-btn" id="qlRtrw" title="Tata Ruang">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 6.5 8 4l8 2.5L21 4v13.5L16 20l-8-2.5L3 20z"/>
@@ -584,97 +592,19 @@
         <span>GEOTRANS</span>
         <span class="ql-badge">NEW</span>
       </button>
-      <button type="button" class="ql-btn" id="qlWofi" title="BMKG · Radar cuaca">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3v2M12 19v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/>
-          <circle cx="12" cy="12" r="5"/><path d="m12 12 3-2"/>
-        </svg>
-        <span>BMKG</span>
-      </button>
       <button type="button" class="ql-btn" id="qlGunungTrack" title="Player animasi dan katalog GPX pendakian">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m3 19 6-11 3 5 2-3 7 9H3Z"/>
           <path d="m7 19 3-5 2 3 2-2 3 4M9 8l1.5 2.5"/>
         </svg>
-        <span>Tracking</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlPm25" title="PM2.5 AirVisual">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-        </svg>
-        <span>PM2.5</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlSstAnomali" title="SST Anomaly (GHRSST MUR)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-          <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-          <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-        </svg>
-        <span>SST</span>
+        <span>GEOTRACKING</span>
       </button>
       <button type="button" class="ql-btn" id="qlProvinsi" title="Batas Provinsi (PBF)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 6l3-3h12l3 3"/><path d="M3 6v14l9-3 9 3V6"/>
           <path d="M12 3v18"/>
         </svg>
-        <span>Boundaries</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlViirsNoaa20" title="VIIRS NOAA-20 Thermal Anomalies">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-        </svg>
-        <span>VIIRS</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlEcmwfFire" title="ECMWF Fire Composition">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.739-4 6-1 2 0 4 1 6 1-1 2.5-3 3.5-4.5"/>
-          <path d="M18 12c1-1.5 0-5-1-6 0 2.5-1.5 4-2.5 5.5-.8 1.2-.5 2.5 0 3.5.8-1 2-2.5 2.5-3"/>
-        </svg>
-        <span>ECMWF Fire</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlKonsesi" title="Konsesi (GFW)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
-        </svg>
-        <span>Konsesi</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlGambut" title="Lahan Gambut">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/>
-          <path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/>
-          <path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/>
-          <path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/>
-        </svg>
-        <span>Gambut</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlSawit" title="Sawit Nasional">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M13 22h8"/><path d="M18 12v10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <path d="M12 6c1.5-2 4-2.5 6-1.5"/><path d="M12 6c-1.5-2-4-2.5-6-1.5"/>
-        </svg>
-        <span>Sawit</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlGunungApi" title="Gunung Api Indonesia">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/>
-        </svg>
-        <span>Gunung Api</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlPelabuhan" title="Cuaca Pelabuhan">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 20h20"/><path d="M4 20v-4a8 8 0 0 1 16 0v4"/>
-          <path d="M12 4v4"/><path d="M8 8l4-4 4 4"/>
-        </svg>
-        <span>Pelabuhan</span>
-      </button>
-      <button type="button" class="ql-btn" id="qlPerairan" title="Cuaca Perairan">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-          <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-          <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
-        </svg>
-        <span>Perairan</span>
+        <span>TASWIL</span>
       </button>
     </div>
 
@@ -683,18 +613,62 @@
         <path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"/><path d="M19.1 15a8 8 0 0 1-13.2 2L4 12"/>
       </svg>
     </button>
-    <section class="wofi-control-panel" id="wofiControlPanel" aria-label="Kontrol layer radar" hidden>
-      <div class="sheet-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel Radar"></div>
+    <section class="wofi-control-panel" id="wofiControlPanel" aria-label="Info Cuaca BMKG" hidden>
+      <div class="sheet-resize-handle" data-sheet-resize="left" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel Info Cuaca BMKG"></div>
       <header class="wofi-sheet-head">
-        <div class="wofi-control-heading"><span class="wofi-live-dot"></span><strong>Radar Cuaca</strong><span class="wofi-control-source">BMKG Juanda</span></div>
+        <div class="wofi-control-heading"><span class="wofi-live-dot"></span><strong>Info Cuaca BMKG</strong><span class="wofi-control-source">BMKG Juanda</span></div>
         <div class="wofi-sheet-actions">
-          <button type="button" id="wofiMinimize" class="wofi-sheet-action" aria-label="Minimalkan panel Radar" title="Minimalkan panel">−</button>
-          <button type="button" id="wofiClose" class="wofi-sheet-action" aria-label="Tutup panel Radar" title="Tutup">&times;</button>
+          <button type="button" id="wofiMinimize" class="wofi-sheet-action" aria-label="Minimalkan panel Info Cuaca BMKG" title="Minimalkan panel">−</button>
+          <button type="button" id="wofiClose" class="wofi-sheet-action" aria-label="Tutup panel Info Cuaca BMKG" title="Tutup">&times;</button>
         </div>
       </header>
       <div class="wofi-sheet-body">
 
 
+        <section class="wofi-section wofi-weather-info-section" aria-label="Informasi cuaca BMKG">
+          <details class="geopulse-card" id="weather-card-sekarang" aria-labelledby="weatherCardSekarangTitle">
+
+                <summary class="gt-card-head">
+
+                  <span class="gt-card-icon" aria-hidden="true">&#9729;&#65039;</span>
+
+                  <span>
+
+                    <b id="weatherCardSekarangTitle">Cuaca Sekarang</b>
+
+                    <small id="weatherCardSekarangLokasi">Pilih lokasi di bawah</small>
+
+                  </span>
+
+                </summary>
+
+                <div class="geopulse-card-body">
+
+                  <div id="weather-now-host">
+
+                    <p class="weather-empty">&#9432;&#65039; Pilih lokasi dari pencarian di bawah untuk melihat cuaca.</p>
+
+                  </div>
+
+                  <div id="weather-extra-host"></div>
+
+
+                  <div class="search-weather-container">
+
+                    <input type="text" id="weatherSearchInput" class="search-weather-input"
+
+                      placeholder="&#128269; Cari Desa/Kelurahan..." autocomplete="off" />
+
+                    <div id="autocompleteResults" class="autocomplete-results"></div>
+
+                  </div>
+
+                  <button id="geopulseResetLayersBtn" class="geopangan-btn geopangan-reset-btn geotools-reset-layer-btn geotools-weather-reset-btn" type="button" title="Reset semua layer" aria-label="Reset layer">Reset Layer</button>
+
+                </div>
+
+          </details>
+        </section>
         <section class="wofi-section wofi-data-section" id="wofiJuandaDataSection" aria-label="Waktu pembaruan data">
           <div class="wofi-update-card">
             <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiUpdateStatus">Memeriksa data...</span></span></div>
@@ -759,47 +733,6 @@
             <p>Citra diperiksa otomatis setiap 5 menit.</p>
           </div>
         </section>
-        <section class="wofi-section wofi-animation-section" id="wofiJuandaAnimationSection" aria-label="Kontrol animasi radar">
-          <div class="wofi-section-heading"><strong>Animasi radar</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiFrameDelay"><select id="wofiFrameDelay" aria-label="Pilih kecepatan animasi radar" title="Kecepatan animasi"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
-          <p id="wofiFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
-          <p class="wofi-section-help">Putar untuk melihat perubahan cuaca dari waktu ke waktu.</p>
-          <div class="wofi-player" id="wofiPlayer">
-            <input type="range" id="wofiFrameSlider" min="0" max="9" step="1" value="9" aria-label="Pilih waktu pada animasi radar">
-            <div class="wofi-player-controls">
-              <button type="button" id="wofiPrevious" aria-label="Frame sebelumnya" title="Frame sebelumnya">‹</button>
-              <button type="button" id="wofiPlay" aria-label="Putar animasi Radar" title="Putar animasi radar">▶</button>
-              <button type="button" id="wofiNext" aria-label="Frame berikutnya" title="Frame berikutnya">›</button>
-            </div>
-          </div>
-        </section>
-        <section class="wofi-section wofi-animation-section" id="wofiYogyaAnimationSection" aria-label="Animasi radar Yogyakarta" hidden>
-          <div class="wofi-section-heading"><strong>Animasi radar Yogyakarta</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiYogyaFrameDelay"><select id="wofiYogyaFrameDelay" aria-label="Pilih kecepatan animasi radar Yogyakarta"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
-          <p id="wofiYogyaFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
-          <p class="wofi-section-help">Putar untuk melihat perubahan citra dari waktu ke waktu.</p>
-          <div class="wofi-player">
-            <input type="range" id="wofiYogyaFrameSlider" min="0" max="9" step="1" value="9" aria-label="Pilih waktu pada animasi radar Yogyakarta">
-            <span id="wofiYogyaFrameLabel" class="wofi-frame-label">Frame 10 / 10</span>
-            <div class="wofi-player-controls">
-              <button type="button" id="wofiYogyaPrevious" aria-label="Frame radar Yogyakarta sebelumnya" title="Frame sebelumnya">‹</button>
-              <button type="button" id="wofiYogyaPlay" aria-label="Putar animasi radar Yogyakarta" aria-pressed="false" title="Putar animasi radar Yogyakarta">▶</button>
-              <button type="button" id="wofiYogyaNext" aria-label="Frame radar Yogyakarta berikutnya" title="Frame berikutnya">›</button>
-            </div>
-          </div>
-        </section>
-        <section class="wofi-section wofi-animation-section" id="wofiSoettaAnimationSection" aria-label="Animasi radar Soekarno-Hatta" hidden>
-          <div class="wofi-section-heading"><strong>Animasi radar Soekarno-Hatta</strong><div class="wofi-frame-tools"><label class="wofi-delay-control" for="wofiSoettaFrameDelay"><select id="wofiSoettaFrameDelay" aria-label="Pilih kecepatan animasi radar Soekarno-Hatta"><option value="250">Cepat · 0,25 dtk</option><option value="400" selected>Normal · 0,4 dtk</option><option value="600">Sedang · 0,6 dtk</option><option value="900">Lambat · 0,9 dtk</option><option value="1400">Sangat lambat · 1,4 dtk</option></select></label></div></div>
-          <p id="wofiSoettaFrameTimestamp" class="wofi-frame-timestamp" aria-live="polite">Memuat waktu frame…</p>
-          <p class="wofi-section-help">Putar untuk melihat perubahan citra dari waktu ke waktu.</p>
-          <div class="wofi-player">
-            <input type="range" id="wofiSoettaFrameSlider" min="0" max="9" step="1" value="9" aria-label="Pilih waktu pada animasi radar Soekarno-Hatta">
-            <span id="wofiSoettaFrameLabel" class="wofi-frame-label">Frame 10 / 10</span>
-            <div class="wofi-player-controls">
-              <button type="button" id="wofiSoettaPrevious" aria-label="Frame radar Soekarno-Hatta sebelumnya" title="Frame sebelumnya">‹</button>
-              <button type="button" id="wofiSoettaPlay" aria-label="Putar animasi radar Soekarno-Hatta" aria-pressed="false" title="Putar animasi radar Soekarno-Hatta">▶</button>
-              <button type="button" id="wofiSoettaNext" aria-label="Frame radar Soekarno-Hatta berikutnya" title="Frame berikutnya">›</button>
-            </div>
-          </div>
-        </section>
         <section class="wofi-section wofi-radar-legend-section" aria-label="Legenda reflektivitas radar">
           <div class="wofi-radar-legend-card">
             <strong>Legenda radar</strong>
@@ -808,19 +741,109 @@
             <small>Reflektivitas hujan · dBZ</small>
           </div>
         </section>
-        <section class="wofi-nowcasting-quick" aria-label="Peringatan Dini Cuaca (Nowcasting BMKG)">
+        <section class="wofi-section wofi-earthquake-section" aria-label="Info Gempa Bumi BMKG">
+          <div class="wofi-nowcasting-intro">
+            <strong>Info Gempa Bumi BMKG</strong>
+            <p>Pilih layer untuk melihat gempa terbaru, kejadian bermagnitudo 5 ke atas, atau gempa yang dirasakan.</p>
+          </div>
+          <div class="wofi-environment-controls" aria-label="Layer gempa BMKG">
+            <label class="wofi-nowcasting-icon-option" title="Gempa terbaru BMKG">
+              <input type="checkbox" id="toggleLatestEarthquake" aria-label="Tampilkan gempa terbaru BMKG">
+              <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/><circle cx="12" cy="12" r="10"/></svg></span>
+              <span class="wofi-nowcasting-caption">Gempa terbaru</span>
+            </label>
+            <label class="wofi-nowcasting-icon-option" title="15 gempa signifikan BMKG">
+              <input type="checkbox" id="toggleSignificantMarkers" aria-label="Tampilkan 15 gempa signifikan BMKG">
+              <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 6 1.8 4.2L18 12l-4.2 1.8L12 18l-1.8-4.2L6 12l4.2-1.8L12 6Z"/></svg></span>
+              <span class="wofi-nowcasting-caption">Signifikan M5+</span>
+            </label>
+            <label class="wofi-nowcasting-icon-option" title="15 gempa dirasakan BMKG">
+              <input type="checkbox" id="toggleFeltMarkers" aria-label="Tampilkan 15 gempa dirasakan BMKG">
+              <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-5 4 10 2-7 2 4h5"/><path d="M4 4a11 11 0 0 1 16 0M6.5 6.5a7.5 7.5 0 0 1 11 0"/></svg></span>
+              <span class="wofi-nowcasting-caption">Dirasakan</span>
+            </label>
+          </div>
+        </section>
+        <section class="wofi-section wofi-nowcasting-section" aria-label="Peringatan Dini Cuaca BMKG">
+          <div class="wofi-nowcasting-intro">
+            <strong>Nowcasting BMKG</strong>
+            <p>Area peringatan dini cuaca. Aktifkan layer, lalu ketuk area pada peta untuk melihat kategori dampak, indeks risiko, dan masa berlaku.</p>
+          </div>
+          <div class="wofi-nowcasting-quick" aria-label="Pilih batas wilayah atau area nowcasting">
           <label class="wofi-nowcasting-icon-option" title="Batas Provinsi">
             <input type="checkbox" data-nowcasting-layer="bmkg-nowcasting-0" aria-label="Tampilkan batas provinsi">
             <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 5.5 5-2.5 6 2 5-2v15l-5 2-6-2-5 2z"/><path d="m9 3v13m6-11v13"/></svg></span>
+            <span class="wofi-nowcasting-caption">Provinsi</span>
           </label>
           <label class="wofi-nowcasting-icon-option" title="Batas Kabupaten/Kota">
             <input type="checkbox" data-nowcasting-layer="bmkg-nowcasting-1" aria-label="Tampilkan batas kabupaten dan kota">
             <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18m-18 6h18"/></svg></span>
+            <span class="wofi-nowcasting-caption">Kabupaten/kota</span>
           </label>
           <label class="wofi-nowcasting-icon-option" title="Nowcasting Aktif">
             <input type="checkbox" data-nowcasting-layer="bmkg-nowcasting-2" aria-label="Tampilkan nowcasting aktif">
             <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+            <span class="wofi-nowcasting-caption">Area aktif</span>
           </label>
+          </div>
+        </section>
+        <section class="wofi-section wofi-maritime-section" aria-label="Info Cuaca Maritim BMKG">
+          <div class="wofi-maritime-heading">
+            <strong>Info Cuaca Maritim BMKG</strong>
+            <p>Data BMKG untuk melihat prakiraan di pelabuhan dan wilayah perairan. Aktifkan layer, lalu pilih titik atau area di peta untuk membaca rinciannya.</p>
+          </div>
+          <div class="wofi-maritime-controls">
+            <div class="wofi-maritime-control">
+              <button type="button" class="ql-btn wofi-maritime-btn" id="qlPelabuhan" title="Cuaca Pelabuhan" aria-label="Tampilkan cuaca pelabuhan">
+                <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                  <path d="M2 20h20"/><path d="M4 20v-4a8 8 0 0 1 16 0v4"/><path d="M12 4v4"/><path d="M8 8l4-4 4 4"/>
+                </svg></span>
+                <span class="wofi-nowcasting-caption">Pelabuhan</span>
+              </button>
+            </div>
+            <div class="wofi-maritime-control">
+              <button type="button" class="ql-btn wofi-maritime-btn" id="qlPerairan" title="Cuaca Perairan" aria-label="Tampilkan cuaca perairan">
+                <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                  <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                  <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                  <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                </svg></span>
+                <span class="wofi-nowcasting-caption">Perairan</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="wofi-section wofi-environment-section" aria-label="Kualitas udara dan suhu laut">
+          <div class="wofi-environment-heading">
+            <strong>Kualitas udara &amp; suhu laut</strong>
+            <p>PM2.5 menampilkan konsentrasi partikel halus dari AirVisual. SST menampilkan anomali suhu permukaan laut dari NASA GHRSST MUR. Aktifkan satu atau keduanya untuk menumpuk layer di peta.</p>
+          </div>
+          <div class="wofi-environment-controls">
+            <button type="button" class="ql-btn wofi-icon-layer-btn" id="qlPm25" title="Tampilkan PM2.5 dari AirVisual" aria-label="Tampilkan layer PM2.5 AirVisual">
+              <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z"/></svg></span>
+              <span class="wofi-nowcasting-caption">PM2.5</span>
+            </button>
+            <button type="button" class="ql-btn wofi-icon-layer-btn" id="qlSstAnomali" title="Tampilkan anomali suhu permukaan laut GHRSST MUR" aria-label="Tampilkan layer anomali suhu permukaan laut">
+              <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg></span>
+              <span class="wofi-nowcasting-caption">SST</span>
+            </button>
+          </div>
+        </section>
+        <section class="wofi-section" aria-label="Layer yang ditampilkan">
+          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
+          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
+          <div class="wofi-layer-options">
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiIskandarSourceToggle"><span class="wofi-layer-swatch wofi-iskandar-swatch"></span><span><strong>Radar SMR · Iskandar</strong><small>Citra CMAX · Pangkalan Bun</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiTanjungpinangSourceToggle"><span class="wofi-layer-swatch wofi-tanjungpinang-swatch"></span><span><strong>Radar SMR · Tanjungpinang</strong><small>Citra CMAX · Kepulauan Riau</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiBalikpapanSourceToggle"><span class="wofi-layer-swatch wofi-balikpapan-swatch"></span><span><strong>Radar SMR · Balikpapan</strong><small>Citra CMAX · Kalimantan Timur</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiMuaratewehSourceToggle"><span class="wofi-layer-swatch wofi-muarateweh-swatch"></span><span><strong>Radar SMR · Muara Teweh</strong><small>Citra CMAX · Kalimantan Tengah</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle"><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
+            <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
+          </div>
+          <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
         </section>
         <details class="wofi-section wofi-product-info">
           <summary><span><strong>Informasi produk radar</strong><small>Definisi produk dan intensitas hujan</small></span></summary>
@@ -855,33 +878,15 @@
           </div>
         </details>
         <details class="wofi-section wofi-product-info wofi-climate-info">
-          <summary><span><strong>Prediksi musim hujan</strong><small>Dashboard interaktif BMKG · VisKlim</small></span></summary>
+          <summary><span><strong>Prediksi musim hujan</strong><small>BMKG · pembaruan Desember 2026</small></span></summary>
           <div class="wofi-product-info-content">
-            <h4>Prediksi Musim Hujan BMKG</h4>
-            <p>Lihat informasi prediksi musim hujan melalui dashboard resmi BMKG. Tampilan dapat memerlukan waktu untuk dimuat.</p>
-            <p class="wofi-climate-fallback">Jika dashboard tidak muncul, <a href="https://visklim.bmkg.go.id/views/PMH_AVI/PrediksiMusimHujan?%3Aembed=y&amp;%3AshowVizHome=no&amp;%3Ahost_url=https%3A%2F%2Fvisklim.bmkg.go.id%2F&amp;%3Aembed_code_version=3&amp;%3Atabs=no&amp;%3Atoolbar=yes&amp;%3Aanimate_transition=yes&amp;%3Adisplay_static_image=yes&amp;%3Adisplay_spinner=no&amp;%3Adisplay_overlay=yes&amp;%3Adisplay_count=yes&amp;%3Adevice=desktop&amp;%3Alanguage=en-US&amp;%3AloadOrderID=2" target="_blank" rel="noopener noreferrer">buka langsung di VisKlim BMKG</a>.</p>
+            <h4>Prediksi Musim Hujan 2026/2027</h4>
+            <p>Dokumen resmi BMKG, pemutakhiran Desember 2026. Jika dokumen tidak tampil, buka <a href="https://www.bmkg.go.id/iklim/prediksi-musim-hujan-tahun-2026-2027-di-indonesia-pemutakhiran-desember-2026" target="_blank" rel="noopener noreferrer">halaman prediksi musim hujan BMKG</a>.</p>
             <div class="wofi-climate-embed">
-              <iframe title="Dashboard prediksi musim hujan BMKG" src="https://visklim.bmkg.go.id/views/PMH_AVI/PrediksiMusimHujan?%3Aembed=y&amp;%3AshowVizHome=no&amp;%3Ahost_url=https%3A%2F%2Fvisklim.bmkg.go.id%2F&amp;%3Aembed_code_version=3&amp;%3Atabs=no&amp;%3Atoolbar=yes&amp;%3Aanimate_transition=yes&amp;%3Adisplay_static_image=yes&amp;%3Adisplay_spinner=no&amp;%3Adisplay_overlay=yes&amp;%3Adisplay_count=yes&amp;%3Adevice=desktop&amp;%3Alanguage=en-US&amp;%3AloadOrderID=2" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              <iframe title="Dokumen prediksi musim hujan BMKG 2026/2027" src="https://docs.google.com/viewer?embedded=true&amp;url=https%3A%2F%2Fcontent.bmkg.go.id%2Fwp-content%2Fuploads%2FBuku-Update-PMH2627_signDPI.pdf" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
           </div>
         </details>
-
-        <section class="wofi-section" aria-label="Layer yang ditampilkan">
-          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
-          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
-          <div class="wofi-layer-options">
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiIskandarSourceToggle"><span class="wofi-layer-swatch wofi-iskandar-swatch"></span><span><strong>Radar SMR · Iskandar</strong><small>Citra CMAX · Pangkalan Bun</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiTanjungpinangSourceToggle"><span class="wofi-layer-swatch wofi-tanjungpinang-swatch"></span><span><strong>Radar SMR · Tanjungpinang</strong><small>Citra CMAX · Kepulauan Riau</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiBalikpapanSourceToggle"><span class="wofi-layer-swatch wofi-balikpapan-swatch"></span><span><strong>Radar SMR · Balikpapan</strong><small>Citra CMAX · Kalimantan Timur</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiMuaratewehSourceToggle"><span class="wofi-layer-swatch wofi-muarateweh-swatch"></span><span><strong>Radar SMR · Muara Teweh</strong><small>Citra CMAX · Kalimantan Tengah</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle"><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
-            <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
-          </div>
-          <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
-        </section>
       </div>
     </section>
     <div class="petadasar-export-block" id="petadasarExportBlock" style="display:none;">
@@ -988,6 +993,56 @@
             </div>
           </div>
         </div>
+        <section class="sipongi-map-layers" aria-labelledby="sipongiMapLayersTitle">
+          <div class="sipongi-map-layers-heading">
+            <strong id="sipongiMapLayersTitle">Layer peta</strong>
+            <p>Aktifkan beberapa layer untuk menumpuk informasinya di peta. Ketuk tombol lagi untuk menyembunyikan layer.</p>
+          </div>
+          <div class="sipongi-map-layer-list">
+            <article class="sipongi-map-layer-row">
+              <button type="button" class="ql-btn sipongi-layer-toggle" id="qlEcmwfFire" title="Tampilkan layer ECMWF Fire">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.739-4 6-1 2 0 4 1 6 1-1 2.5-3 3.5-4.5"/><path d="M18 12c1-1.5 0-5-1-6 0 2.5-1.5 4-2.5 5.5-.8 1.2-.5 2.5 0 3.5.8-1 2-2.5 2.5-3"/></svg>
+                <span>ECMWF Fire</span>
+              </button>
+              <p>Intensitas daya radiasi kebakaran dari ECMWF CAMS GFAS.</p>
+            </article>
+            <article class="sipongi-map-layer-row">
+              <button type="button" class="ql-btn sipongi-layer-toggle" id="qlViirsNoaa20" title="Tampilkan anomali panas VIIRS NOAA-20">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <span>VIIRS NOAA-20</span>
+              </button>
+              <p>Titik anomali panas yang terdeteksi satelit; gunakan sebagai indikasi awal titik panas.</p>
+            </article>
+            <article class="sipongi-map-layer-row">
+              <button type="button" class="ql-btn sipongi-layer-toggle" id="qlKonsesi" title="Tampilkan batas konsesi">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                <span>Konsesi</span>
+              </button>
+              <p>Batas konsesi yang tersedia pada data Global Forest Watch (GFW).</p>
+            </article>
+            <article class="sipongi-map-layer-row">
+              <button type="button" class="ql-btn sipongi-layer-toggle" id="qlGambut" title="Tampilkan lahan gambut">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/></svg>
+                <span>Gambut</span>
+              </button>
+              <p>Data lahan gambut dari Global Forest Watch (GFW).</p>
+            </article>
+            <article class="sipongi-map-layer-row">
+              <button type="button" class="ql-btn sipongi-layer-toggle" id="qlSawit" title="Tampilkan perkebunan sawit">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 22h8M18 12v10M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 6c1.5-2 4-2.5 6-1.5M12 6c-1.5-2-4-2.5-6-1.5"/></svg>
+                <span>Sawit</span>
+              </button>
+              <p>Area perkebunan sawit nasional yang tercakup dalam data.</p>
+            </article>
+            <article class="sipongi-map-layer-row">
+              <button type="button" class="ql-btn sipongi-layer-toggle" id="qlGunungApi" title="Tampilkan gunung api Indonesia">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/></svg>
+                <span>Gunung Api</span>
+              </button>
+              <p>Lokasi gunung api Indonesia dari PVMBG.</p>
+            </article>
+          </div>
+        </section>
         <div id="hs-sheet-table"></div>
         <div id="hs-sheet-pondok-kerja"></div>
         <div id="hs-sheet-daops-data"></div>
@@ -2135,7 +2190,7 @@
           <!-- Pencarian lokasi + tombol Reset Layer TIDAK lagi berdiri sendiri
                di level panel ini. Keduanya dipindahkan ke paling bawah badan
                kartu "Cuaca Sekarang" (#weather-card-sekarang) di dalam
-               #gempa-subtab-infocuaca.
+               sheet Info Cuaca BMKG.
 
                Alasannya: sebagai kontrol yang melayang bebas di atas kartu,
                keduanya memakan tinggi sheet GeoCuaca sejak panel dibuka,
@@ -3277,8 +3332,6 @@
 
             <div id="earthquake-content" class="quake-message" style="margin-bottom:12px;">Buka tab ini untuk memuat data gempabumi BMKG.</div>
 
-            <input type="checkbox" id="toggleLatestEarthquake" style="display:none">
-
             <div id="weather-search-card" class="cctv-card" style="margin-bottom:12px;">
 
               <div class="cctv-card-header">
@@ -3291,37 +3344,7 @@
 
               <div class="cctv-card-body cctv-layers">
 
-              <label class="cctv-layer-toggle">
 
-                <input type="checkbox" id="toggleSignificantMarkers">
-
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-
-                <span class="cctv-layer-info">
-
-                  <span class="cctv-layer-name">15 Gempa M 5.0+ (BMKG)</span>
-
-                  <small id="significantMarkersInfo">Gempa signifikan terkini dari BMKG</small>
-
-                </span>
-
-              </label>
-
-              <label class="cctv-layer-toggle">
-
-                <input type="checkbox" id="toggleFeltMarkers">
-
-                <span class="cctv-layer-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-
-                <span class="cctv-layer-info">
-
-                  <span class="cctv-layer-name">15 Gempa Dirasakan (BMKG)</span>
-
-                  <small id="feltMarkersInfo">Gempa yang dirasakan masyarakat dari BMKG</small>
-
-                </span>
-
-              </label>
 
               <label class="cctv-layer-toggle">
 
@@ -3888,110 +3911,7 @@
 
      '.gempa-subtab-panel' secara global untuk menukar .active. -->
 
-    <div id="weather-content">
-
-              <!-- Kartu "Cuaca Sekarang" sekarang STATIS.
-
-
-                  Sebelumnya kartu ini dibuat runtime oleh displayWeatherInfo()
-
-                  di weather-bmkg.js, dan itu membuat dua masalah yang tidak
-
-                  bisa diselesaikan dengan memindahkan markup:
-
-
-                  1. Chicken-and-egg. Kotak pencarian itulah yang dipakai
-
-                     untuk memilih lokasi pertama, sedangkan kartunya baru ada
-
-                     setelah ada lokasi. Kalau pencarian dipindahkan ke dalam
-
-                     kartu runtime, tidak ada cara masuk ke sana.
-
-                  2. #weather-content dihapus total di empat tempat
-
-                     (weather-bmkg.js: loading, error, data kosong, dan hasil
-
-                     render). Apa pun yang ditaruh di dalamnya ikut hilang
-
-                     tiap kali lokasi diganti.
-
-
-                  Karena itu #weather-content sekarang hanya pembungkus, dan
-
-                  dua host hasil render ditempatkan di badan kartu ini:
-
-                   - #weather-now-host  : hero cuaca saat ini (.weather-hero)
-
-                   - #weather-extra-host: kartu "Grafik Suhu", "Prakiraan
-
-                                          Cuaca", dan .weather-source
-
-
-JS hanya mengisi kedua host itu, tidak pernah mengosongkan
-
-                  #weather-content.
-
-
-                  Perhatikan bahwa ketiga pembungkus di dalam section ini tidak
-
-                  memakai kelas, hanya id. Alasannya: test-geopulse-cuaca.cjs
-
-                  memakai pola selector yang bergantung pada keberadaan
-
-                  `class="` untuk membedakan kartu yang jadi anak langsung
-
-                  section dari kartu yang dibungkus host.
-
-
-                  Dua kontrol (Cari + Reset Layer) diletakkan paling bawah
-
-                  badan kartu, setelah #weather-now-host. -->
-
-              <details class="geopulse-card" id="weather-card-sekarang" aria-labelledby="weatherCardSekarangTitle">
-
-                <summary class="gt-card-head">
-
-                  <span class="gt-card-icon" aria-hidden="true">&#9729;&#65039;</span>
-
-                  <span>
-
-                    <b id="weatherCardSekarangTitle">Cuaca Sekarang</b>
-
-                    <small id="weatherCardSekarangLokasi">Pilih lokasi di bawah</small>
-
-                  </span>
-
-                </summary>
-
-                <div class="geopulse-card-body">
-
-                  <div id="weather-now-host">
-
-                    <p class="weather-empty">&#9432;&#65039; Pilih lokasi dari pencarian di bawah untuk melihat cuaca.</p>
-
-                  </div>
-
-                  <div id="weather-extra-host"></div>
-
-
-                  <div class="search-weather-container">
-
-                    <input type="text" id="weatherSearchInput" class="search-weather-input"
-
-                      placeholder="&#128269; Cari Desa/Kelurahan..." autocomplete="off" />
-
-                    <div id="autocompleteResults" class="autocomplete-results"></div>
-
-                  </div>
-
-                  <button id="geopulseResetLayersBtn" class="geopangan-btn geopangan-reset-btn geotools-reset-layer-btn geotools-weather-reset-btn" type="button" title="Reset semua layer" aria-label="Reset layer">Reset Layer</button>
-
-                </div>
-
-              </details>
-
-            </div>
+    
 
             <details class="geopulse-card" id="geopulse-cuaca-maritim" aria-labelledby="geopulseCuacaMaritimTitle">
 
@@ -5310,7 +5230,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261219-visible-map-center"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261225-radar-satellite-proxy"></script>
+  <script src="assets/js/map-core.js?v=20261225-satellite-card-controls"></script>
   <script src="assets/js/pulaukecil-layer.js?v=20261219-sheet-center"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
@@ -5356,7 +5276,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/demnas-download.js?v=20261010-village-boundary-fallbacks"></script>
     <script src="assets/js/geoportal-search.js"></script>
     <script src="assets/js/sidebar.js?v=20261220-geotools-cards-visible"></script>
-    <script src="assets/js/earthquake.js"></script>
+    <script src="assets/js/earthquake.js?v=20261225-quake-sheet-center"></script>
   <script src="assets/js/attribute-table.js?v=20261205-sumber-air-table"></script>
     <script src="assets/js/katalog-gempa.js?v=20261006-attr-table"></script>
     <script src="assets/js/sensor-seismic.js"></script>
@@ -5419,7 +5339,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
     <script src="assets/js/geoid-wilayah.js?v=20261119-hotspot-detail-template"></script>
   <script src="assets/js/geonusa-unified.js?v=20261007-local-search"></script>
   <script src="assets/js/weather-data.js"></script>
-  <script src="assets/js/weather-bmkg.js"></script>
+  <script src="assets/js/weather-bmkg.js?v=20261225-weather-info-proxy"></script>
   <script src="assets/js/weather-markers.js"></script>
   <script src="assets/js/weather-geocode.js"></script>
   <!-- Disclaimer dimuat sebelum weather-init.js karena closeWelcomeModal()
@@ -5444,7 +5364,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/coord-grid.js?v=20261212-grid-pointer-fix"></script>
   <script src="assets/js/bmkg-timezone.js"></script>
   <script src="assets/js/bmkg-precip-10days.js"></script>
-  <script src="assets/js/bmkg-nowcasting-layers.js?v=20261214-nowcasting-details-v3"></script>
+  <script src="assets/js/bmkg-nowcasting-layers.js?v=20261225-nowcasting-export-proxy"></script>
 
   <script src="assets/js/map-insight-cards.js"></script>
   <script src="assets/js/geotani-search.js"></script>
@@ -5481,7 +5401,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/fasilitas-umum.js"></script>
     <script src="assets/js/unified-search.js?v=20261219-pulau-search"></script>
   <script src="assets/js/choropleth.js"></script>
-  <script src="assets/js/hotspot.js?v=20261220-spartan-province-filters"></script>
+  <script src="assets/js/hotspot.js?v=20261225-spartan-satellite-proxy"></script>
   <script src="assets/js/pondok-kerja.js?v=20261220-table-map-highlight-v2"></script>
   <script src="assets/js/sipongi-daops-tables.js?v=20261220-table-scroll-map-highlight"></script>
   <script src="assets/js/kawasan-hutan.js"></script>
@@ -5527,7 +5447,7 @@ JS hanya mengisi kedua host itu, tidak pernah mengosongkan
   <script src="assets/js/sppg-district.js"></script>
   <script src="assets/js/water-need.js?v=2"></script>
   <script src="assets/js/ai-analysis.js?v=20261212-cctv-geojson-path"></script>
-    <script src="assets/js/sheet-donation-ads.js?v=20261218-rtrw-donation"></script>
+    <script src="assets/js/sheet-donation-ads.js?v=20261225-weather-card-after-donation"></script>
 
   <script src="assets/js/population-chart.js"></script>
   <script src="assets/js/app-walkthrough.js?v=20261207-hide-guide-mobile-dock"></script>

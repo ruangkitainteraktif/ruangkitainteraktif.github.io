@@ -185,24 +185,71 @@
     });
   }
 
+  function createNowcastingMapLayer(id, opacity) {
+    return L.Layer.extend({
+      options: { attribution: 'BMKG Nowcasting' },
+      initialize: function () {
+        this._nowcastingId = id;
+        this._nowcastingOpacity = opacity;
+        this._imageLayer = null;
+        this._refreshBound = this._refresh.bind(this);
+      },
+      onAdd: function (currentMap) {
+        this._map = currentMap;
+        currentMap.on('moveend resize', this._refreshBound, this);
+        this._refresh();
+      },
+      onRemove: function (currentMap) {
+        currentMap.off('moveend resize', this._refreshBound, this);
+        if (this._imageLayer && currentMap.hasLayer(this._imageLayer)) currentMap.removeLayer(this._imageLayer);
+        this._imageLayer = null;
+        this._map = null;
+      },
+      _refresh: function () {
+        if (!this._map) return;
+        var bounds = this._map.getBounds();
+        var southWest = this._map.options.crs.project(bounds.getSouthWest());
+        var northEast = this._map.options.crs.project(bounds.getNorthEast());
+        var size = this._map.getSize();
+        var params = new URLSearchParams({
+          bbox: [southWest.x, southWest.y, northEast.x, northEast.y].join(','),
+          bboxSR: '3857',
+          imageSR: '3857',
+          size: Math.max(1, Math.min(2048, Math.round(size.x))) + ',' + Math.max(1, Math.min(2048, Math.round(size.y))),
+          dpi: '96',
+          format: 'png32',
+          transparent: 'true',
+          layers: 'show:' + this._nowcastingId,
+          f: 'image'
+        });
+        var exportUrl = SERVICE_URL + '/export?' + params.toString();
+        var imageUrl = CORS_PROXY + encodeURIComponent(exportUrl);
+        if (!this._imageLayer) {
+          this._imageLayer = L.imageOverlay(imageUrl, bounds, {
+            opacity: this._nowcastingOpacity,
+            interactive: false,
+            pane: 'overlayPane'
+          });
+          this._imageLayer.addTo(this._map);
+        } else {
+          this._imageLayer.setBounds(bounds);
+          this._imageLayer.setUrl(imageUrl);
+        }
+      }
+    })();
+  }
+
   window.toggleBmkgNowcastingLayer = function (key, visible) {
     var id = layerId(key);
     var currentMap = getMap();
     identifyRequest += 1;
     syncCheckboxes(key, visible);
-    if (id === null || !currentMap || !window.L || !L.esri || !L.esri.dynamicMapLayer) return;
+    if (id === null || !currentMap || !window.L) return;
 
     var layer = layers.get(id);
     if (visible) {
       if (!layer) {
-        layer = L.esri.dynamicMapLayer({
-          url: SERVICE_URL,
-          layers: [id],
-          opacity: id === 2 ? 0.88 : 0.72,
-          format: 'png32',
-          transparent: true,
-          attribution: 'BMKG Nowcasting'
-        });
+        layer = new (createNowcastingMapLayer(id, id === 2 ? 0.88 : 0.72))();
         layers.set(id, layer);
       }
       if (!currentMap.hasLayer(layer)) currentMap.addLayer(layer);

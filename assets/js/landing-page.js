@@ -14,6 +14,12 @@
   var weatherStatus = root.querySelector('#rkWeatherWidgetStatus');
   var mapViewKey = 'ruangkita_map_view_active';
   var floatingActions = root.querySelector('.rk-landing-fab-group');
+  root.querySelectorAll('.rk-location-data-ad ins.adsbygoogle').forEach(function (ad) {
+    if (ad.dataset.rkAdRequested) return;
+    ad.dataset.rkAdRequested = 'true';
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+    catch (error) { if (window.console && console.warn) console.warn('[AdSense] Iklan kartu landing gagal dimuat:', error); }
+  });
   if (floatingActions) {
     window.setTimeout(function () { floatingActions.classList.add('is-compact'); }, 4500);
   }

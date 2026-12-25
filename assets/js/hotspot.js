@@ -29,6 +29,13 @@
     tms: true,
     attribution: 'Indeks kebakaran © BMKG SPARTAN'
   });
+  var spartanGetTileUrl = spartanLayer.getTileUrl.bind(spartanLayer);
+  spartanLayer.getTileUrl = function (coords) {
+    var upstreamUrl = spartanGetTileUrl(coords);
+    return typeof window.bmkgSatelliteProxyUrl === 'function'
+      ? window.bmkgSatelliteProxyUrl(upstreamUrl)
+      : upstreamUrl;
+  };
 
   function spartanRunStamp(date) {
     return date.getUTCFullYear().toString() +
@@ -38,6 +45,12 @@
 
   function spartanTileUrl(model, index, run, valid, z, x, y) {
     return 'https://spartan.bmkg.go.id/map/rgb_req/' + model + '/' + index + '/0/' + run + '/' + valid + '/' + z + '/' + x + '/' + y + '.png';
+  }
+
+  function spartanRequestUrl(upstreamUrl) {
+    return typeof window.bmkgSatelliteProxyUrl === 'function'
+      ? window.bmkgSatelliteProxyUrl(upstreamUrl)
+      : upstreamUrl;
   }
 
   function checkSpartanRun(model, run) {
@@ -58,7 +71,7 @@
       }
       image.onload = function () { finish(true); };
       image.onerror = function () { finish(false); };
-      image.src = spartanTileUrl(model, 'fwi', run, run, 5, 28, 14) + '?probe=' + Date.now();
+      image.src = spartanRequestUrl(spartanTileUrl(model, 'fwi', run, run, 5, 28, 14) + '?probe=' + Date.now());
     });
   }
 

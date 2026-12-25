@@ -92,21 +92,41 @@
     return `<svg class="weather-condition-icon ${className}" viewBox="0 0 40 40" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${sun}${cloud}${effect}</svg>`;
   }
 
+  async function fetchWeatherForecast(adm4Code) {
+    const url = `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${encodeURIComponent(adm4Code)}`;
+    const proxyUrl = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url);
+    let directError;
+
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`BMKG HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      directError = error;
+    }
+
+    try {
+      const response = await fetch(proxyUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Proxy BMKG HTTP ${response.status}`);
+      return await response.json();
+    } catch (proxyError) {
+      console.warn('BMKG direct and proxy requests failed:', directError, proxyError);
+      throw proxyError;
+    }
+  }
+
   async function fetchWeatherBMKG(adm4Code, { focusMap = true } = {}) {
     const requestToken = ++weatherFetchToken;
     kosongkanHostCuaca('weather-extra-host');
     hostCuaca('weather-now-host', '<p class="weather-empty">Memuat data cuaca BMKG...</p>');
 
     try {
-      const response = await fetch(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4Code}`);
-      if (!response.ok) throw new Error('Gagal mengambil data cuaca');
-      
-      const result = await response.json();
-      if (focusMap && requestToken !== weatherFetchToken) return;
+      const result = await fetchWeatherForecast(adm4Code);
+      if (requestToken !== weatherFetchToken) return;
       displayWeatherInfo(result);
       if (focusMap) focusWeatherLocation(result);
     } catch (error) {
-      if (focusMap && requestToken !== weatherFetchToken) return;
+      if (requestToken !== weatherFetchToken) return;
       console.error('Error BMKG API:', error);
       hostCuaca('weather-now-host', `<p class="weather-empty weather-error">Gagal memuat cuaca untuk kode: ${escapeBMKGHTML(adm4Code)}</p>`);
     }

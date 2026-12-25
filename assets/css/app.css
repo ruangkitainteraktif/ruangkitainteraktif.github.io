@@ -6368,6 +6368,15 @@
     .spartan-overlay-control { display: grid; gap: 5px; margin: 8px 0 2px; padding: 9px 10px; border: 1px solid #dbe5e3; border-radius: 8px; background: #f8fbfa; }
     .spartan-overlay-control label { color: #234b46; font: 700 10px/1.3 system-ui, sans-serif; }
     .spartan-overlay-control select { width: 100%; min-height: 38px; padding: 0 9px; border: 1px solid #cbd8d5; border-radius: 5px; background: #fff; color: #183b36; font: 600 11px/1.3 system-ui, sans-serif; }
+    .sipongi-map-layers { margin: 10px 0; overflow: hidden; border: 1px solid #dbe5e3; border-radius: 10px; background: var(--bg-primary, #fff); }
+    .sipongi-map-layers-heading { padding: 10px 11px 8px; }
+    .sipongi-map-layers-heading strong { color: var(--text-primary, #183b36); font-size: 11px; }
+    .sipongi-map-layers-heading p { margin: 4px 0 0; color: var(--text-secondary, #64748b); font-size: 10px; line-height: 1.45; }
+    .sipongi-map-layer-list { display: grid; }
+    .sipongi-map-layer-row { display: grid; gap: 5px; padding: 8px 10px; border-top: 1px solid #e8eeec; }
+    .sipongi-map-layer-toggle { justify-content: flex-start; width: 100%; min-height: 34px; padding: 7px 9px; border-radius: 7px; text-align: left; }
+    .sipongi-map-layer-row p { margin: 0 2px 0 25px; color: var(--text-secondary, #64748b); font-size: 10px; line-height: 1.4; }
+    .sipongi-map-layer-toggle:focus-visible { outline: 2px solid #16836a; outline-offset: 2px; }
     .spartan-overlay-control select:focus-visible { outline: 2px solid #177f72; outline-offset: 2px; }
     .spartan-fdrs-legend { display: grid; gap: 6px; padding-top: 3px; }
     .spartan-fdrs-heading { color: #607773; font: 600 9px/1.3 system-ui, sans-serif; }
@@ -6614,6 +6623,8 @@
     .quake-leaflet-popup .leaflet-popup-tip { box-shadow: 4px 4px 12px rgba(153, 27, 27, .2); }
 
     .quake-popup { width: 320px; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1a2e44; background: #fff; overflow: hidden; max-height: 50vh; overflow-y: auto; }
+    .quake-leaflet-popup .leaflet-popup-content { max-height: none !important; overflow: hidden !important; }
+    .quake-popup { max-height: none; overflow: hidden; }
 
     .quake-popup-header {
       position: relative;
@@ -19346,17 +19357,41 @@ body:is(
 .wofi-sheet-body { display: flex; flex-direction: column; gap: 0; }
 .wofi-section { padding: 14px 0; border-bottom: 1px solid var(--border-color); }
 .wofi-section:last-child { padding-bottom: 4px; border-bottom: 0; }
+.wofi-weather-info-section { padding-top: 4px; }
+.wofi-weather-info-section #weather-card-sekarang { margin-top: 0; }
 .wofi-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-primary); font-size: 12px; }
 .wofi-section-heading > strong { font-size: 12px; font-weight: 700; }
 .wofi-section-help { margin: 5px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.45; }
+.wofi-nowcasting-intro > strong { color: var(--text-primary); font-size: 12px; }
+.wofi-nowcasting-intro > p { margin: 5px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.5; }
 .wofi-nowcasting-quick { display: flex; justify-content: center; gap: 12px; margin: 10px 0 2px; padding: 12px; border: 1px solid #bae6fd; border-radius: 14px; background: linear-gradient(135deg, #f0f9ff, #ecfeff); box-shadow: 0 5px 16px rgba(14, 116, 144, .12); }
-.wofi-nowcasting-icon-option { position: relative; display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer; }
+.wofi-nowcasting-icon-option { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; width: 76px; cursor: pointer; }
 .wofi-nowcasting-icon-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .wofi-nowcasting-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #cbd5e1; border-radius: 13px; background: #fff; color: #0e7490; box-shadow: 0 2px 5px rgba(15, 23, 42, .08); transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease; }
+.wofi-nowcasting-caption { color: var(--text-secondary); font-size: 9px; font-weight: 650; line-height: 1.25; text-align: center; }
 .wofi-nowcasting-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wofi-nowcasting-icon-option:hover .wofi-nowcasting-icon { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(14, 116, 144, .2); }
 .wofi-nowcasting-icon-option input:checked + .wofi-nowcasting-icon { border-color: #0e7490; background: #0e7490; color: #fff; box-shadow: 0 0 0 3px rgba(14, 116, 144, .16), 0 5px 12px rgba(14, 116, 144, .2); }
 .wofi-nowcasting-icon-option input:focus-visible + .wofi-nowcasting-icon { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.wofi-maritime-heading > strong { color: var(--text-primary); font-size: 12px; }
+.wofi-maritime-heading > p { margin: 5px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.5; }
+.wofi-maritime-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; padding: 12px; border: 1px solid #dbe5e3; border-radius: 12px; background: var(--bg-card); }
+.wofi-maritime-control { display: grid; justify-items: center; gap: 5px; width: 76px; min-width: 0; }
+.wofi-maritime-btn { display: grid; justify-items: center; gap: 5px; width: 76px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; white-space: normal; }
+.wofi-maritime-btn:hover { border: 0; background: transparent; }
+.wofi-maritime-btn .wofi-nowcasting-icon { width: 44px; height: 44px; }
+.wofi-maritime-btn.active { color: var(--text-secondary); border: 0; background: transparent; }
+.wofi-maritime-btn.active .wofi-nowcasting-icon { border-color: #0e7490; background: #0e7490; color: #fff; box-shadow: 0 0 0 3px rgba(14, 116, 144, .16), 0 5px 12px rgba(14, 116, 144, .2); }
+.wofi-maritime-btn:focus-visible .wofi-nowcasting-icon { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.wofi-maritime-control > small { color: var(--text-tertiary); font-size: 9px; line-height: 1.35; text-align: center; }
+.wofi-environment-heading > strong { color: var(--text-primary); font-size: 12px; }
+.wofi-environment-heading > p { margin: 5px 0 0; color: var(--text-tertiary); font-size: 10px; line-height: 1.5; }
+.wofi-environment-controls { display: flex; justify-content: center; gap: 12px; margin-top: 10px; padding: 12px; border: 1px solid #dbe5e3; border-radius: 12px; background: var(--bg-card); }
+.wofi-icon-layer-btn { display: grid; justify-items: center; gap: 5px; width: 76px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; white-space: normal; }
+.wofi-icon-layer-btn:hover { border: 0; background: transparent; }
+.wofi-icon-layer-btn.active { color: var(--text-secondary); border: 0; background: transparent; }
+.wofi-icon-layer-btn.active .wofi-nowcasting-icon { border-color: #0e7490; background: #0e7490; color: #fff; box-shadow: 0 0 0 3px rgba(14, 116, 144, .16), 0 5px 12px rgba(14, 116, 144, .2); }
+.wofi-icon-layer-btn:focus-visible .wofi-nowcasting-icon { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .wofi-bmkg-basemap-host .lc-bm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 0 0; }
 .wofi-bmkg-basemap-host .lc-bm-card { min-width: 0; }
 .wofi-donation-banner { margin: 8px 0 4px !important; }
@@ -19492,6 +19527,8 @@ body:is(
 .wofi-satellite-group-title { color: var(--text-secondary); font-size: 10px; font-weight: 750; }
 .wofi-satellite-overlay-option { overflow: hidden; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: var(--bg-secondary); }
 .wofi-satellite-overlay-option .wofi-layer-option { border-radius: 0; background: transparent; }
+.wofi-satellite-controls { border-top: 1px solid var(--border-color, #e2e8f0); }
+.wofi-satellite-controls > summary { padding: 7px 12px; color: var(--text-tertiary); cursor: pointer; font-size: 9px; font-weight: 650; }
 .wofi-satellite-opacity { display: grid; gap: 5px; padding: 2px 12px 10px 35px; color: var(--text-tertiary); font-size: 9px; }
 .wofi-satellite-opacity > span { display: flex; justify-content: space-between; gap: 8px; }
 .wofi-satellite-opacity output { color: var(--text-secondary); font-variant-numeric: tabular-nums; }

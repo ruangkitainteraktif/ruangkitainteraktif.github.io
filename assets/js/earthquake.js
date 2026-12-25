@@ -74,7 +74,7 @@
           </div>
           <div class="quake-popup-mag-info">
             <div class="quake-popup-potensi">${escapeBMKGHTML(potensi)}</div>
-            <div class="quake-popup-time">${escapeBMKGHTML(item.Tanggal || '-')} · ${escapeBMKGHTML(item.Jam || '-')}</div>
+            <div class="quake-popup-time">${escapeBMKGHTML(item.Tanggal || '-')} Â· ${escapeBMKGHTML(item.Jam || '-')}</div>
           </div>
         </div>
         <div class="quake-popup-details">
@@ -119,7 +119,7 @@
         fillOpacity: 0.7
       });
 
-      marker.bindPopup(buildQuakeListPopupHtml(item, label), { maxWidth: 340, className: 'quake-leaflet-popup' });
+      marker.bindPopup(buildQuakeListPopupHtml(item, label), { maxWidth: 340, className: 'agol-leaflet-popup quake-leaflet-popup' });
       layerGroup.addLayer(marker);
     });
   }
@@ -234,7 +234,7 @@
           </div>
           <div class="quake-popup-mag-info">
             <div class="quake-popup-potensi">${escapeBMKGHTML(potensi)}</div>
-            <div class="quake-popup-time">${escapeBMKGHTML(gempa.Tanggal || '-')} · ${escapeBMKGHTML(gempa.Jam || '-')}</div>
+            <div class="quake-popup-time">${escapeBMKGHTML(gempa.Tanggal || '-')} Â· ${escapeBMKGHTML(gempa.Jam || '-')}</div>
           </div>
         </div>
         <div class="quake-popup-details">
@@ -257,17 +257,26 @@
         </div>
       </div>
     `;
-    marker.bindPopup(popupHtml, { maxWidth: 340, className: 'quake-leaflet-popup' });
+    marker.bindPopup(popupHtml, { maxWidth: 340, className: 'agol-leaflet-popup quake-leaflet-popup' });
   }
 
-  function flyToLatestEarthquake() {
-    if (!earthquakeLatestData) return;
-    const coords = (earthquakeLatestData.Coordinates || '').split(',');
+  function flyToQuakeRecord(item) {
+    if (!item || typeof map === 'undefined' || !map) return;
+    const coords = (item.Coordinates || '').split(',');
     const lat = parseFloat(coords[0]);
     const lon = parseFloat(coords[1]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-    map.flyTo([lat, lon], 7, { duration: 1.2 });
+    map.once('moveend', function () {
+      if (window.SheetDrag && typeof window.SheetDrag.pusatkanUlangDiAreaTerlihat === 'function') {
+        window.SheetDrag.pusatkanUlangDiAreaTerlihat(map);
+      }
+    });
+    map.flyTo([lat, lon], Math.max(map.getZoom(), 7), { duration: 1.2 });
+  }
+
+  function flyToLatestEarthquake() {
+    flyToQuakeRecord(earthquakeLatestData);
   }
 
   function flyToEarthquake(coordinates, magnitude, wilayah, tanggal, jam, kedalaman, potensi) {
@@ -325,7 +334,7 @@
           </div>
           <div class="quake-popup-mag-info">
             <div class="quake-popup-potensi">${escapeBMKGHTML(potensi || '-')}</div>
-            <div class="quake-popup-time">${escapeBMKGHTML(tanggal || '-')} · ${escapeBMKGHTML(jam || '-')}</div>
+            <div class="quake-popup-time">${escapeBMKGHTML(tanggal || '-')} Â· ${escapeBMKGHTML(jam || '-')}</div>
           </div>
         </div>
         <div class="quake-popup-details">
@@ -343,7 +352,7 @@
         </div>
       </div>
     `;
-    marker.bindPopup(popupHtml, { maxWidth: 340, className: 'quake-leaflet-popup' });
+    marker.bindPopup(popupHtml, { maxWidth: 340, className: 'agol-leaflet-popup quake-leaflet-popup' });
 
     map.flyTo([lat, lon], 7, { duration: 1.2 });
   }
@@ -362,16 +371,6 @@
       renderEarthquakeData(getEarthquakeList(latestPayload)[0], getEarthquakeList(significantPayload), getEarthquakeList(feltPayload));
       earthquakeLoaded = true;
 
-      const sigCb = document.getElementById('toggleSignificantMarkers');
-      const feltCb = document.getElementById('toggleFeltMarkers');
-      if (sigCb && !sigCb._bound) {
-        sigCb._bound = true;
-        sigCb.addEventListener('change', function () { applySignificantMarkers(this.checked); });
-      }
-      if (feltCb && !feltCb._bound) {
-        feltCb._bound = true;
-        feltCb.addEventListener('change', function () { applyFeltMarkers(this.checked); });
-      }
     } catch (error) {
       console.error('Gagal memuat data gempabumi BMKG:', error);
       container.innerHTML = '<div class="quake-message">Gagal memuat data gempa. Silakan coba muat ulang.</div>';
@@ -405,6 +404,7 @@
       await window.ensureEarthquakeData();
     }
     applySignificantMarkers(visible);
+    if (visible && earthquakeSignificantData.length) flyToQuakeRecord(earthquakeSignificantData[0]);
   };
 
   window.toggleFeltMarkers = async function(visible) {
@@ -412,6 +412,7 @@
       await window.ensureEarthquakeData();
     }
     applyFeltMarkers(visible);
+    if (visible && earthquakeFeltData.length) flyToQuakeRecord(earthquakeFeltData[0]);
   };
 
   window.toggleLatestEarthquake = async function(visible) {
@@ -420,7 +421,31 @@
     }
     if (visible && earthquakeLatestData) {
       placeLatestEarthquakeMarker(earthquakeLatestData);
+      flyToLatestEarthquake();
     } else {
       earthquakeMarkerGroup.clearLayers();
     }
   };
+
+  function bindEarthquakeOverlayControls() {
+    [
+      ['toggleLatestEarthquake', window.toggleLatestEarthquake],
+      ['toggleSignificantMarkers', window.toggleSignificantMarkers],
+      ['toggleFeltMarkers', window.toggleFeltMarkers]
+    ].forEach(function (entry) {
+      var checkbox = document.getElementById(entry[0]);
+      var toggle = entry[1];
+      if (!checkbox || typeof toggle !== 'function' || checkbox._earthquakeOverlayBound) return;
+      checkbox._earthquakeOverlayBound = true;
+      checkbox.addEventListener('change', function () {
+        toggle(checkbox.checked);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindEarthquakeOverlayControls, { once: true });
+  } else {
+    bindEarthquakeOverlayControls();
+  }
+

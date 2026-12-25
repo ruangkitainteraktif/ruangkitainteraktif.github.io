@@ -6061,7 +6061,7 @@ const SAWAH_COLOR = '#87cf15';
       window.addEventListener('pointerup', finishRadarDrag);
       window.addEventListener('pointercancel', finishRadarDrag);
     }
-    wofiFrameSlider.addEventListener('input', function () { setWofiStep(Number(wofiFrameSlider.value)); });
+    if (wofiFrameSlider) wofiFrameSlider.addEventListener('input', function () { setWofiStep(Number(wofiFrameSlider.value)); });
     var yogyaFrameSlider = document.getElementById('wofiYogyaFrameSlider');
     var soettaFrameSlider = document.getElementById('wofiSoettaFrameSlider');
     if (yogyaFrameSlider) yogyaFrameSlider.addEventListener('input', function () { setImageRadarPlayerFrame('yogya', Number(yogyaFrameSlider.value), true); });
@@ -6101,7 +6101,7 @@ const SAWAH_COLOR = '#87cf15';
       scheduleWofiNextFrame();
       Object.keys(imageRadarPlayers).forEach(scheduleImageRadarPlayer);
     }
-    delayInput.addEventListener('change', function () { updateFrameDelay(delayInput); });
+    if (delayInput) delayInput.addEventListener('change', function () { updateFrameDelay(delayInput); });
     if (yogyaDelayInput) yogyaDelayInput.addEventListener('change', function () { updateFrameDelay(yogyaDelayInput); });
     if (soettaDelayInput) soettaDelayInput.addEventListener('change', function () { updateFrameDelay(soettaDelayInput); });
     if (window.L && L.DomEvent) {
@@ -10705,10 +10705,11 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
             '<input type="checkbox" data-bmkg-satellite-overlay="' + layer.id + '"' + (active ? ' checked' : '') + '>' +
             '<span class="wofi-layer-swatch" style="background:' + group.color + '"></span>' +
             '<span><strong>' + layer.label + '</strong><small>Overlay satelit BMKG</small></span></label>' +
+            '<details class="wofi-satellite-controls"><summary>Opasitas &amp; waktu citra</summary>' +
             '<label class="wofi-satellite-opacity"><span>Opasitas <output>' + opacity + '%</output></span>' +
             '<input type="range" min="0" max="100" step="5" value="' + opacity + '" data-bmkg-satellite-opacity="' + layer.id + '" aria-label="Opasitas ' + layer.label + '"></label>' +
             '<label class="wofi-satellite-time"><span>Waktu citra <output data-bmkg-satellite-time-label="' + layer.id + '">' + (modelRuns.length ? bmkgSatelliteFrameLabel(modelRuns[selectedIndex]) : 'Memuat waktu...') + '</output></span>' +
-            '<input type="range" min="0" max="' + Math.max(0, modelRuns.length - 1) + '" step="1" value="' + selectedIndex + '" data-bmkg-satellite-time="' + layer.id + '" aria-label="Pilih waktu citra ' + layer.label + '"' + (modelRuns.length ? '' : ' disabled') + '></label></div>';
+            '<input type="range" min="0" max="' + Math.max(0, modelRuns.length - 1) + '" step="1" value="' + selectedIndex + '" data-bmkg-satellite-time="' + layer.id + '" aria-label="Pilih waktu citra ' + layer.label + '"' + (modelRuns.length ? '' : ' disabled') + '></label></details></div>';
         }).join('') + '</div>';
     }).join('');
     if (host.dataset.overlayEventsBound === '1') return;
