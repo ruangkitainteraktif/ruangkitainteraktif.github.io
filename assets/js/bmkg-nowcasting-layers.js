@@ -196,6 +196,10 @@
       },
       onAdd: function (currentMap) {
         this._map = currentMap;
+        if (!currentMap.getPane('bmkgNowcastingPane')) {
+          currentMap.createPane('bmkgNowcastingPane');
+          currentMap.getPane('bmkgNowcastingPane').style.zIndex = '450';
+        }
         currentMap.on('moveend resize', this._refreshBound, this);
         this._refresh();
       },
@@ -228,12 +232,13 @@
           this._imageLayer = L.imageOverlay(imageUrl, bounds, {
             opacity: this._nowcastingOpacity,
             interactive: false,
-            pane: 'overlayPane'
+            pane: 'bmkgNowcastingPane'
           });
           this._imageLayer.addTo(this._map);
         } else {
           this._imageLayer.setBounds(bounds);
           this._imageLayer.setUrl(imageUrl);
+          this._imageLayer.bringToFront();
         }
       }
     })();

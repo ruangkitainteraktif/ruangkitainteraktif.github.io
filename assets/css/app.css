@@ -19382,6 +19382,10 @@ body:is(
 .wofi-maritime-btn .wofi-nowcasting-icon { width: 44px; height: 44px; }
 .wofi-maritime-btn.active { color: var(--text-secondary); border: 0; background: transparent; }
 .wofi-maritime-btn.active .wofi-nowcasting-icon { border-color: #0e7490; background: #0e7490; color: #fff; box-shadow: 0 0 0 3px rgba(14, 116, 144, .16), 0 5px 12px rgba(14, 116, 144, .2); }
+#qlPelabuhan.wofi-maritime-btn.active,
+#qlPerairan.wofi-maritime-btn.active { color: var(--text-secondary); border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+#qlPelabuhan.wofi-maritime-btn.active .wofi-nowcasting-icon,
+#qlPerairan.wofi-maritime-btn.active .wofi-nowcasting-icon { border-color: #0e7490; background: #0e7490; color: #fff; box-shadow: 0 0 0 3px rgba(14, 116, 144, .16), 0 5px 12px rgba(14, 116, 144, .2); }
 .wofi-maritime-btn:focus-visible .wofi-nowcasting-icon { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .wofi-maritime-control > small { color: var(--text-tertiary); font-size: 9px; line-height: 1.35; text-align: center; }
 .wofi-environment-heading > strong { color: var(--text-primary); font-size: 12px; }
