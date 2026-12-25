@@ -142,11 +142,11 @@
     /* Unified Search on Map */
     .unified-search {
       position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 1000; width: min(420px, calc(100% - 32px));
+      z-index: 1000; width: min(420px, calc(100% - 32px)); box-sizing: border-box; min-width: 0;
     }
     .unified-search-inner {
       display: flex; align-items: center; gap: 8px;
-      padding: 0 14px; height: 46px;
+      box-sizing: border-box; width: 100%; min-width: 0; padding: 0 14px; height: 46px;
       background: var(--bg-glass-light);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -154,6 +154,10 @@
       border-radius: 24px;
       box-shadow: 0 2px 12px rgba(0,0,0,.08), 0 8px 32px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.5);
       transition: box-shadow .2s, border-color .2s;
+    }
+    .unified-search-inner > button {
+      box-sizing: border-box; flex: 0 0 28px; width: 28px; min-width: 28px;
+      height: 28px; padding: 0;
     }
     .unified-search-inner:focus-within {
       box-shadow: 0 2px 16px rgba(0,0,0,.1), 0 12px 40px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.5);
@@ -179,7 +183,7 @@
       border-radius: 2px;
     }
     .unified-search-input {
-      flex: 1; border: 0; outline: none; background: transparent;
+      flex: 1 1 0%; min-width: 0; width: 0; border: 0; outline: none; background: transparent;
       font-size: 14px; color: var(--text-primary); font-family: 'Google Sans', 'Segoe UI', sans-serif;
       line-height: 1; letter-spacing: .01em;
     }
@@ -2786,12 +2790,16 @@
     .ai-trigger-btn.active { background: #a855f7; color: #fff; }
     .unified-search .attr-table-search-btn {
       display: flex; align-items: center; justify-content: center;
-      width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; flex: 0 0 28px;
+      box-sizing: border-box; width: 28px; min-width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; flex: 0 0 28px;
       background: rgba(8,126,170,.1); color: #087eaa; cursor: pointer;
       transition: background .15s, transform .15s;
     }
     .unified-search .attr-table-search-btn:hover { background: rgba(8,126,170,.2); transform: scale(1.08); }
     .unified-search .attr-table-search-btn svg { width: 16px; height: 16px; }
+
+    @media (max-width: 380px) {
+      .unified-search-inner { gap: 5px; padding-right: 10px; padding-left: 10px; }
+    }
 
     /* â”€â”€ AI Analysis Sheet â”€â”€ */
     #ai-sheet {

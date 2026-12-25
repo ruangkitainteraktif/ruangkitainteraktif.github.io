@@ -77,7 +77,7 @@
     );
     for (var x = tileBounds.min.x; x <= tileBounds.max.x; x++) {
       for (var y = tileBounds.min.y; y <= tileBounds.max.y; y++) {
-        urls.push(baseUrl.replace('{z}', zoom).replace('{x}', x).replace('{y}', y));
+        urls.push(window.bmkgSatelliteProxyUrl(baseUrl.replace('{z}', zoom).replace('{x}', x).replace('{y}', y)));
       }
     }
     return urls;
@@ -122,7 +122,7 @@
       _crossfadeLayer = null;
     }
 
-    _crossfadeLayer = L.tileLayer(url, {
+    _crossfadeLayer = window.createBmkgSatelliteTileLayer(url, {
       maxZoom: 10, minZoom: 0, opacity: 0,
       crossOrigin: true, interactive: false
     });
@@ -174,7 +174,8 @@
         return;
       }
       var xhr = new XMLHttpRequest();
-      xhr.open('GET', MODELRUN_URL, true);
+      xhr.open('GET', window.bmkgSatelliteProxyUrl(MODELRUN_URL), true);
+      xhr.timeout = 10000;
       xhr.onreadystatechange = function () {
         if (xhr.readyState !== 4) return;
         if (xhr.status >= 200 && xhr.status < 300) {
