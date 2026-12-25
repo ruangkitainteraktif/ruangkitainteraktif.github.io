@@ -9437,7 +9437,6 @@
       background: var(--bg-card);
     }
     .geopulse-card:not([open]) > .geopulse-card-body { display: none; }
-    .geopulse-card-fixed > .geopulse-card-body { display: block; }
     .geopulse-card-body { padding: 12px 13px; }
     /* Jarak 10px antar kartu, sama seperti .geonusa-card dan
      * .geopangan-card. Kartu PERTAMA tidak diberi margin: jaraknya datang
@@ -9502,8 +9501,7 @@
      *     ini; kartu .geopulse-card lain tetap relies on overflow:hidden. */
     #weather-card-sekarang { overflow: visible; margin-top: 10px; }
     #weather-card-sekarang > .gt-card-head { border-radius: 10px 10px 0 0; }
-    #weather-card-sekarang > .gt-card-head-static { cursor: default; }
-    #weather-card-sekarang > .gt-card-head-static::after { display: none; }
+    #weather-card-sekarang > .gt-card-head { cursor: pointer; }
 
     /* Jarak dua kontrol di dalam badan kartu. Nilai aslinya (margin-top 8px /
      * margin-bottom 4px pada .search-weather-container, dan margin-bottom 24px
@@ -19532,7 +19530,6 @@ body:is(
 .wofi-update-head > strong { color: var(--text-secondary); font-size: 10px; font-weight: 700; }
 .wofi-live-label { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 9px; font-weight: 600; }
 .wofi-live-label > span:first-child { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .12); }
-.wofi-live-label.is-error { color: #b91c1c; }
 .wofi-live-label.is-error > span:first-child { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .12); }
 .wofi-update-time { display: block; margin-top: 10px; color: var(--text-primary); font-size: clamp(16px, 4vw, 20px); font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
 .wofi-update-date { display: block; font-size: 13px; font-weight: 650; letter-spacing: 0; }

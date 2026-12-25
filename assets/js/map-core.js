@@ -4880,7 +4880,7 @@ const SAWAH_COLOR = '#87cf15';
   map.on('click', rtrwGetFeatureInfo);
 
   var WOFI_API_KEY = 'bmkg_live_76d8ec408e1d181882cb062c41c38a73323955be50e8f3b8846d615c37f80b47';
-  var WOFI_TILE_URL = 'https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1797218150&palette=nexrad&token=d0e453b8dac0598aca43bc924943ef9580521308c57d93396e6a1e51dfb3006a&exp=1797219180';
+  var WOFI_TILE_URL = 'https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1798200748&palette=nexrad&token=7b20a1be7c8d28b7cef29a50188cd94a7154fa8325a2b77a73380fd2b4ceb8da&exp=1798206420';
   var WOFI_STATUS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   var radarFallbackLayer = null;
   var radarBmkgFallbackLayer = null;
@@ -5171,10 +5171,14 @@ const SAWAH_COLOR = '#87cf15';
     );
   }
 
+  function wofiRadarStatusText(message, isError) {
+    return isError ? 'Gagal' : (message ? 'Aktif' : '');
+  }
+
   function setIskandarRadarStatus(message, isError) {
     var status = document.getElementById('wofiIskandarUpdateStatus');
     if (!status) return;
-    status.textContent = message;
+    status.textContent = wofiRadarStatusText(message, isError);
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
@@ -5223,7 +5227,7 @@ const SAWAH_COLOR = '#87cf15';
       iskandarRadarLayer = pending;
       iskandarRadarPendingLayer = null;
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-      setIskandarRadarStatus('Citra radar tersambung', false);
+      setIskandarRadarStatus('Aktif', false);
       setRadarDisplayTime('wofiIskandarTimestamp', Date.now(), 'Asia/Jakarta', 'WIB');
     });
     pending.once('error', function () {
@@ -5293,7 +5297,7 @@ const SAWAH_COLOR = '#87cf15';
   function setRegionalRadarStatus(name, message, isError) {
     var status = document.getElementById(regionalRadarConfigs[name].statusId);
     if (!status) return;
-    status.textContent = message;
+    status.textContent = wofiRadarStatusText(message, isError);
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
@@ -5312,7 +5316,7 @@ const SAWAH_COLOR = '#87cf15';
       state.layer = pending;
       state.pending = null;
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
-      setRegionalRadarStatus(name, 'Citra radar tersambung', false);
+      setRegionalRadarStatus(name, 'Aktif', false);
       setRadarDisplayTime(config.timestampId, frameTime.getTime(), config.timeZone, config.timeZone === 'Asia/Makassar' ? 'WITA' : 'WIB');
     });
     pending.once('error', function () {
@@ -5442,7 +5446,7 @@ const SAWAH_COLOR = '#87cf15';
   function setAhmadyaniStatus(message, isError) {
     var status = document.getElementById('wofiAhmadyaniUpdateStatus');
     if (!status) return;
-    status.textContent = message;
+    status.textContent = wofiRadarStatusText(message, isError);
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
@@ -5539,7 +5543,7 @@ const SAWAH_COLOR = '#87cf15';
   function setYogyaStatus(message, isError) {
     var status = document.getElementById('wofiYogyaUpdateStatus');
     if (!status) return;
-    status.textContent = message;
+    status.textContent = wofiRadarStatusText(message, isError);
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
@@ -5610,7 +5614,7 @@ const SAWAH_COLOR = '#87cf15';
   function setSoettaStatus(message, isError) {
     var status = document.getElementById('wofiSoettaUpdateStatus');
     if (!status) return;
-    status.textContent = message;
+    status.textContent = wofiRadarStatusText(message, isError);
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
@@ -5791,7 +5795,7 @@ const SAWAH_COLOR = '#87cf15';
     if (state.layer && state.layer._radarFrameUrl === spec.url && map.hasLayer(state.layer)) {
       renderWofiTimestamp(document.getElementById(config.timestampId), state.layer._radarFrameParts);
       renderWofiTimestamp(document.getElementById(config.dataTimestampId), state.layer._radarFrameParts);
-      config.status(name === 'yogya' && !state.frameMode ? 'Diperiksa otomatis tiap menit' : 'Frame ' + (state.index + 1) + ' dari 10 dimuat', false);
+      config.status('Aktif', false);
       if (state.playing) scheduleImageRadarPlayer(name);
       return;
     }
@@ -5817,7 +5821,7 @@ const SAWAH_COLOR = '#87cf15';
       if (previous && map.hasLayer(previous)) map.removeLayer(previous);
       renderWofiTimestamp(document.getElementById(config.timestampId), spec.parts);
       renderWofiTimestamp(document.getElementById(config.dataTimestampId), spec.parts);
-      config.status('Frame ' + (state.index + 1) + ' dari 10 dimuat', false);
+      config.status('Aktif', false);
       if (state.playing) scheduleImageRadarPlayer(name);
     });
     next.once('error', function () {
@@ -6024,7 +6028,7 @@ const SAWAH_COLOR = '#87cf15';
   function setWofiUpdateStatus(message, isError) {
     var status = document.getElementById('wofiUpdateStatus');
     if (!status) return;
-    status.textContent = message;
+    status.textContent = wofiRadarStatusText(message, isError);
     status.parentElement.classList.toggle('is-error', !!isError);
   }
 
@@ -6199,7 +6203,7 @@ const SAWAH_COLOR = '#87cf15';
     layer.on('tileload', function () {
       clearRadarFallback();
       setRadarSourceLabel('BMKG Juanda');
-      setWofiUpdateStatus('Citra radar Juanda tersambung', false);
+      setWofiUpdateStatus('Aktif', false);
     });
     layer.on('tileerror', function () {
       showRadarFallback(setWofiUpdateStatus);

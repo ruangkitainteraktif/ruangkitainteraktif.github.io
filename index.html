@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261225-sipongi-checkbox-spartan-weather-open">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261225-radar-dot-only">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -626,9 +626,9 @@
 
 
         <section class="wofi-section wofi-weather-info-section" aria-label="Informasi cuaca BMKG">
-          <section class="geopulse-card geopulse-card-fixed" id="weather-card-sekarang" aria-labelledby="weatherCardSekarangTitle">
+          <details class="geopulse-card" id="weather-card-sekarang" aria-labelledby="weatherCardSekarangTitle" open>
 
-                <div class="gt-card-head gt-card-head-static">
+                <summary class="gt-card-head">
 
                   <span class="gt-card-icon" aria-hidden="true">&#9729;&#65039;</span>
 
@@ -640,7 +640,7 @@
 
                   </span>
 
-                </div>
+                </summary>
 
                 <div class="geopulse-card-body">
 
@@ -667,11 +667,11 @@
 
                 </div>
 
-          </section>
+          </details>
         </section>
         <section class="wofi-section wofi-data-section" id="wofiJuandaDataSection" aria-label="Waktu pembaruan data">
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiUpdateStatus">Memeriksa data...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
             <div class="wofi-update-source"><span>Radar SMR · Juanda</span><span>BMKG Juanda</span></div>
             <p>Waktu Indonesia Barat (WIB). Data diperiksa otomatis setiap menit.</p>
@@ -679,7 +679,7 @@
         </section>
         <section class="wofi-section ahmadyani-data-section" id="wofiAhmadyaniDataSection" aria-label="Waktu data radar Ahmad Yani" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiAhmadyaniUpdateStatus">Memuat data...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiAhmadyaniUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiAhmadyaniTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
             <div class="wofi-update-source"><span id="wofiAhmadyaniCounts">Reflektivitas CMAX</span><span>BMKG Ahmad Yani</span></div>
             <p>Waktu dari data BMKG Semarang (WIB). Diperiksa otomatis setiap menit.</p>
@@ -687,7 +687,7 @@
         </section>
         <section class="wofi-section" id="wofiYogyaDataSection" aria-label="Waktu data radar Yogyakarta" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiYogyaUpdateStatus">Menunggu data...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiYogyaUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiYogyaTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
             <div class="wofi-update-source"><span>Radar SMR · Yogyakarta</span><span>BMKG Yogyakarta</span></div>
             <p>Waktu citra dalam WIB. Data diperiksa otomatis setiap menit.</p>
@@ -695,7 +695,7 @@
         </section>
         <section class="wofi-section" id="wofiSoettaDataSection" aria-label="Waktu data radar Soekarno-Hatta" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiSoettaUpdateStatus">Menunggu layer...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiSoettaUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiSoettaTimestamp" role="status" aria-live="polite">Memuat waktu data...</strong>
             <div class="wofi-update-source"><span>Radar SMR · Soekarno-Hatta</span><span>BMKG Soekarno-Hatta</span></div>
             <p>Waktu citra ditampilkan dalam WIB.</p>
@@ -703,7 +703,7 @@
         </section>
         <section class="wofi-section" id="wofiIskandarDataSection" aria-label="Status radar Iskandar" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Radar Pangkalan Bun</strong><span class="wofi-live-label"><span></span><span id="wofiIskandarUpdateStatus">Menunggu layer...</span></span></div>
+            <div class="wofi-update-head"><strong>Radar Pangkalan Bun</strong><span class="wofi-live-label"><span></span><span id="wofiIskandarUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiIskandarTimestamp">Waktu pemuatan belum tersedia</strong>
             <div class="wofi-update-source"><span>Radar SMR · Pangkalan Bun</span><span>BMKG Iskandar</span></div>
             <p>Waktu menunjukkan pemuatan citra; endpoint tidak menyertakan waktu frame radar.</p>
@@ -711,7 +711,7 @@
         </section>
         <section class="wofi-section" id="wofiTanjungpinangDataSection" aria-label="Status radar Tanjungpinang" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiTanjungpinangUpdateStatus">Menunggu layer...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiTanjungpinangUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiTanjungpinangTimestamp">Waktu frame belum tersedia</strong>
             <div class="wofi-update-source"><span>BMKG Tanjungpinang</span><span>Kepulauan Riau</span></div>
             <p>Citra diperiksa otomatis setiap 5 menit.</p>
@@ -719,7 +719,7 @@
         </section>
         <section class="wofi-section" id="wofiBalikpapanDataSection" aria-label="Status radar Balikpapan" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiBalikpapanUpdateStatus">Menunggu layer...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiBalikpapanUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiBalikpapanTimestamp">Waktu frame belum tersedia</strong>
             <div class="wofi-update-source"><span>BMKG Samarinda</span><span>Kalimantan Timur</span></div>
             <p>Citra diperiksa otomatis setiap 5 menit.</p>
@@ -727,11 +727,27 @@
         </section>
         <section class="wofi-section" id="wofiMuaratewehDataSection" aria-label="Status radar Muara Teweh" hidden>
           <div class="wofi-update-card">
-            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiMuaratewehUpdateStatus">Menunggu layer...</span></span></div>
+            <div class="wofi-update-head"><strong>Data radar terbaru</strong><span class="wofi-live-label"><span></span><span id="wofiMuaratewehUpdateStatus"></span></span></div>
             <strong class="wofi-update-time" id="wofiMuaratewehTimestamp">Waktu frame belum tersedia</strong>
             <div class="wofi-update-source"><span>BMKG Kalimantan Tengah</span><span>Muara Teweh</span></div>
             <p>Citra diperiksa otomatis setiap 5 menit.</p>
           </div>
+        </section>
+        <section class="wofi-section" aria-label="Layer yang ditampilkan">
+          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
+          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
+          <div class="wofi-layer-options">
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiIskandarSourceToggle"><span class="wofi-layer-swatch wofi-iskandar-swatch"></span><span><strong>Radar SMR · Iskandar</strong><small>Citra CMAX · Pangkalan Bun</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiTanjungpinangSourceToggle"><span class="wofi-layer-swatch wofi-tanjungpinang-swatch"></span><span><strong>Radar SMR · Tanjungpinang</strong><small>Citra CMAX · Kepulauan Riau</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiBalikpapanSourceToggle"><span class="wofi-layer-swatch wofi-balikpapan-swatch"></span><span><strong>Radar SMR · Balikpapan</strong><small>Citra CMAX · Kalimantan Timur</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiMuaratewehSourceToggle"><span class="wofi-layer-swatch wofi-muarateweh-swatch"></span><span><strong>Radar SMR · Muara Teweh</strong><small>Citra CMAX · Kalimantan Tengah</small></span></label>
+            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle"><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
+            <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
+          </div>
+          <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
         </section>
         <section class="wofi-section wofi-radar-legend-section" aria-label="Legenda reflektivitas radar">
           <div class="wofi-radar-legend-card">
@@ -828,22 +844,6 @@
               <span class="wofi-nowcasting-caption">SST</span>
             </button>
           </div>
-        </section>
-        <section class="wofi-section" aria-label="Layer yang ditampilkan">
-          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
-          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
-          <div class="wofi-layer-options">
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiSoettaSourceToggle" checked><span class="wofi-layer-swatch wofi-soetta-swatch"></span><span><strong>Radar SMR · Soekarno-Hatta</strong><small>Citra CMAX · Banten</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiIskandarSourceToggle"><span class="wofi-layer-swatch wofi-iskandar-swatch"></span><span><strong>Radar SMR · Iskandar</strong><small>Citra CMAX · Pangkalan Bun</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiTanjungpinangSourceToggle"><span class="wofi-layer-swatch wofi-tanjungpinang-swatch"></span><span><strong>Radar SMR · Tanjungpinang</strong><small>Citra CMAX · Kepulauan Riau</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiBalikpapanSourceToggle"><span class="wofi-layer-swatch wofi-balikpapan-swatch"></span><span><strong>Radar SMR · Balikpapan</strong><small>Citra CMAX · Kalimantan Timur</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiMuaratewehSourceToggle"><span class="wofi-layer-swatch wofi-muarateweh-swatch"></span><span><strong>Radar SMR · Muara Teweh</strong><small>Citra CMAX · Kalimantan Tengah</small></span></label>
-            <label class="wofi-layer-option"><input type="checkbox" id="wofiRadarToggle"><span class="wofi-layer-swatch wofi-radar-swatch"></span><span><strong>Radar SMR · Juanda</strong><small>Citra CMAX · Jawa Timur</small></span></label>
-            <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
-          </div>
-          <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
         </section>
         <details class="wofi-section wofi-product-info">
           <summary><span><strong>Informasi produk radar</strong><small>Definisi produk dan intensitas hujan</small></span></summary>
@@ -5217,7 +5217,7 @@
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261219-visible-map-center"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261225-bmkg-radar-proxy-fallback"></script>
+  <script src="assets/js/map-core.js?v=20261225-radar-dot-only"></script>
   <script src="assets/js/pulaukecil-layer.js?v=20261219-sheet-center"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
