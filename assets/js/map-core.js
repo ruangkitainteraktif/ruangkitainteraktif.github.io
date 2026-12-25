@@ -4883,6 +4883,7 @@ const SAWAH_COLOR = '#87cf15';
   var WOFI_TILE_URL = 'https://stamet-juanda.bmkg.go.id/wmts/tiles/cmax_png_isoband/{z}/{x}/{y}.png?_v=1797218150&palette=nexrad&token=d0e453b8dac0598aca43bc924943ef9580521308c57d93396e6a1e51dfb3006a&exp=1797219180';
   var WOFI_STATUS_PROXY = 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=';
   var radarFallbackLayer = null;
+  var radarBmkgFallbackLayer = null;
   var radarFallbackRequest = null;
   var radarFallbackTimer = null;
   var radarFallbackWanted = false;
@@ -4924,7 +4925,41 @@ const SAWAH_COLOR = '#87cf15';
     radarFallbackTimer = null;
     if (radarFallbackLayer && map.hasLayer(radarFallbackLayer)) map.removeLayer(radarFallbackLayer);
     radarFallbackLayer = null;
+    if (radarBmkgFallbackLayer && map.hasLayer(radarBmkgFallbackLayer)) map.removeLayer(radarBmkgFallbackLayer);
+    radarBmkgFallbackLayer = null;
     syncRadarFallbackDataCard(false);
+  }
+
+  function bmkgRadarImageUrl(url) {
+    return typeof window.bmkgSatelliteProxyUrl === 'function' ? window.bmkgSatelliteProxyUrl(url) : url;
+  }
+
+  function showBmkgRadarFallback(setStatus) {
+    if (!window.L || !L.esri || typeof L.esri.dynamicMapLayer !== 'function') return false;
+    if (radarBmkgFallbackLayer && map.hasLayer(radarBmkgFallbackLayer)) return true;
+    var layer = L.esri.dynamicMapLayer({
+      url: 'https://gis.bmkg.go.id/arcgis/rest/services/radarcmax/MapServer',
+      opacity: 0.72,
+      layers: [1],
+      format: 'png32',
+      transparent: true
+    });
+    var failed = false;
+    radarBmkgFallbackLayer = layer;
+    layer.once('load', function () {
+      if (failed || radarBmkgFallbackLayer !== layer || !radarFallbackWanted) return;
+      setRadarSourceLabel('Radar CMAX BMKG');
+      if (typeof setStatus === 'function') setStatus('Radar CMAX BMKG aktif.', false);
+    });
+    layer.once('requesterror', function () {
+      if (failed || radarBmkgFallbackLayer !== layer) return;
+      failed = true;
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+      radarBmkgFallbackLayer = null;
+      refreshRadarFallback();
+    });
+    layer.addTo(map);
+    return true;
   }
 
   function refreshRadarFallback() {
@@ -4971,8 +5006,10 @@ const SAWAH_COLOR = '#87cf15';
     radarFallbackStatusHandler = setStatus;
     setRadarSourceLabel('Radar komposit · RainViewer');
     if (typeof setStatus === 'function') {
-      setStatus('Citra BMKG gagal dimuat; menampilkan radar komposit global RainViewer.', false);
+      setStatus('Citra radar SMR gagal dimuat; mencoba radar CMAX BMKG.', false);
     }
+    if (showBmkgRadarFallback(setStatus)) return;
+    if (typeof setStatus === 'function') setStatus('Radar BMKG tidak tersambung; menampilkan radar komposit global RainViewer.', false);
     refreshRadarFallback().then(function (loaded) {
       if (!loaded && radarFallbackWanted && typeof setStatus === 'function') {
         setStatus('Radar BMKG dan fallback RainViewer gagal dimuat.', true);
@@ -5176,7 +5213,7 @@ const SAWAH_COLOR = '#87cf15';
     if (iskandarRadarPendingLayer && map.hasLayer(iskandarRadarPendingLayer)) map.removeLayer(iskandarRadarPendingLayer);
     setIskandarRadarStatus('Memuat citra...', false);
     var url = ISKANDAR_RADAR_URL + '?_nocache=' + Date.now();
-    var pending = L.imageOverlay(url, iskandarRadarBounds(), { opacity: 0.82, interactive: false });
+    var pending = L.imageOverlay(bmkgRadarImageUrl(url), iskandarRadarBounds(), { opacity: 0.82, interactive: false });
     iskandarRadarPendingLayer = pending;
     pending.once('load', function () {
       if (!iskandarSourceActive || iskandarRadarPendingLayer !== pending) return;
@@ -5265,7 +5302,7 @@ const SAWAH_COLOR = '#87cf15';
     var state = regionalRadarStates[name];
     if (!state.active || requestId !== state.request) return;
     if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
-    var pending = L.imageOverlay(regionalRadarFrameUrl(name, frameTime), regionalRadarBounds(name), { opacity: 0.82, interactive: false });
+    var pending = L.imageOverlay(bmkgRadarImageUrl(regionalRadarFrameUrl(name, frameTime)), regionalRadarBounds(name), { opacity: 0.82, interactive: false });
     state.pending = pending;
     pending.once('load', function () {
       if (!state.active || state.request !== requestId || state.pending !== pending) return;
@@ -5358,7 +5395,7 @@ const SAWAH_COLOR = '#87cf15';
     if (url === ahmadyaniCmaxUrl && ahmadyaniCmaxLayer && map.hasLayer(ahmadyaniCmaxLayer)) return;
     if (ahmadyaniPendingCmaxLayer && map.hasLayer(ahmadyaniPendingCmaxLayer)) map.removeLayer(ahmadyaniPendingCmaxLayer);
     var previous = ahmadyaniCmaxLayer;
-    var next = L.imageOverlay(url, ahmadyaniCmaxBounds(), {
+    var next = L.imageOverlay(bmkgRadarImageUrl(url), ahmadyaniCmaxBounds(), {
       opacity: previous ? 0 : .78,
       interactive: true,
       alt: 'Citra reflektivitas radar CMAX BMKG Ahmad Yani'
@@ -5763,7 +5800,7 @@ const SAWAH_COLOR = '#87cf15';
     if (state.pending && map.hasLayer(state.pending)) map.removeLayer(state.pending);
     state.pending = null;
     config.status('Memuat frame ' + (state.index + 1) + ' dari 10...', false);
-    var next = L.imageOverlay(spec.url + '?v=' + encodeURIComponent(Date.now()), config.bounds, {
+    var next = L.imageOverlay(bmkgRadarImageUrl(spec.url + '?v=' + encodeURIComponent(Date.now())), config.bounds, {
       opacity: 0, interactive: true, alt: config.alt
     });
     next._radarFrameUrl = spec.url;
@@ -6148,11 +6185,17 @@ const SAWAH_COLOR = '#87cf15';
   else initWofiControlPanel();
 
   function createWofiFrameLayer(step, opacity) {
-    var layer = L.tileLayer(WOFI_TILE_URL, {
+    var layer = typeof window.createBmkgSatelliteTileLayer === 'function'
+      ? window.createBmkgSatelliteTileLayer(WOFI_TILE_URL, {
+        tileSize: 256, opacity: opacity, minZoom: 3, maxNativeZoom: 9, maxZoom: 22,
+        className: 'wofi-frame-layer', keepBuffer: 2, updateWhenIdle: false,
+        attribution: 'Radar: BMKG / MeteoJuanda'
+      })
+      : L.tileLayer(bmkgRadarImageUrl(WOFI_TILE_URL), {
       tileSize: 256, opacity: opacity, minZoom: 3, maxNativeZoom: 9, maxZoom: 22,
       className: 'wofi-frame-layer', keepBuffer: 2, updateWhenIdle: false,
       attribution: 'Radar: BMKG / MeteoJuanda'
-    });
+      });
     layer.on('tileload', function () {
       clearRadarFallback();
       setRadarSourceLabel('BMKG Juanda');
