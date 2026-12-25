@@ -18,7 +18,8 @@
     '#attr-table-sheet .at-sheet-body',
     '#drawSidebar .dm-sidebar-body',
     '#legendSidebarBody',
-    '#polygonAnalysisPromos'
+    '#polygonAnalysisPromos',
+    '#gpxAnimControls > .alat-card-body'
   ];
 
   function createDonationBanner() {

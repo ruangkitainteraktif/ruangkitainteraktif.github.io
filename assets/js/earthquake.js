@@ -267,12 +267,20 @@
     const lon = parseFloat(coords[1]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-    map.once('moveend', function () {
+    var recentered = false;
+    var recenterForVisibleMap = function () {
+      if (recentered) return;
+      recentered = true;
       if (window.SheetDrag && typeof window.SheetDrag.pusatkanUlangDiAreaTerlihat === 'function') {
+        if (typeof map.invalidateSize === 'function') map.invalidateSize({ pan: false });
         window.SheetDrag.pusatkanUlangDiAreaTerlihat(map);
       }
+    };
+    map.once('moveend', function () {
+      window.setTimeout(recenterForVisibleMap, 100);
     });
     map.flyTo([lat, lon], Math.max(map.getZoom(), 7), { duration: 1.2 });
+    window.setTimeout(recenterForVisibleMap, 1450);
   }
 
   function flyToLatestEarthquake() {

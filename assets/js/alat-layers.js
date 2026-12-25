@@ -1337,7 +1337,15 @@
     // Interpolasi posisi marker antar-titik → pergerakan halus
     const head = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
     gpxAnimMarker.setLatLng(head);
-    if (gpxAnimPlaying) map.panTo(head);
+    if (gpxAnimPlaying) {
+      /* Update immediately so each animation frame stays under the marker;
+         repeated animated panTo calls otherwise trail behind the GPX point. */
+      map.panTo(head, { animate: false });
+      if (document.body.classList.contains('gpx-player-open') && window.SheetDrag &&
+          typeof window.SheetDrag.pusatkanUlangDiAreaTerlihat === 'function') {
+        window.SheetDrag.pusatkanUlangDiAreaTerlihat(map);
+      }
+    }
 
     // Comet halus: banyak band dengan gradien ketebalan & transparansi kepala→ekor
     if (!gpxAnimFinished) {
