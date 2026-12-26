@@ -4930,7 +4930,7 @@ const SAWAH_COLOR = '#87cf15';
   }
 
   function bmkgRadarImageUrl(url) {
-    return bmkgSatelliteProxyUrl(url);
+    return url;
   }
 
   function refreshRadarFallback() {
