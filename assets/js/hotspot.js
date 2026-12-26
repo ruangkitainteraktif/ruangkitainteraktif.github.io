@@ -45,14 +45,13 @@
   }
 
   function spartanProxyTileUrl(url) {
-    return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url)
-      .replace(/%7Bz%7D/gi, '{z}')
-      .replace(/%7Bx%7D/gi, '{x}')
-      .replace(/%7By%7D/gi, '{y}');
+    // Spartan tiles are rendered as Leaflet <img> elements, so CORS is not
+    // needed. Requesting them through the Worker causes BMKG to return 403.
+    return url;
   }
 
   function spartanRequestUrl(upstreamUrl) {
-    return 'https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(upstreamUrl);
+    return upstreamUrl;
   }
 
   function checkSpartanRun(model, run) {
@@ -64,7 +63,7 @@
         settled = true;
         image.src = '';
         resolve(false);
-      }, 9000);
+      }, 4000);
       function finish(ok) {
         if (settled) return;
         settled = true;
@@ -120,7 +119,16 @@
     if (!candidates.length) return Promise.resolve(spartanRun);
     function tryCandidate(position) {
       if (requestId !== spartanRequestId) return Promise.resolve(null);
-      if (position >= candidates.length) return Promise.resolve(spartanRun);
+      if (position >= candidates.length) {
+        if (!spartanRun) {
+          var dateSelect = document.getElementById('spartanOverlayDate');
+          if (dateSelect) {
+            dateSelect.innerHTML = '<option value="">Tanggal data tidak tersedia</option>';
+            dateSelect.disabled = true;
+          }
+        }
+        return Promise.resolve(spartanRun);
+      }
       var run = candidates[position];
       return checkSpartanRun(spartanModel, run).then(function (available) {
         if (requestId !== spartanRequestId) return null;

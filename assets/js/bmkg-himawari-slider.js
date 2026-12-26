@@ -198,6 +198,16 @@
           resolve([]);
         }
       };
+      xhr.onerror = function () {
+        allTimestamps = [];
+        filteredTimestamps = [];
+        resolve([]);
+      };
+      xhr.ontimeout = function () {
+        allTimestamps = [];
+        filteredTimestamps = [];
+        resolve([]);
+      };
       xhr.send();
     });
     _fetchPromise.then(function () { callback(); });

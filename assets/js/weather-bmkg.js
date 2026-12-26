@@ -91,6 +91,20 @@
     const label = isStorm ? 'Hujan petir' : (isRain ? 'Hujan' : (isCloudy ? 'Berawan' : 'Cerah'));
     return `<svg class="weather-condition-icon ${className}" viewBox="0 0 40 40" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${sun}${cloud}${effect}</svg>`;
   }
+  window.bmkgWeatherConditionIcon = weatherConditionIcon;
+  window.bmkgWeatherConditionIconData = function (description) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(weatherConditionIcon(description));
+  };
+  window.localizeBmkgWeatherIcons = function (data) {
+    (data?.data || []).forEach(function (period) {
+      (period.cuaca || []).forEach(function (day) {
+        (Array.isArray(day) ? day : [day]).forEach(function (item) {
+          if (item && typeof item === 'object') item.image = window.bmkgWeatherConditionIconData(item.weather_desc);
+        });
+      });
+    });
+    return data;
+  };
 
   async function fetchWeatherForecast(adm4Code) {
     const url = `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${encodeURIComponent(adm4Code)}`;
@@ -100,7 +114,7 @@
     try {
       const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) throw new Error(`BMKG HTTP ${response.status}`);
-      return await response.json();
+      return window.localizeBmkgWeatherIcons(await response.json());
     } catch (error) {
       directError = error;
     }
@@ -108,7 +122,7 @@
     try {
       const response = await fetch(proxyUrl, { cache: 'no-store' });
       if (!response.ok) throw new Error(`Proxy BMKG HTTP ${response.status}`);
-      return await response.json();
+      return window.localizeBmkgWeatherIcons(await response.json());
     } catch (proxyError) {
       console.warn('BMKG direct and proxy requests failed:', directError, proxyError);
       throw proxyError;
@@ -151,7 +165,7 @@
         <p style="margin:0; font-size:11px; color:#666;">${lokasi.kabkota || ''}, ${lokasi.provinsi || ''}</p>
         
         <div class="weather-main">
-          <img src="${current.image}" alt="${current.weather_desc}" style="width:48px; height:48px;">
+          ${weatherConditionIcon(current.weather_desc, 'weather-popup-condition-icon')}
           <div>
             <div class="weather-temp">${current.t}°C</div>
             <div style="font-size:12px; font-weight:bold;">${current.weather_desc}</div>
@@ -178,7 +192,7 @@
       html += `
         <div class="weather-forecast-item">
           <span style="color:#555;">${jam}</span>
-          <img src="${item.image}" width="24" height="24" alt="${item.weather_desc}">
+          ${weatherConditionIcon(item.weather_desc, 'weather-forecast-condition-icon')}
           <span style="max-width:90px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${item.weather_desc}</span>
           <strong>${item.t}°C</strong>
         </div>
@@ -200,7 +214,6 @@
           temp: Number(item.t) || 0,
           time,
           day: dayLabel,
-          image: item.image || '',
           desc: item.weather_desc || ''
         });
       });
@@ -404,8 +417,7 @@
     if (!cuaca) return;
 
     const temp = cuaca.t ?? '-';
-    const desc = cuaca.weather_description || cuaca.weather || '-';
-    const image = cuaca.image || '';
+    const desc = cuaca.weather_desc || cuaca.weather_description || cuaca.weather || '-';
     const kelembaban = cuaca.hu ?? cuaca.humidity ?? '-';
     const angin = cuaca.ws ?? cuaca.windspeed ?? '-';
     const kota = lokasi.kota || lokasi.desa || 'Indonesia';
@@ -414,7 +426,7 @@
       <div class="insight-weather-main">
         <div class="insight-weather-left">
           <div class="insight-weather-temp">${temp}°</div>
-          ${image ? `<img src="${escapeHTML(image)}" alt="" class="insight-weather-icon" />` : ''}
+          ${weatherConditionIcon(desc, 'insight-weather-icon')}
         </div>
         <div class="insight-weather-right">
           <div class="insight-weather-desc">${escapeHTML(desc)}</div>

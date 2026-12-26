@@ -45,6 +45,7 @@
       fetch(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${kodeADM4}`)
         .then(response => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
         .then(data => {
+          data = window.localizeBmkgWeatherIcons(data);
           const cuacaNow = data.data?.[0]?.cuaca?.[0]?.[0];
           if (!cuacaNow) throw new Error('Prakiraan tidak tersedia');
 
@@ -102,7 +103,7 @@
       const response = await fetch(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${item.kode}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const data = await response.json();
+      const data = window.localizeBmkgWeatherIcons(await response.json());
       const lokasi = data.lokasi || {};
       const cuacaNow = data.data?.[0]?.cuaca?.[0]?.[0];
       const lat = Number(lokasi.lat);

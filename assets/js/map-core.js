@@ -403,10 +403,10 @@ L.control.scale({
     return BMKG_SATELLITE_PROXY_PREFIX + encodeURIComponent(url);
   }
   function bmkgSatelliteProxyTileUrl(url) {
-    return BMKG_SATELLITE_PROXY_PREFIX + encodeURIComponent(url)
-      .replace(/%7Bz%7D/gi, '{z}')
-      .replace(/%7Bx%7D/gi, '{x}')
-      .replace(/%7By%7D/gi, '{y}');
+    // Leaflet raster tiles are plain <img> requests; they do not need CORS.
+    // Keep them on BMKG's host because its anti-bot edge can reject Worker
+    // subrequests with 403 even when the same tile is viewable in a browser.
+    return url;
   }
   function createBmkgSatelliteTileLayer(url, options) {
     return L.tileLayer(bmkgSatelliteProxyTileUrl(url), options || {});
@@ -1207,6 +1207,61 @@ L.control.scale({
     layer.setUrl(bmkgSatelliteProxyTileUrl(url));
   }
 
+  function guessedBmkgSatelliteFrame() {
+    var frameTime = new Date();
+    frameTime.setUTCMinutes(Math.floor(frameTime.getUTCMinutes() / 10) * 10, 0, 0);
+    return frameTime.toISOString();
+  }
+
+  function findLatestBmkgSatelliteFrame(id) {
+    var modelName = BMKG_TILETYPE[id];
+    var param = BMKG_PARAMS[id] || 'EH';
+    if (!modelName) return Promise.resolve(null);
+
+    // BMKG publishes geostationary frames on ten-minute boundaries. If the
+    // modelrun JSON is blocked, probe recent frame URLs directly as images.
+    var frameTime = new Date(guessedBmkgSatelliteFrame());
+    var candidates = [];
+    for (var i = 0; i < 12; i += 1) {
+      candidates.push(new Date(frameTime.getTime() - i * 10 * 60 * 1000).toISOString());
+    }
+
+    function probe(index) {
+      if (index >= candidates.length) return Promise.resolve(null);
+      var timestamp = candidates[index];
+      var url = 'https://satellite.bmkg.go.id/api22/tile/5/25/16.png?tiletype=himawari9&modelname=' + modelName + '&param=' + param + '&baserun=' + encodeURIComponent(timestamp);
+      return new Promise(function (resolve) {
+        var image = new Image();
+        var settled = false;
+        function nextCandidate() {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          probe(index + 1).then(resolve);
+        }
+        var timer = setTimeout(function () {
+          nextCandidate();
+        }, 3000);
+        image.onload = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(timestamp);
+        };
+        image.onerror = nextCandidate;
+        image.src = url;
+      });
+    }
+    return probe(0).then(function (timestamp) {
+      if (!timestamp) return null;
+      _bmkgSatelliteRuns[modelName] = [timestamp];
+      _bmkgSatelliteFrameSelection[id] = timestamp;
+      _bmkgSatelliteFollowLatest[id] = true;
+      updateBmkgSatelliteTimeControl(id, 0);
+      return timestamp;
+    });
+  }
+
   function updateBmkgSatelliteTimeControl(id, index) {
     var host = document.getElementById('wofiBmkgSatelliteOverlayOptions');
     if (!host) return;
@@ -1302,9 +1357,22 @@ L.control.scale({
     loadBmkgSatelliteModelruns(false).then(function () {
       if (!_bmkgSatelliteOverlayState[id]) return;
       var timestamp = _bmkgSatelliteFrameSelection[id];
-      if (timestamp) applyBmkgSatelliteFrame(id, timestamp);
-      if (_bmkgSatelliteOverlayState[id] && !map.hasLayer(layer)) layer.addTo(map);
-      if (_bmkgSatelliteOverlayState[id] && layer.setZIndex) layer.setZIndex(450);
+      if (!timestamp) {
+        // Show the current ten-minute frame immediately while checking whether
+        // BMKG has published it; older available frames are tried on failure.
+        applyBmkgSatelliteFrame(id, guessedBmkgSatelliteFrame());
+        if (!map.hasLayer(layer)) layer.addTo(map);
+        if (layer.setZIndex) layer.setZIndex(450);
+        findLatestBmkgSatelliteFrame(id).then(function (latestTimestamp) {
+          if (!_bmkgSatelliteOverlayState[id]) return;
+          if (latestTimestamp) applyBmkgSatelliteFrame(id, latestTimestamp);
+          else showMapToast(SATELLITE_ERROR_MSG[id] || 'Citra BMKG tidak tersedia saat ini.', 'error');
+        });
+        return;
+      }
+      applyBmkgSatelliteFrame(id, timestamp);
+      if (!map.hasLayer(layer)) layer.addTo(map);
+      if (layer.setZIndex) layer.setZIndex(450);
     });
   }
 
