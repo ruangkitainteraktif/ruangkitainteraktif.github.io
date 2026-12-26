@@ -1213,54 +1213,65 @@ L.control.scale({
     return frameTime.toISOString();
   }
 
-  function findLatestBmkgSatelliteFrame(id) {
-    var modelName = BMKG_TILETYPE[id];
-    var param = BMKG_PARAMS[id] || 'EH';
-    if (!modelName) return Promise.resolve(null);
+  var _bmkgSatelliteHistoryRequests = Object.create(null);
+  var BMKG_HISTORY_PROBE_COUNT = 18;
 
-    // BMKG publishes geostationary frames on ten-minute boundaries. If the
-    // modelrun JSON is blocked, probe recent frame URLs directly as images.
-    var frameTime = new Date(guessedBmkgSatelliteFrame());
-    var candidates = [];
-    for (var i = 0; i < 12; i += 1) {
-      candidates.push(new Date(frameTime.getTime() - i * 10 * 60 * 1000).toISOString());
+  function loadBmkgSatelliteFrameHistory(modelName, param, latestTimestamp) {
+    if (!modelName) return Promise.resolve([]);
+    var existing = _bmkgSatelliteRuns[modelName] || [];
+    if (existing.length > 1) return Promise.resolve(existing);
+    if (_bmkgSatelliteHistoryRequests[modelName]) return _bmkgSatelliteHistoryRequests[modelName];
+
+    var startMs = Date.parse(latestTimestamp || existing[existing.length - 1] || guessedBmkgSatelliteFrame());
+    if (!Number.isFinite(startMs)) return Promise.resolve(existing);
+    startMs = Math.floor(startMs / 600000) * 600000;
+    var probeParam = param || 'EH';
+    var checks = [];
+    for (var i = 0; i < BMKG_HISTORY_PROBE_COUNT; i += 1) {
+      (function (timestamp) {
+        var iso = new Date(timestamp).toISOString();
+        var url = 'https://satellite.bmkg.go.id/api22/tile/5/25/16.png?tiletype=himawari9&modelname=' + modelName + '&param=' + probeParam + '&baserun=' + encodeURIComponent(iso);
+        checks.push(new Promise(function (resolve) {
+          var image = new Image();
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            resolve(null);
+          }, 6000);
+          image.onload = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(iso);
+          };
+          image.onerror = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(null);
+          };
+          image.src = url + '&history_probe=' + timestamp;
+        }));
+      })(startMs - i * 10 * 60 * 1000);
     }
 
-    function probe(index) {
-      if (index >= candidates.length) return Promise.resolve(null);
-      var timestamp = candidates[index];
-      var url = 'https://satellite.bmkg.go.id/api22/tile/5/25/16.png?tiletype=himawari9&modelname=' + modelName + '&param=' + param + '&baserun=' + encodeURIComponent(timestamp);
-      return new Promise(function (resolve) {
-        var image = new Image();
-        var settled = false;
-        function nextCandidate() {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          probe(index + 1).then(resolve);
+    _bmkgSatelliteHistoryRequests[modelName] = Promise.all(checks).then(function (results) {
+      var frames = results.filter(Boolean).concat(existing).filter(function (timestamp, index, all) {
+        return all.indexOf(timestamp) === index;
+      }).sort(function (a, b) { return Date.parse(a) - Date.parse(b); });
+      if (frames.length) {
+        _bmkgSatelliteRuns[modelName] = frames;
+        if (window._bmkgModelrunCache && typeof window._bmkgModelrunCache === 'object') {
+          window._bmkgModelrunCache[modelName] = frames.slice().reverse();
         }
-        var timer = setTimeout(function () {
-          nextCandidate();
-        }, 3000);
-        image.onload = function () {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          resolve(timestamp);
-        };
-        image.onerror = nextCandidate;
-        image.src = url;
-      });
-    }
-    return probe(0).then(function (timestamp) {
-      if (!timestamp) return null;
-      _bmkgSatelliteRuns[modelName] = [timestamp];
-      _bmkgSatelliteFrameSelection[id] = timestamp;
-      _bmkgSatelliteFollowLatest[id] = true;
-      updateBmkgSatelliteTimeControl(id, 0);
-      return timestamp;
+      }
+      return frames;
     });
+    return _bmkgSatelliteHistoryRequests[modelName];
   }
+
+  window.loadBmkgSatelliteFrameHistory = loadBmkgSatelliteFrameHistory;
 
   function updateBmkgSatelliteTimeControl(id, index) {
     var host = document.getElementById('wofiBmkgSatelliteOverlayOptions');
@@ -1296,6 +1307,12 @@ L.control.scale({
       var modelName = BMKG_TILETYPE[id];
       var sourceRuns = Array.isArray(data[modelName]) ? data[modelName] : [];
       var runs = sourceRuns.slice().reverse();
+      var previousRuns = _bmkgSatelliteRuns[modelName] || [];
+      if (sourceRuns.length <= 1 && previousRuns.length > 1) {
+        runs = previousRuns.concat(runs).filter(function (timestamp, index, all) {
+          return all.indexOf(timestamp) === index;
+        }).sort(function (a, b) { return Date.parse(a) - Date.parse(b); }).slice(-BMKG_HISTORY_PROBE_COUNT);
+      }
       _bmkgSatelliteRuns[modelName] = runs;
       if (!runs.length) { updateBmkgSatelliteTimeControl(id, 0); return; }
       var oldTimestamp = _bmkgSatelliteFrameSelection[id];
@@ -1356,23 +1373,21 @@ L.control.scale({
     attachTileError(id);
     loadBmkgSatelliteModelruns(false).then(function () {
       if (!_bmkgSatelliteOverlayState[id]) return;
-      var timestamp = _bmkgSatelliteFrameSelection[id];
-      if (!timestamp) {
-        // Show the current ten-minute frame immediately while checking whether
-        // BMKG has published it; older available frames are tried on failure.
-        applyBmkgSatelliteFrame(id, guessedBmkgSatelliteFrame());
-        if (!map.hasLayer(layer)) layer.addTo(map);
-        if (layer.setZIndex) layer.setZIndex(450);
-        findLatestBmkgSatelliteFrame(id).then(function (latestTimestamp) {
-          if (!_bmkgSatelliteOverlayState[id]) return;
-          if (latestTimestamp) applyBmkgSatelliteFrame(id, latestTimestamp);
-          else showMapToast(SATELLITE_ERROR_MSG[id] || 'Citra BMKG tidak tersedia saat ini.', 'error');
-        });
-        return;
-      }
+      var initialRuns = _bmkgSatelliteRuns[BMKG_TILETYPE[id]] || [];
+      var timestamp = _bmkgSatelliteFrameSelection[id] || initialRuns[initialRuns.length - 1] || guessedBmkgSatelliteFrame();
       applyBmkgSatelliteFrame(id, timestamp);
       if (!map.hasLayer(layer)) layer.addTo(map);
       if (layer.setZIndex) layer.setZIndex(450);
+      loadBmkgSatelliteFrameHistory(BMKG_TILETYPE[id], BMKG_PARAMS[id], timestamp).then(function (runs) {
+        if (!_bmkgSatelliteOverlayState[id] || !runs.length) return;
+        var selectedTimestamp = _bmkgSatelliteFrameSelection[id];
+        var selectedIndex = _bmkgSatelliteFollowLatest[id] === false ? runs.indexOf(selectedTimestamp) : runs.length - 1;
+        if (selectedIndex < 0) selectedIndex = runs.length - 1;
+        _bmkgSatelliteFrameSelection[id] = runs[selectedIndex];
+        _bmkgSatelliteFollowLatest[id] = selectedIndex === runs.length - 1;
+        updateBmkgSatelliteTimeControl(id, selectedIndex);
+        applyBmkgSatelliteFrame(id, runs[selectedIndex]);
+      });
     });
   }
 
@@ -10797,8 +10812,8 @@ if (cb.dataset.geoportalKey && typeof window.toggleGeoportalCatalogLayer === 'fu
       }));
     });
     var groups = [
-      { prefix: 'bmkg-himawari', title: 'Himawari-9 · BMKG', color: '#f59e0b' },
-      { prefix: 'bmkg-gk2a', title: 'GK-2A · BMKG', color: '#0e7490' }
+      { prefix: 'bmkg-himawari', title: 'Data satelit - Himawari-9', color: '#f59e0b' },
+      { prefix: 'bmkg-gk2a', title: 'Data satelit - GK-2A', color: '#0e7490' }
     ];
     host.innerHTML = groups.map(function (group) {
       var groupLayers = layers.filter(function (layer) { return layer.id.indexOf(group.prefix) === 0; });

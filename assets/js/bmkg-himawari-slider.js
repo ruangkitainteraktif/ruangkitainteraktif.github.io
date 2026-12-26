@@ -164,13 +164,33 @@
   function fetchTimestamps(callback) {
     if (_fetchPromise) { _fetchPromise.then(callback); return; }
     _fetchPromise = new Promise(function (resolve) {
+      function finish(list, apiKey) {
+        var info = _activeKey ? BMKG_LAYERS[_activeKey] : null;
+        if (list.length <= 1 && typeof window.loadBmkgSatelliteFrameHistory === 'function') {
+          window.loadBmkgSatelliteFrameHistory(apiKey, info ? info.param : 'EH', list[list.length - 1])
+            .then(function (history) {
+              var frames = history && history.length > list.length ? history : list;
+              allTimestamps = frames;
+              filterTimestamps();
+              resolve(frames);
+            })
+            .catch(function () {
+              allTimestamps = list;
+              filterTimestamps();
+              resolve(list);
+            });
+          return;
+        }
+        allTimestamps = list;
+        filterTimestamps();
+        resolve(list);
+      }
+
       if (window._bmkgModelrunCache) {
         var data = window._bmkgModelrunCache;
         var apiKey = _activeKey ? BMKG_LAYERS[_activeKey].modelname : 'himawari9';
         var list = (data[apiKey] || []).slice().reverse();
-        allTimestamps = list;
-        filterTimestamps();
-        resolve(list);
+        finish(list, apiKey);
         return;
       }
       var xhr = new XMLHttpRequest();
@@ -183,9 +203,7 @@
             var data = JSON.parse(xhr.responseText);
             var apiKey = _activeKey ? BMKG_LAYERS[_activeKey].modelname : 'himawari9';
             var list = (data[apiKey] || []).slice().reverse();
-            allTimestamps = list;
-            filterTimestamps();
-            resolve(list);
+            finish(list, apiKey);
           } catch (e) {
             console.error('[BMKGSlider] Failed to parse modelrun:', e);
             allTimestamps = [];

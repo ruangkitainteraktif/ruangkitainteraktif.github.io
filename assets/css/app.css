@@ -19557,7 +19557,7 @@ body:is(
 .wofi-layer-options { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 10px; }
 .wofi-satellite-overlay-list { display: grid; gap: 12px; margin-top: 16px; }
 .wofi-satellite-group { display: grid; gap: 7px; }
-.wofi-satellite-group-title { color: var(--text-secondary); font-size: 10px; font-weight: 750; }
+.wofi-satellite-group-title { color: var(--text-primary); font-size: 12px; font-weight: 700; }
 .wofi-satellite-overlay-option { overflow: hidden; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: var(--bg-secondary); }
 .wofi-satellite-overlay-option .wofi-layer-option { border-radius: 0; background: transparent; }
 .wofi-satellite-controls { border-top: 1px solid var(--border-color, #e2e8f0); }
@@ -19794,3 +19794,27 @@ body.sheet-terbuka #rtrw-legend-sheet.sheet-minimized { visibility: hidden !impo
     .inflasi-errors > summary { font-weight: 700; cursor: pointer; }
     .inflasi-errors ul { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
     #inflasi-reload { width: 100%; min-height: 34px; border-radius: 8px; font-size: 11px; }\r\n
+/* WOFI maritime layer swatches */
+.wofi-maritime-satellite-swatch { background: linear-gradient(135deg, #1d4ed8 0%, #22d3ee 45%, #f97316 100%); }
+.wofi-ocean-flow-swatch { background: linear-gradient(135deg, #0ea5e9, #075985); }
+.wofi-wave-height-swatch { background: linear-gradient(135deg, #2563eb, #22d3ee, #fde047, #f97316); }
+.wofi-wave-direction-swatch { background: repeating-linear-gradient(135deg, #0f766e 0 3px, #ccfbf1 3px 5px); }
+.wofi-wind-speed-swatch { background: linear-gradient(135deg, #2563eb, #22c55e, #facc15, #dc2626); }
+.wofi-current-speed-swatch { background: linear-gradient(135deg, #0e7490, #38bdf8, #f0abfc); }
+.wofi-wave-period-swatch { background: linear-gradient(135deg, #312e81, #818cf8, #fef08a); }
+.wofi-swell-height-swatch { background: linear-gradient(135deg, #164e63, #22d3ee, #f97316); }
+.wofi-maritime-layer-controls { display: grid; gap: 10px; margin-top: 12px; }
+.wofi-satellite-legend { display: grid; gap: 4px; padding: 2px 12px 10px 35px; color: var(--text-secondary); font-size: 9px; }
+.wofi-satellite-legend > strong { color: var(--text-secondary); font-size: 9px; font-weight: 600; }
+.wofi-satellite-legend img { display: block; width: 100%; height: 13px; object-fit: fill; border-radius: 3px; }
+.wofi-satellite-legend .wofi-maritime-legend-gradient { display: block; width: 100%; height: 13px; border-radius: 3px; background: linear-gradient(90deg, #253494 0%, #2c7fb8 20%, #41b6c4 40%, #a1dab4 55%, #ffffb2 70%, #fe9929 85%, #cc4c02 100%); }
+.wofi-satellite-legend-labels { display: flex; justify-content: space-between; color: var(--text-tertiary); font-size: 8px; }
+.wofi-satellite-legend > small { color: var(--text-tertiary); font-size: 8px; }
+.wofi-himawari-legend-scale { display: block; width: 100%; height: 13px; border-radius: 3px; background: linear-gradient(90deg, #10131c 0%, #172d79 16%, #1683b8 32%, #26a86b 48%, #d4d84b 63%, #f2a12e 78%, #d73927 91%, #f1dce4 100%); }
+.wofi-wave-compass { position: relative; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); align-items: center; justify-items: center; width: 72px; height: 72px; margin: 4px auto 8px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 50%; background: radial-gradient(circle, #fff 0 58%, #f1f5f9 59% 100%); color: #087f8c; }
+.wofi-wave-compass .arrow { color: #087f8c; font-size: 15px; font-weight: 700; line-height: 1; }
+.wofi-wave-compass .nw { grid-area: 1 / 1; }.wofi-wave-compass .n { grid-area: 1 / 2; }.wofi-wave-compass .ne { grid-area: 1 / 3; }
+.wofi-wave-compass .w { grid-area: 2 / 1; }.wofi-wave-compass .center { grid-area: 2 / 2; color: #64748b; }.wofi-wave-compass .e { grid-area: 2 / 3; }
+.wofi-wave-compass .sw { grid-area: 3 / 1; }.wofi-wave-compass .s { grid-area: 3 / 2; }.wofi-wave-compass .se { grid-area: 3 / 3; }
+.wofi-wave-compass .north,.wofi-wave-compass .east,.wofi-wave-compass .south,.wofi-wave-compass .west { position: absolute; padding: 0 2px; background: var(--bg-secondary, #f8fafc); color: var(--text-tertiary); font-size: 7px; font-weight: 700; }
+.wofi-wave-compass .north { top: -5px; left: 50%; transform: translateX(-50%); }.wofi-wave-compass .east { top: 50%; right: -5px; transform: translateY(-50%); }.wofi-wave-compass .south { bottom: -5px; left: 50%; transform: translateX(-50%); }.wofi-wave-compass .west { top: 50%; left: -5px; transform: translateY(-50%); }

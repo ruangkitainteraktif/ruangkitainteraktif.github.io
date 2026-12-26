@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261226-lightning-count-corner">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261226-maritime-specific-legends">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -735,7 +735,6 @@
         </section>
         <section class="wofi-section" aria-label="Layer yang ditampilkan">
           <div class="wofi-section-heading"><strong>Data radar</strong></div>
-          <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
           <div class="wofi-layer-options">
             <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
             <label class="wofi-layer-option"><input type="checkbox" id="wofiYogyaSourceToggle"><span class="wofi-layer-swatch wofi-yogya-swatch"></span><span><strong>Radar SMR · Yogyakarta</strong><small>Citra CMAX · DI Yogyakarta</small></span></label>
@@ -747,6 +746,10 @@
             <label class="wofi-layer-option wofi-peaks-layer-option"><input type="checkbox" id="wofiPeaksToggle"><span class="wofi-layer-swatch wofi-peak-swatch"></span><span><strong>Echo Top Peaks Juanda</strong><small>Puncak awan hujan</small></span></label>
           </div>
           <div id="wofiBmkgSatelliteOverlayOptions" class="wofi-satellite-overlay-list" aria-label="Overlay satelit BMKG"></div>
+        </section>
+        <section class="wofi-section wofi-maritime-layer-section" aria-labelledby="wofiMaritimeHeading">
+          <div class="wofi-section-heading"><strong id="wofiMaritimeHeading">Data maritim</strong><small id="wofiMaritimeStatus" aria-live="polite"></small></div>
+          <div id="wofiMaritimeLayerControls" class="wofi-maritime-layer-controls" aria-label="Legenda dan waktu data maritim"></div>
         </section>
         <section class="wofi-section wofi-radar-legend-section" aria-label="Legenda reflektivitas radar">
           <div class="wofi-radar-legend-card">
@@ -5202,7 +5205,9 @@
          semuanya mendaftarkan sheet ke window.SheetDrag saat dimuat. -->
     <script src="assets/js/sheet-drag.js?v=20261219-visible-map-center"></script>
   <script src="assets/js/big-rbi-hosted-services.js?v=20261211-big-hosted-catalog"></script>
-  <script src="assets/js/map-core.js?v=20261226-bmkg-satellite-frame-fallback"></script>
+  <script src="assets/js/map-core.js?v=20261226-satellite-group-labels"></script>
+  <script src="assets/js/wofi-maritime-boundaries-data.js?v=20261226-maritime-boundaries"></script>
+  <script src="assets/js/wofi-maritime-layers.js?v=20261226-maritime-specific-legends"></script>
   <script src="assets/js/pulaukecil-layer.js?v=20261219-sheet-center"></script>
     <script src="assets/js/isric-soil-layers.js?v=20261007-wrb-clip"></script>
     <script src="assets/js/isee-global-soils.js?v=20261010-soil-temperature-legend"></script>
@@ -5229,7 +5234,7 @@
     <script src="assets/js/landsat-time-slider.js?v=20261008"></script>
     <script src="assets/js/eox-s2cloudless-slider.js"></script>
     <script src="assets/js/sentinel2-l1c-time-slider.js"></script>
-    <script src="assets/js/bmkg-himawari-slider.js?v=20261226-bmkg-satellite-frame-fallback"></script>
+    <script src="assets/js/bmkg-himawari-slider.js?v=20261226-bmkg-frame-history"></script>
     <script src="assets/js/nowcoast-visible-imagery-slider.js"></script>
     <script src="assets/js/gsmap-time-slider.js"></script>
     <script src="assets/js/sentinel1-rtc-slider.js"></script>
