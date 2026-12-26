@@ -748,6 +748,15 @@
             <small>Reflektivitas hujan · dBZ</small>
           </div>
         </section>
+        <section class="wofi-section wofi-nowcasting-section" aria-label="Feed peringatan dini cuaca BMKG">
+          <div class="wofi-nowcasting-intro">
+            <strong>Peringatan dini terbaru</strong>
+            <p>Nowcasting BMKG · pembaruan otomatis</p>
+          </div>
+          <div id="wofiNowcastingFeed" class="wofi-nowcasting-feed" aria-live="polite">
+            <p class="wofi-nowcasting-feed-status">Memuat peringatan dini BMKG…</p>
+          </div>
+        </section>
         <section class="wofi-section wofi-earthquake-section" aria-label="Info Gempa Bumi BMKG">
           <div class="wofi-nowcasting-intro">
             <strong>Info Gempa Bumi BMKG</strong>
@@ -769,29 +778,6 @@
               <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-5 4 10 2-7 2 4h5"/><path d="M4 4a11 11 0 0 1 16 0M6.5 6.5a7.5 7.5 0 0 1 11 0"/></svg></span>
               <span class="wofi-nowcasting-caption">Dirasakan</span>
             </label>
-          </div>
-        </section>
-        <section class="wofi-section wofi-nowcasting-section" aria-label="Peringatan Dini Cuaca BMKG">
-          <div class="wofi-nowcasting-intro">
-            <strong>Nowcasting BMKG</strong>
-            <p>Area peringatan dini cuaca. Aktifkan layer, lalu ketuk area pada peta untuk melihat kategori dampak, indeks risiko, dan masa berlaku.</p>
-          </div>
-          <div class="wofi-nowcasting-quick" aria-label="Pilih batas wilayah atau area nowcasting">
-          <label class="wofi-nowcasting-icon-option" title="Batas Provinsi">
-            <input type="checkbox" data-nowcasting-layer="bmkg-nowcasting-0" aria-label="Tampilkan batas provinsi">
-            <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 5.5 5-2.5 6 2 5-2v15l-5 2-6-2-5 2z"/><path d="m9 3v13m6-11v13"/></svg></span>
-            <span class="wofi-nowcasting-caption">Provinsi</span>
-          </label>
-          <label class="wofi-nowcasting-icon-option" title="Batas Kabupaten/Kota">
-            <input type="checkbox" data-nowcasting-layer="bmkg-nowcasting-1" aria-label="Tampilkan batas kabupaten dan kota">
-            <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18m-18 6h18"/></svg></span>
-            <span class="wofi-nowcasting-caption">Kabupaten/kota</span>
-          </label>
-          <label class="wofi-nowcasting-icon-option" title="Nowcasting Aktif">
-            <input type="checkbox" data-nowcasting-layer="bmkg-nowcasting-2" aria-label="Tampilkan nowcasting aktif">
-            <span class="wofi-nowcasting-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
-            <span class="wofi-nowcasting-caption">Area aktif</span>
-          </label>
           </div>
         </section>
         <section class="wofi-section wofi-maritime-section" aria-label="Info Cuaca Maritim BMKG">
@@ -5285,7 +5271,7 @@
        memasang pin. init() juga memasang listener draw:created, sehingga
        setiap pin baru langsung mengisi panel hasil. -->
   <script src="assets/js/alat-cek-lokasi.js?v=20261207-gps-pin"></script>
-  <script src="assets/js/geolocation-intel.js?v=20261218-inflasi-chart"></script>
+  <script src="assets/js/geolocation-intel.js?v=20261226-cap-fallback"></script>
   <script src="assets/js/geolocation-food-prices.js?v=20261207-insight-food-security"></script>
   <script src="assets/js/geolocation-agriculture.js?v=20261207-water-detail-template"></script>
   <script src="assets/js/alat-konverter-koordinat.js"></script>
@@ -5342,7 +5328,7 @@
   <script src="assets/js/coord-grid.js?v=20261212-grid-pointer-fix"></script>
   <script src="assets/js/bmkg-timezone.js"></script>
   <script src="assets/js/bmkg-precip-10days.js"></script>
-  <script src="assets/js/bmkg-nowcasting-layers.js?v=20261225-nowcasting-visible-query"></script>
+  <script src="assets/js/bmkg-nowcasting-feed.js?v=20261226-rss-feed"></script>
 
   <script src="assets/js/map-insight-cards.js"></script>
   <script src="assets/js/geotani-search.js"></script>

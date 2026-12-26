@@ -1658,6 +1658,85 @@
     }).join('') + '</div>';
   }
 
+  function xmlText(node, name) {
+    if (!node) return '';
+    var children = node.getElementsByTagName('*');
+    for (var i = 0; i < children.length; i += 1) {
+      if (children[i].localName === name) return String(children[i].textContent || '').trim();
+    }
+    return '';
+  }
+
+  function xmlNodes(node, name) {
+    return Array.prototype.slice.call(node ? node.getElementsByTagName('*') : []).filter(function (child) {
+      return child.localName === name;
+    });
+  }
+
+  function pointInNowcastPolygon(lat, lng, polygon) {
+    var coords = String(polygon || '').trim().split(/\s+/).map(function (pair) {
+      var values = pair.split(',').map(Number);
+      return values.length >= 2 && Number.isFinite(values[0]) && Number.isFinite(values[1])
+        ? [values[0], values[1]] : null;
+    }).filter(Boolean);
+    if (coords.length < 3) return false;
+    var inside = false;
+    for (var i = 0, j = coords.length - 1; i < coords.length; j = i, i += 1) {
+      var yi = coords[i][0], xi = coords[i][1], yj = coords[j][0], xj = coords[j][1];
+      if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function loadCapNowcasting(point) {
+    var feedUrl = 'https://www.bmkg.go.id/alerts/nowcast/id';
+    function textRequest(url) {
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+      return fetch(url, controller ? { signal: controller.signal } : undefined).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+      }).finally(function () { if (timer) clearTimeout(timer); });
+    }
+    function fetchText(url) {
+      return textRequest(url).catch(function () {
+        return textRequest('https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url));
+      });
+    }
+    return fetchText(feedUrl).then(function (feedText) {
+      var feed = new DOMParser().parseFromString(feedText, 'application/xml');
+      if (feed.querySelector('parsererror')) throw new Error('RSS BMKG tidak valid');
+      var links = Array.prototype.slice.call(feed.getElementsByTagName('item')).map(function (item) {
+        return xmlText(item, 'link');
+      }).filter(function (url) { return /^https:\/\/(www\.)?bmkg\.go\.id\/alerts\/nowcast\//i.test(url); }).slice(0, 30);
+      return Promise.all(links.map(function (url) {
+        return fetchText(url).then(function (detailText) {
+          var doc = new DOMParser().parseFromString(detailText, 'application/xml');
+          if (doc.querySelector('parsererror')) return null;
+          var info = xmlNodes(doc, 'info')[0] || doc;
+          var areas = xmlNodes(info, 'area');
+          var matched = areas.some(function (area) {
+            return Array.prototype.slice.call(area.getElementsByTagName('*')).some(function (node) {
+              return node.localName === 'polygon' && pointInNowcastPolygon(point.lat, point.lng, node.textContent);
+            });
+          });
+          if (!matched) return null;
+          var event = xmlText(info, 'event') || 'Peringatan cuaca aktif';
+          var areaDescription = areas.map(function (area) { return xmlText(area, 'areaDesc'); }).filter(Boolean).join('; ');
+          var effective = Date.parse(xmlText(info, 'effective'));
+          var expires = Date.parse(xmlText(info, 'expires'));
+          return { attributes: {
+            namakecamatan: areaDescription || 'Wilayah terdampak',
+            namakotakab: '', namaprovinsi: '', kategoridampak: event,
+            waktuberlaku: Number.isFinite(effective) ? effective : null,
+            waktuberakhir: Number.isFinite(expires) ? expires : null,
+            tipearea: 'CAP', laporanlapangan: xmlText(info, 'description')
+          } };
+        }).catch(function () { return null; });
+      }));
+    }).then(function (items) { return items.filter(Boolean); });
+  }
+
   function loadNowcastingWarning(point, token) {
     var target = document.getElementById('gi-climate-nowcasting');
     if (!target || !point) return;
@@ -1668,6 +1747,7 @@
       geometryType: 'esriGeometryPoint',
       inSR: '4326',
       spatialRel: 'esriSpatialRelIntersects',
+      where: '1=1',
       outFields: 'namakecamatan,namakotakab,namaprovinsi,kategoridampak,waktuberlaku,waktuberakhir,tipearea,approval,indeksrisiko,upt,laporanlapangan',
       returnGeometry: 'false',
       resultRecordCount: '25',
@@ -1683,9 +1763,18 @@
     request(url).catch(function () {
       return request('https://kta-cors-proxy.ms-ruang-imajinasi.workers.dev/?url=' + encodeURIComponent(url));
     }).then(function (data) {
+      var attributes = (data.features || []).map(function (feature) { return feature.attributes || {}; });
+      var active = attributes.filter(function (item) {
+        var end = item.waktuberakhir == null ? NaN : Number(item.waktuberakhir);
+        return !Number.isFinite(end) || end >= Date.now();
+      });
+      return active.length ? active.map(function (item) { return { attributes: item }; }) : loadCapNowcasting(point);
+    }).catch(function () {
+      return loadCapNowcasting(point);
+    }).then(function (features) {
       if (token !== requestId) return;
       var now = Date.now();
-      var features = (data.features || []).map(function (feature) { return feature.attributes || {}; }).filter(function (item) {
+      features = features.map(function (feature) { return feature.attributes || {}; }).filter(function (item) {
         var end = item.waktuberakhir == null ? NaN : Number(item.waktuberakhir);
         return !Number.isFinite(end) || end >= now;
       });
