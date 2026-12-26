@@ -412,6 +412,7 @@ L.control.scale({
     return L.tileLayer(bmkgSatelliteProxyTileUrl(url), options || {});
   }
   window.bmkgSatelliteProxyUrl = bmkgSatelliteProxyUrl;
+  window.bmkgSatelliteProxyTileUrl = bmkgSatelliteProxyTileUrl;
   window.createBmkgSatelliteTileLayer = createBmkgSatelliteTileLayer;
 
   const baseTileLayers = {
@@ -1203,7 +1204,7 @@ L.control.scale({
     if (!layer || !modelName || !timestamp) return;
     var param = BMKG_PARAMS[id] || 'EH';
     var url = 'https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + modelName + '&param=' + param + '&baserun=' + encodeURIComponent(timestamp);
-    layer.setUrl(url);
+    layer.setUrl(bmkgSatelliteProxyTileUrl(url));
   }
 
   function updateBmkgSatelliteTimeControl(id, index) {
@@ -1401,7 +1402,7 @@ L.control.scale({
               window._bmkgModelrunCache = data;
               var ts = (data[bmkgModelName] || []).slice().reverse()[0];
               if (ts) {
-                bmkgLayer.setUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + bmkgModelName + '&param=' + bmkgParam + '&baserun=' + encodeURIComponent(ts));
+                bmkgLayer.setUrl(bmkgSatelliteProxyTileUrl('https://satellite.bmkg.go.id/api22/tile/{z}/{x}/{y}.png?tiletype=himawari9&modelname=' + bmkgModelName + '&param=' + bmkgParam + '&baserun=' + encodeURIComponent(ts)));
               } else {
                 showMapToast(SATELLITE_ERROR_MSG[name] || 'Data BMKG tidak tersedia.', 'warn');
               }

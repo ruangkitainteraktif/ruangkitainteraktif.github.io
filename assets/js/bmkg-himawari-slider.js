@@ -95,7 +95,7 @@
         loaded++;
         if (loaded >= limit) callback();
       };
-      im.src = urls[i];
+      im.src = window.bmkgSatelliteProxyTileUrl(urls[i]);
     }
   }
 
@@ -139,7 +139,7 @@
       if (progress < 1) {
         requestAnimationFrame(step);
       } else {
-        mainLayer.setUrl(url);
+        mainLayer.setUrl(window.bmkgSatelliteProxyTileUrl(url));
         try { map.removeLayer(_crossfadeLayer); } catch (e) {}
         _crossfadeLayer = null;
         _crossfading = false;
@@ -154,7 +154,7 @@
     if (!layer) return;
     var info = BMKG_LAYERS[_activeKey];
     if (!info) return;
-    layer.setUrl(buildTileUrl(info.tiletype, info.modelname, info.param, isoTs));
+    layer.setUrl(window.bmkgSatelliteProxyTileUrl(buildTileUrl(info.tiletype, info.modelname, info.param, isoTs)));
   }
 
   function filterTimestamps() {
