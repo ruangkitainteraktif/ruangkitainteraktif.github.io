@@ -19425,6 +19425,15 @@ body:is(
 .wofi-update-card { padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
 .wofi-animation-section { margin: 8px 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
 .wofi-radar-legend-section { padding-top: 14px; }
+.wofi-lightning-layer-section { display: grid; gap: 4px; padding-top: 10px; }
+.wofi-section .wofi-layer-option.wofi-lightning-layer-option { grid-template-columns: 16px 30px minmax(0, 1fr); margin: 0; }
+.wofi-lightning-layer-symbol { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 9px; background: #fff7d6; }
+.wofi-lightning-layer-symbol svg { display: block; width: 17px; height: 17px; }
+.wofi-lightning-layer-symbol path { fill: #9a6700; }
+.wofi-lightning-status { min-width: 20px; color: var(--text-tertiary); font-size: 10px; font-variant-numeric: tabular-nums; line-height: 1.35; text-align: right; }
+.wofi-lightning-status.is-error { color: #b42318; }
+.wofi-lightning-marker { display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: #17324d; box-shadow: 0 1px 5px rgba(15, 23, 42, .42); color: #facc15; font-size: 15px; line-height: 1; }
+.wofi-lightning-icon-wrap { border: 0; background: transparent; }
 .wofi-radar-legend-card { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
 .wofi-radar-legend-card > strong { color: var(--text-primary); font-size: 12px; }
 .wofi-radar-legend-bar { height: 12px; border-radius: 4px; background: linear-gradient(90deg, #00ecec 0%, #00a0f6 16%, #0000f6 28%, #00c800 42%, #ffff00 58%, #ff9000 72%, #ff0000 84%, #d60000 92%, #ff00ff 100%); }

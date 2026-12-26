@@ -259,15 +259,12 @@
     else openExportMenu();
   }
 
-  /**
-   * Kontrol export hanya ditampilkan kalau seluruh daftar polygon sudah
-   * tuntas. Selama belum, yang terlihat di kartu adalah daftar langkah yang
-   * masih harus dikerjakan pengguna.
-   */
+  /** Laporan PDF tetap bisa dibuat dengan data parsial; kekosongannya
+      dijelaskan di laporan. SHP tetap menunggu paket analisis lengkap. */
   function renderExportToggle() {
     var root = exportRootEl();
     if (!root) return;
-    var ready = state.items.length > 0 && exportReadiness().ready;
+    var ready = state.items.length > 0 && !state.completing;
     if (!ready) closeExportMenu();
     root.hidden = !ready;
   }
@@ -313,7 +310,7 @@
        juga bisa dipicu dari kode atau dari klik yang terjadi sebelum statusnya
        selesai, jadi dicek lagi di sini. */
     var readiness = exportReadiness();
-    if (!readiness.ready || state.completing) {
+    if (state.completing || (!isPdf && !readiness.ready)) {
       showNotice(
         state.completing
           ? 'Analisis masih berjalan. Tunggu sampai selesai lalu ekspor.'
@@ -2545,6 +2542,7 @@
       '</div>' +
       '</div>' +
       '<div class="pa-air-field"><label class="pa-air-label" for="pa-air-date-' + item.id + '">Tanggal tanam / mulai fase</label><input id="pa-air-date-' + item.id + '" class="pa-air-select" type="date" data-pa-air-date data-pa-id="' + item.id + '" value="' + escapeHtml(item.airSowingDate || localDateInputValue()) + '"></div>' +
+      '<div class="pa-air-field"><label class="pa-air-label" for="pa-crop-variety-' + item.id + '">Varietas / catatan fase (opsional)</label><input id="pa-crop-variety-' + item.id + '" class="pa-air-select" type="text" maxlength="80" placeholder="Contoh: Inpari 32, vegetatif" data-pa-crop-note data-pa-id="' + item.id + '" value="' + escapeHtml(item.cropNote || '') + '"></div>' +
       '<div class="pa-air-field"><label class="pa-air-label" for="pa-air-rain-' + item.id + '">Porsi hujan yang diasumsikan efektif <b data-pa-air-rain-label>' + fmt(item.airRainEffectivePct == null ? 70 : item.airRainEffectivePct, 0) + '%</b></label><input id="pa-air-rain-' + item.id + '" class="pa-wi-range" type="range" min="50" max="90" step="5" data-pa-air-rain data-pa-id="' + item.id + '" value="' + (item.airRainEffectivePct == null ? 70 : item.airRainEffectivePct) + '"><small class="pa-wi-hint">Atur sebagai skenario 50–90%; bukan pengukuran hujan efektif di petak.</small></div>' +
       /* Tombol-primary gaya ArcGIS: ikon, label pendek, state terlihat.
          Teksnya "Hitung" saja -- isi panel sudah menjelaskan apa yang dihitung,
@@ -2863,6 +2861,12 @@
       item.air = null;
       item.airError = null;
       render();
+      return;
+    }
+    const cropNote = target.closest('[data-pa-crop-note]');
+    if (cropNote) {
+      const item = itemById(cropNote.getAttribute('data-pa-id'));
+      if (item) item.cropNote = cropNote.value.trim();
       return;
     }
     const rainFraction = target.closest('[data-pa-air-rain]');
@@ -5536,6 +5540,7 @@
       airBusy: false,
       airTanamanId: 'padi',
       airSowingDate: null,
+      cropNote: '',
       airRainEffectivePct: 70,
       soilGrids: null,
       soilGridsError: null,
@@ -5693,7 +5698,15 @@
     const panel = panelEl();
     if (panel) panel.addEventListener('click', onPanelClick);
     // Select tanaman memakai event change, bukan click, jadi dibinden terpisah.
-    if (panel) panel.addEventListener('change', onPanelChange);
+    if (panel) {
+      panel.addEventListener('change', onPanelChange);
+      panel.addEventListener('input', function (event) {
+        const target = event.target;
+        if (!target || !target.matches || !target.matches('[data-pa-crop-note]')) return;
+        const item = itemById(target.getAttribute('data-pa-id'));
+        if (item) item.cropNote = target.value.trim();
+      });
+    }
     bindExportMenu();
   }
 

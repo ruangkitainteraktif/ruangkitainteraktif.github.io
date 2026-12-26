@@ -173,7 +173,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.17/themes/default/style.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261225-radar-dot-only">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261226-lightning-count-corner">
   <link rel="stylesheet" href="assets/css/geotools-pinned-cards.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -725,8 +725,16 @@
             <p>Citra diperiksa otomatis setiap 5 menit.</p>
           </div>
         </section>
+        <section class="wofi-section wofi-lightning-layer-section" aria-labelledby="wofiLightningHeading">
+          <div class="wofi-section-heading"><strong id="wofiLightningHeading">Data petir</strong><small id="wofiLightningStatus" class="wofi-lightning-status" aria-live="polite"></small></div>
+          <label class="wofi-layer-option wofi-lightning-layer-option" for="wofiLightningToggle">
+            <input type="checkbox" id="wofiLightningToggle">
+            <span class="wofi-lightning-layer-symbol" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M11.2 1.5 4.7 10h4l-.2 8.5 6.8-10h-4.1z"/></svg></span>
+            <span><strong>Sambaran petir</strong><small>15 menit terakhir · BMKG</small></span>
+          </label>
+        </section>
         <section class="wofi-section" aria-label="Layer yang ditampilkan">
-          <div class="wofi-section-heading"><strong>Tampilan peta</strong></div>
+          <div class="wofi-section-heading"><strong>Data radar</strong></div>
           <p class="wofi-section-help">Pilih informasi cuaca yang ingin dilihat.</p>
           <div class="wofi-layer-options">
             <label class="wofi-layer-option"><input type="checkbox" id="wofiAhmadyaniSourceToggle"><span class="wofi-layer-swatch wofi-ahmadyani-swatch"></span><span><strong>Radar SMR · Ahmad Yani</strong><small>Citra CMAX · Jawa Tengah</small></span></label>
@@ -1791,14 +1799,14 @@
             <div class="pa-menu" id="geofarmExportMenu" role="menu" hidden>
               <button class="pa-menu-item" type="button" role="menuitem" data-pa-action="export-pdf-all">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="15" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
-                <span class="pa-menu-label">Laporan PDF<small>Semua hasil analisis + watermark</small></span>
+                <span class="pa-menu-label">Laporan kondisi petak<small>Temuan, tindak lanjut, dan dasar data</small></span>
               </button>
               <button class="pa-menu-item" type="button" role="menuitem" data-pa-action="export-shp-all">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3z"/><path d="M3 7l3-4h12l3 4"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
                 <span class="pa-menu-label">Shapefile (SHP)<small>Polygon + atribut analisis</small></span>
               </button>
             </div>
-            <button class="pa-minimize pa-export-btn" type="button" id="geofarmExportToggle" data-pa-action="export-menu" title="Export hasil analisis" aria-label="Export hasil analisis" aria-haspopup="menu" aria-expanded="false">
+            <button class="pa-minimize pa-export-btn" type="button" id="geofarmExportToggle" data-pa-action="export-menu" title="Ekspor laporan dan data" aria-label="Ekspor laporan dan data" aria-haspopup="menu" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5z"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
           </div>
@@ -5287,8 +5295,8 @@
 <script src="assets/js/geofarm-ebook.js?v=20261010-press-pagination-icons"></script>
 <!-- geofarm-report.js hanya Menyediakan window.setGeoFarmReportIndexSpecs(),
      jadi harus dimuat sebelum polygon-analysis.js memanggilnya. -->
-<script src="assets/js/geofarm-report.js"></script>
-<script src="assets/js/polygon-analysis.js?v=20261010-geofarm-parcel-zoom"></script>
+<script src="assets/js/geofarm-report.js?v=20261226-field-report-mvp2"></script>
+<script src="assets/js/polygon-analysis.js?v=20261226-field-report-mvp2"></script>
 
   <script src="assets/js/app-boot.js"></script>
 
@@ -5329,6 +5337,7 @@
   <script src="assets/js/bmkg-timezone.js"></script>
   <script src="assets/js/bmkg-precip-10days.js"></script>
   <script src="assets/js/bmkg-nowcasting-feed.js?v=20261226-rss-feed"></script>
+  <script src="assets/js/lightning-strikes-layer.js?v=20261226-lightning-count-corner"></script>
 
   <script src="assets/js/map-insight-cards.js"></script>
   <script src="assets/js/geotani-search.js"></script>

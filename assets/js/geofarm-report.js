@@ -21,18 +21,19 @@
      terlihat berasal dari satu keluarga. */
   var C_INK = [30, 41, 59];
   var C_MUTED = [100, 116, 139];
-  var C_FAINT = [150, 150, 150];
+  var C_FAINT = [100, 116, 139];
   var C_ACCENT = [13, 148, 136];
-  var C_LINE = [200, 200, 200];
+  var C_LINE = [203, 213, 225];
   var C_RULE = [226, 232, 240];
-  var C_ZEBRA = [248, 250, 252];
+  var C_ZEBRA = [241, 245, 249];
+  var C_TINT = [240, 253, 250];
   var C_BAD = [190, 60, 40];
   var C_GOOD = [22, 101, 52];
 
   var PAGE_W = 297;
   var PAGE_H = 210;
   var MARGIN = 8;
-  var TITLE_H = 14;
+  var TITLE_H = 17;
 
   /* ── format angka ── */
 
@@ -165,6 +166,64 @@
    */
   function buildPolygonReport(item, indexSpecs) {
     var blocks = [];
+
+    var cropNames = { padi: 'Padi', jagung: 'Jagung', kedelai: 'Kedelai', gandum: 'Gandum', tebu: 'Tebu', kentang: 'Kentang', cengkih: 'Cengkih', sawit: 'Kelapa sawit' };
+    var cropName = cropNames[item.airTanamanId] || item.airTanamanId || 'Belum dipilih';
+    var fieldRows = [
+      ['Komoditas', cropName, 'Varietas / fase', item.cropNote || 'Belum diisi'],
+      ['Tanggal tanam', item.airSowingDate || 'Belum diisi', 'Luas petak', num(item.areaHa, 2) + ' ha']
+    ];
+    blocks.push({
+      title: 'Konteks musim tanam',
+      cols: [0.2, 0.3, 0.2, 0.3],
+      rows: fieldRows,
+      note: 'Varietas, fase, dan tanggal tanam adalah input pengguna; verifikasi sebelum memakai hasil untuk perencanaan.'
+    });
+
+    var actions = [];
+    if (item.stale) {
+      actions.push(['Prioritas', 'Perbarui analisis setelah perubahan batas petak.', 'Dasar', 'Geometri berubah sejak hasil terakhir.']);
+    } else if (!item.analyzed) {
+      actions.push(['Prioritas', 'Jalankan analisis petak sebelum menyusun keputusan.', 'Dasar', 'Belum ada hasil indeks dan topografi yang lengkap.']);
+    } else {
+      if (item.ndvi && item.ndvi.coverage != null && item.ndvi.coverage < 70) {
+        actions.push(['Validasi data', 'Citra valid mencakup ' + num(item.ndvi.coverage, 1) + '% area. Cari citra lain atau periksa kondisi petak langsung.', 'Dasar', 'Cakupan piksel NDVI valid rendah.']);
+      }
+      if (item.ndvi && item.ndvi.bands && item.ndvi.bands.length) {
+        var dominant = dominantClass(item.ndvi);
+        if (dominant && dominant.label) {
+          actions.push(['Pantau tanaman', 'Kelas NDVI dominan: ' + dominant.label + '. Periksa beberapa bagian petak untuk memastikan kondisi tanaman.', 'Dasar', 'Ringkasan indeks satelit; bukan diagnosis hama, penyakit, atau kekurangan hara.']);
+        }
+      }
+      if (item.ndviTrend && Number.isFinite(item.ndviTrend.delta)) {
+        var trendDirection = item.ndviTrend.delta < 0 ? 'menurun' : item.ndviTrend.delta > 0 ? 'meningkat' : 'relatif tetap';
+        actions.push(['Bandingkan waktu', 'Tren NDVI ' + trendDirection + ' (' + (item.ndviTrend.delta > 0 ? '+' : '') + num(item.ndviTrend.delta, 3) + '). Cek perubahan di lapangan sebelum menentukan tindakan.', 'Dasar', 'Perbandingan antar adegan Sentinel-2; perhatikan awan dan jeda tanggal.']);
+      }
+      if (item.air && item.air.neraca && item.air.neraca.totals) {
+        actions.push(['Pantau air', 'Neraca indikatif 16 hari menunjukkan gap akumulasi ' + num(item.air.neraca.totals.gap, 1) + ' mm. Periksa tinggi/genangan air, saluran, dan hujan aktual.', 'Dasar', 'ETc dan prakiraan hujan di centroid; bukan volume irigasi yang harus diberikan.']);
+      }
+      if (item.terrain && Number.isFinite(item.terrain.slopeAvg) && item.terrain.slopeAvg >= 5) {
+        actions.push(['Periksa aliran', 'Kemiringan rata-rata sekitar ' + num(item.terrain.slopeAvg, 1) + '°. Periksa aliran permukaan dan titik erosi setelah hujan.', 'Dasar', 'Statistik topografi skala DEM; cek kondisi saluran di lapangan.']);
+      }
+      if (!actions.length) {
+        actions.push(['Pemantauan rutin', 'Catat kondisi tanaman dan air secara berkala, lalu bandingkan dengan analisis citra berikutnya.', 'Dasar', 'Belum ada sinyal yang cukup untuk prioritas khusus.']);
+      }
+    }
+    blocks.push({
+      title: 'Prioritas pemantauan dan tindak lanjut',
+      cols: [0.17, 0.33, 0.13, 0.37],
+      rows: actions
+    });
+
+    blocks.push({
+      title: 'Batas penggunaan laporan',
+      cols: [0.2, 0.8],
+      rows: [
+        ['Gunakan sebagai', 'Bahan penyaringan dan pemantauan petak untuk dibahas bersama petani/penyuluh.'],
+        ['Jangan gunakan sebagai', 'Diagnosis hama/penyakit, hasil uji tanah, atau resep dosis pupuk dan volume irigasi.'],
+        ['Langkah validasi', 'Cek tanaman, kelembapan/genangan, saluran, dan kondisi tanah langsung sebelum tindakan budidaya.']
+      ]
+    });
 
     blocks.push({
       title: 'Ringkasan polygon',
@@ -352,27 +411,26 @@
 
   /** Bingkai luar + judul + footer. Dipanggil sekali per halaman. */
   function drawPageChrome(pdf, heading, subtitle, rightLines) {
-    pdf.setDrawColor(30, 41, 59);
-    pdf.setLineWidth(0.4);
-    pdf.rect(MARGIN, MARGIN, PAGE_W - MARGIN * 2, PAGE_H - MARGIN * 2);
+    fill(pdf, [255, 255, 255]);
+    pdf.rect(MARGIN, MARGIN, PAGE_W - MARGIN * 2, PAGE_H - MARGIN * 2, 'F');
+    fill(pdf, C_ACCENT);
+    pdf.rect(MARGIN, MARGIN, 2, PAGE_H - MARGIN * 2, 'F');
 
     stroke(pdf, C_LINE);
     pdf.setLineWidth(0.2);
-    pdf.line(MARGIN, MARGIN + TITLE_H, PAGE_W - MARGIN, MARGIN + TITLE_H);
+    pdf.line(MARGIN + 2, MARGIN + TITLE_H, PAGE_W - MARGIN, MARGIN + TITLE_H);
 
     pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(12);
+    pdf.setFontSize(13);
     pdf.setTextColor(30, 41, 59);
-    pdf.text(heading, MARGIN + 2, MARGIN + 6.2);
+    pdf.text(heading, MARGIN + 5, MARGIN + 7);
 
     if (subtitle) {
+      var headingWidth = pdf.getTextWidth(heading);
       pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(5);
-      ink(pdf, C_FAINT);
-      pdf.text('-', MARGIN + 4 + pdf.getTextWidth(heading), MARGIN + 6.2);
-      pdf.setFontSize(10);
-      pdf.setTextColor(13, 148, 136);
-      pdf.text(subtitle, MARGIN + 7 + pdf.getTextWidth(heading), MARGIN + 6.2);
+      pdf.setFontSize(8);
+      ink(pdf, C_ACCENT);
+      pdf.text(subtitle, MARGIN + 8 + headingWidth, MARGIN + 6.8);
     }
 
     var rightX = PAGE_W - MARGIN - 2;
@@ -487,8 +545,8 @@
      * dengan titik berupa array [dx, dy]: lines(delta, x, y). Bentuk dengan
      * argumen scale/style/closed atau titik {x, y} semuanya ditolak
      * ("Invalid argument passed to jsPDF.scale"). Karena itu koordinat
-     * relatif dipakai, titik pertama jadi titik awal, dan garis penutup dari
-     * titik terakhir ke titik pertama digambar terpisah.
+     * relatif antar titik berurutan dipakai, titik pertama jadi titik awal,
+     * dan garis penutup dari titik terakhir ke titik pertama digambar terpisah.
      */
     var drawRings = function (item, isActive) {
       var rings = item.rings || [];
@@ -497,9 +555,11 @@
         if (!ring || ring.length < 3) continue;
         var start = project(ring[0][0], ring[0][1]);
         var deltas = [];
+        var previous = start;
         for (var i = 1; i < ring.length; i++) {
           var p = project(ring[i][0], ring[i][1]);
-          deltas.push([p[0] - start[0], p[1] - start[1]]);
+          deltas.push([p[0] - previous[0], p[1] - previous[1]]);
+          previous = p;
         }
         if (!deltas.length) continue;
         // ring pertama (outer) ditebalkan untuk polygon yang sedang dilaporkan;
@@ -540,25 +600,30 @@
     var titleH = TABLE_TITLE_H;
     var rowH = ROW_H;
 
+    fill(pdf, C_TINT);
+    pdf.roundedRect(x, y, width, titleH, 1.2, 1.2, 'F');
     pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(7.5);
+    pdf.setFontSize(8.5);
     pdf.setTextColor(30, 41, 59);
-    pdf.text(block.title, x, y + 3.2);
+    pdf.text(block.title, x + 1, y + 3.7);
     var titleW = pdf.getTextWidth(block.title);
-
-    pdf.setDrawColor(30, 41, 59);
-    pdf.setLineWidth(0.3);
-    pdf.line(x, y + titleH, x + width, y + titleH);
+    pdf.setDrawColor(C_ACCENT[0], C_ACCENT[1], C_ACCENT[2]);
+    pdf.setLineWidth(0.45);
+    pdf.line(x, y + titleH, x + Math.min(width, titleW + 5), y + titleH);
 
     var cursor = y + titleH;
     block.rows.forEach(function (row, rowIndex) {
+      if (rowIndex % 2 === 1) {
+        fill(pdf, C_ZEBRA);
+        pdf.rect(x, cursor, width, rowH, 'F');
+      }
       var colX = x;
       for (var c = 0; c < row.length; c++) {
         var colW = width * (block.cols[c] || (1 / row.length));
         var text = row[c] === null || row[c] === undefined ? '' : String(row[c]);
         var isLabel = c === 0;
         pdf.setFont('helvetica', isLabel ? 'normal' : 'bold');
-        pdf.setFontSize(isLabel ? 6.8 : 7);
+        pdf.setFontSize(isLabel ? 7.5 : 7.7);
         pdf.setTextColor(isLabel ? 71 : 30, isLabel ? 85 : 41, isLabel ? 105 : 59);
         // kolom pertama rata kiri, sisanya rata kanan
         var options = isLabel ? {} : { align: 'right' };
@@ -571,11 +636,6 @@
         if (shown !== text) shown = shown.slice(0, -1) + '.';
         pdf.text(shown, isLabel ? colX + 0.5 : colX + colW - 0.5, cursor + 3.1, options);
         colX += colW;
-      }
-      if (rowIndex % 2 === 1) {
-        // zebra baris supaya tabel mudah dibaca saat panjangnya banyak baris
-        fill(pdf, C_ZEBRA);
-        pdf.rect(x, cursor, width, rowH, 'F');
       }
       cursor += rowH;
     });
@@ -596,13 +656,13 @@
 
   /* ── halaman ── */
 
-  function drawSummaryPage(pdf, reports, drawn) {
+  function drawSummaryPage(pdf, reports, drawn, items) {
     var right = [
       idDate(new Date()),
       drawn.length + ' polygon',
       'WGS84 / EPSG:4326'
     ];
-    drawPageChrome(pdf, 'Laporan Analisis GeoFarm', 'Ringkasan', right);
+    drawPageChrome(pdf, 'Laporan Kondisi Petak', 'Ringkasan keputusan', right);
 
     var mapFrame = { x: MARGIN, y: contentTop(), w: 96, h: contentBottom() - contentTop() };
     drawVectorMap(pdf, mapFrame, drawn, null);
@@ -625,10 +685,30 @@
     });
 
     var blocks = [{
-      title: 'Semua polygon',
+      title: 'Ringkasan petak',
       cols: [0.06, 0.26, 0.11, 0.11, 0.11, 0.11, 0.13, 0.11],
       rows: rows
     }];
+
+    var decisionRows = reports.map(function (r) {
+      var item = items.filter(function (candidate) { return candidate.id === r.id; })[0] || {};
+      var dominant = dominantClass(item.ndvi);
+      var signal = item.stale ? 'Analisis perlu diperbarui setelah batas berubah.'
+        : !item.analyzed ? 'Analisis belum lengkap.'
+          : item.ndvi && item.ndvi.coverage != null && item.ndvi.coverage < 70
+            ? 'Cakupan citra valid rendah (' + num(item.ndvi.coverage, 1) + '%); validasi di lapangan.'
+            : dominant && dominant.label
+              ? 'NDVI dominan ' + dominant.label + '; pantau kondisi petak.'
+              : 'Pantau tanaman dan bandingkan dengan citra berikutnya.';
+      var cropNames = { padi: 'Padi', jagung: 'Jagung', kedelai: 'Kedelai', gandum: 'Gandum', tebu: 'Tebu', kentang: 'Kentang', cengkih: 'Cengkih', sawit: 'Kelapa sawit' };
+      return [String(r.index), r.name, cropNames[item.airTanamanId] || 'Belum dipilih', signal];
+    });
+    blocks.push({
+      title: 'Prioritas tindak lanjut',
+      cols: [0.06, 0.23, 0.16, 0.55],
+      rows: decisionRows,
+      note: 'Prioritas berbasis data yang tersedia; periksa kondisi tanaman dan air langsung sebelum tindakan.'
+    });
 
     // Tabel kedua hanya untuk polygon yang benar-benar punya indeks terisi,
     // supaya baris yang seluruhnya tanda hubung tidak memenuhi halaman.
@@ -657,7 +737,7 @@
       y: contentTop(),
       newPage: function () {
         pdf.addPage();
-        drawPageChrome(pdf, 'Laporan Analisis GeoFarm', 'Ringkasan (lanjutan)', right);
+        drawPageChrome(pdf, 'Laporan Kondisi Petak', 'Ringkasan keputusan (lanjutan)', right);
         drawVectorMap(pdf, mapFrame, drawn, null);
         return contentTop();
       }
@@ -689,8 +769,8 @@
    * Tinggi tetap (mm) supaya pemenggalan baris bisa dihitung sebelum menggambar.
    * Nilai-nilai ini harus sama dengan yang dipakai drawTable().
    */
-  var TABLE_TITLE_H = 5.2;
-  var ROW_H = 4.4;
+  var TABLE_TITLE_H = 6.2;
+  var ROW_H = 5.2;
   var NOTE_H = 5.4;
   var BLOCK_GAP = 3.2;
 
@@ -763,14 +843,14 @@
       y: contentTop(),
       newPage: function () {
         pdf.addPage();
-        drawPageChrome(pdf, 'Laporan Analisis GeoFarm', report.name + ' (lanjutan)', right);
+        drawPageChrome(pdf, 'Laporan Kondisi Petak', report.name + ' (lanjutan)', right);
         drawVectorMap(pdf, mapFrame, drawn, item);
         return contentTop();
       }
     };
 
     // Halaman pertama
-    drawPageChrome(pdf, 'Laporan Analisis GeoFarm', report.name, right);
+    drawPageChrome(pdf, 'Laporan Kondisi Petak', report.name, right);
     drawVectorMap(pdf, mapFrame, drawn, item);
     drawBlocks(pdf, state, report.blocks, geometry);
     return state;
@@ -816,14 +896,14 @@
     try {
       var pdf = new jsPDFCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       // Halaman ringkasan memakai halaman pertama.
-      drawSummaryPage(pdf, reports, drawn);
+      drawSummaryPage(pdf, reports, drawn, list);
       // Tiap polygon mulai di halaman baru; drawPolygonPages menambah halaman
       // lanjutannya sendiri kalau bloknya tidak muat.
       list.forEach(function (item, i) {
         pdf.addPage();
         drawPolygonPages(pdf, reports[i], item, drawn);
       });
-      var fileName = 'Laporan_GeoFarm_' + nowStamp() + '.pdf';
+      var fileName = 'Laporan_Kondisi_Petak_' + nowStamp() + '.pdf';
       var pages = pdf.internal.getNumberOfPages();
       pdf.save(fileName);
       return Promise.resolve({
