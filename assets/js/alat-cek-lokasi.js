@@ -628,11 +628,14 @@
 
     window.map.on('draw:created', function (ev) {
       var layer = ev && ev.layer;
+      /* Marker dari Draw -> Point tetap menjadi hasil gambar. Hanya marker
+         dari tombol Pin milik Cek Lokasi yang diserahkan ke panel ini. */
+      if (!layer || layer._drawSource !== 'location-check') return;
       /* Hanya marker asli. Polygon dan garis memakai getLatLngs, tapi
          lingkaran memakai getLatLng persis seperti marker. Tanpa instanceof
          ini, lingkaran yang digambar ikut dianggap pin -- dan setelah pin
          diserahkan ke modul ini, lingkaran pengguna justru ikut terhapus. */
-      if (!layer || !window.L || !(layer instanceof window.L.Marker)) return;
+      if (!window.L || !(layer instanceof window.L.Marker)) return;
       var p = layer.getLatLng();
       /* Serahkan pin ke modul ini: alat gambar hanya dipakai untuk memilih
          titik. Kalau layernya dibiarkan, ada dua pin di titik yang sama dan
@@ -653,7 +656,7 @@
   function pasangPin() {
     if (typeof window.startDraw === 'function') {
       pasangPendengar();
-      window.startDraw('marker');
+      window.startDraw('marker', 'location-check');
       if (window.SheetDrag && window.SheetDrag.isOpen && window.SheetDrag.isOpen('dm')) window.SheetDrag.close('dm');
       if (el.status) el.status.textContent = 'Klik di peta untuk memasang pin lokasi.';
       return;

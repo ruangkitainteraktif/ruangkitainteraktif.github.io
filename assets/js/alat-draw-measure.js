@@ -11,6 +11,7 @@ let measureMarkerLayer = null;
 let measureTempLayer = null;
 let adminModalOpenedAt = 0;
 let drawSessionActive = false;
+let drawSessionSource = 'draw-tool';
 let drawHideExportActions = false;
 let drawResultCounter = 0;
 
@@ -412,12 +413,37 @@ function renderAreaGeometry() {
 
 function refreshDrawEditButtons() {
   const editToolbar = drawControl && drawControl._toolbars && drawControl._toolbars.edit;
-  if (editToolbar && typeof editToolbar._checkDisabled === 'function') {
-    editToolbar._checkDisabled();
-  }
+  if (!editToolbar) return;
+  // Leaflet.draw's EditToolbar owns the disabled state for both buttons.
+  if (typeof editToolbar._checkDisabled === 'function') editToolbar._checkDisabled();
+
+  // Keep the visible buttons aligned with the live FeatureGroup even if a
+  // toolbar instance missed a layeradd event while a draw handler was closing.
+  const hasLayers = drawLayerGroup.getLayers().length > 0;
+  const labels = window.L && window.L.drawLocal && window.L.drawLocal.edit
+    ? window.L.drawLocal.edit.toolbar.buttons : null;
+  ['edit', 'remove'].forEach(key => {
+    const mode = editToolbar._modes && editToolbar._modes[key];
+    const button = mode && mode.button;
+    if (!button) return;
+    L.DomUtil[hasLayers ? 'removeClass' : 'addClass'](button, 'leaflet-disabled');
+    button.setAttribute('aria-disabled', hasLayers ? 'false' : 'true');
+    if (labels) {
+      const label = key === 'edit'
+        ? (hasLayers ? labels.edit : labels.editDisabled)
+        : (hasLayers ? labels.remove : labels.removeDisabled);
+      if (label) button.setAttribute('title', label);
+    }
+  });
+}
+
+function scheduleDrawEditButtonRefresh() {
+  // Let Leaflet.draw finish its own drawstop/layer bookkeeping first.
+  setTimeout(refreshDrawEditButtons, 0);
 }
 
 function startDraw(type, source) {
+  drawSessionSource = source || 'draw-tool';
   // Sesi GeoFarm hanya boleh dimulai dari tombol Buat Polygon GeoFarm.
   // Pemanggilan tool gambar umum selalu menghapus penanda yang mungkin
   // tertinggal, agar polygon Draw & Measure/GeoOSS tidak masuk ke GeoFarm.
@@ -471,6 +497,8 @@ function startDraw(type, source) {
 
 map.on(L.Draw.Event.CREATED, event => {
   const layer = event.layer;
+  layer._drawSource = drawSessionSource;
+  drawSessionSource = 'draw-tool';
   const drawType = layer instanceof L.Circle ? 'Lingkaran'
     : layer instanceof L.Rectangle ? 'Persegi panjang'
       : layer instanceof L.Polygon ? 'Poligon'
@@ -487,6 +515,7 @@ map.on(L.Draw.Event.CREATED, event => {
   // events. Recheck after adding the new layer as well, so the controls also
   // become active when a draw handler has just stopped itself.
   refreshDrawEditButtons();
+  scheduleDrawEditButtonRefresh();
   if (layer instanceof L.Polygon && !(layer instanceof L.Rectangle) && typeof window.registerDrawnPolygon === 'function') {
     // Kegagalan menghitung luas tidak boleh membatalkan pendaftaran polygon
     // GeoFarm. Simpan luas 0 sebagai fallback agar pengguna tetap bisa lanjut
@@ -512,6 +541,7 @@ map.on('draw:drawstop', () => {
   // CREATE/DRAWSTOP ordering differs across Leaflet.draw handlers. Refresh
   // once more after the handler has fully exited.
   refreshDrawEditButtons();
+  scheduleDrawEditButtonRefresh();
   syncDrawChrome();
 });
 
@@ -530,8 +560,12 @@ map.on('draw:editstop draw:deleted', (event) => {
   if (event && event.type === 'draw:deleted' && typeof window.removeGeoFarmItemsByLayers === 'function') {
     window.removeGeoFarmItemsByLayers(event.layers);
   }
+  refreshDrawEditButtons();
+  scheduleDrawEditButtonRefresh();
   syncDrawChrome();
 });
+
+drawLayerGroup.on('layeradd layerremove', scheduleDrawEditButtonRefresh);
 
 map.on('draw:edited', event => {
   if (typeof window.markPolygonStale !== 'function' || !event.layers) return;
